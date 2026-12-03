@@ -8,5 +8,151 @@ ContextMap {
 
 BoundedContext vendas implements vendas {
 	Module vendas {
+		Aggregate Pedido {
+			Entity Pedido {
+				aggregateRoot
+
+				-PedidoIdentificador identificador key
+				String comprador
+				-EventoIdentificador evento
+				-List<PedidoIngresso> ingressos
+				-CupomCodigo cupom nullable
+				-Dinheiro desconto
+				DateTime criadoEm
+				-SituacaoPedido situacao
+				-FormaPagamento formaPagamento nullable
+				boolean cobrancaPixGerada
+
+				Repository PedidoRepository {
+					@Pedido incluir(@Pedido agregado);
+					boolean existePorIdentificador(@PedidoIdentificador identificador);
+					@Pedido buscarPorIdentificador(@PedidoIdentificador identificador);
+					void alterar(@Pedido agregado);
+					void excluir(@PedidoIdentificador identificador);
+					int contarUnidadesComprometidas(@LoteIdentificador lote);
+				}
+			}
+
+			// artificial
+			ValueObject PedidoIdentificador {
+				String valor
+			}
+
+			// Referências a conceitos do subdomínio eventos, resolvidas pelas SPIs de consulta
+			ValueObject EventoIdentificador {
+				String valor
+			}
+
+			ValueObject LoteIdentificador {
+				String valor
+			}
+
+			ValueObject CupomCodigo {
+				String valor
+			}
+
+			ValueObject Dinheiro {
+				BigDecimal valor
+			}
+
+			ValueObject Email {
+				String valor
+			}
+
+			ValueObject CodigoValidacao {
+				String valor
+			}
+
+			ValueObject Titular {
+				String nome
+				-Email contato
+			}
+
+			ValueObject PedidoIngresso {
+				-LoteIdentificador lote
+				String categoria nullable
+				-Dinheiro preco
+				-Titular titular nullable
+				-CodigoValidacao codigoValidacao nullable
+			}
+
+			ValueObject SelecaoIngresso {
+				-LoteIdentificador lote
+				int quantidade
+				String categoria nullable
+			}
+
+			enum SituacaoPedido {
+				AGUARDANDO_PAGAMENTO, AGUARDANDO_APROVACAO, APROVADO, EXPIRADO
+			}
+
+			enum FormaPagamento {
+				CARTAO, PIX
+			}
+
+			Service PedidoServico {
+				@Pedido incluir(@Pedido agregado);
+				@Pedido buscar(@PedidoIdentificador identificador);
+				void alterar(@Pedido agregado);
+				void excluir(@PedidoIdentificador identificador);
+				@Pedido reservar(List<@SelecaoIngresso> selecoes);
+				@Pedido informarTitular(@PedidoIdentificador identificador, int ingresso, @Titular titular);
+				@Pedido aplicarCupom(@PedidoIdentificador identificador, @CupomCodigo cupom);
+				@Pedido pagarComCartao(@PedidoIdentificador identificador);
+				@Pedido recusarPagamento(@PedidoIdentificador identificador);
+				@Pedido aprovarPagamento(@PedidoIdentificador identificador);
+				@Pedido gerarCobrancaPix(@PedidoIdentificador identificador);
+				@Pedido confirmarPix(@PedidoIdentificador identificador);
+				@Pedido expirar(@PedidoIdentificador identificador);
+			}
+		}
+
+		Aggregate FilaEspera {
+			Entity FilaEspera {
+				aggregateRoot
+
+				-FilaEsperaIdentificador identificador key
+				String comprador
+				-LoteIdentificador lote
+				DateTime entradaEm
+				-SituacaoFilaEspera situacao
+				DateTime ofertaVenceEm nullable
+
+				Repository FilaEsperaRepository {
+					@FilaEspera incluir(@FilaEspera agregado);
+					boolean existePorIdentificador(@FilaEsperaIdentificador identificador);
+					@FilaEspera buscarPorIdentificador(@FilaEsperaIdentificador identificador);
+					void alterar(@FilaEspera agregado);
+					void excluir(@FilaEsperaIdentificador identificador);
+					boolean existeAtivaPorCompradorELote(String comprador, @LoteIdentificador lote);
+					boolean existeAguardandoPorLote(@LoteIdentificador lote);
+					@FilaEspera buscarPrimeiraAguardandoPorLote(@LoteIdentificador lote);
+					int contarAtivasAnteriores(@FilaEspera agregado);
+					int contarOfertasAtivasPorLote(@LoteIdentificador lote);
+				}
+			}
+
+			// artificial
+			ValueObject FilaEsperaIdentificador {
+				String valor
+			}
+
+			enum SituacaoFilaEspera {
+				AGUARDANDO, OFERTADA, ACEITA, ENCERRADA
+			}
+
+			Service FilaEsperaServico {
+				@FilaEspera incluir(@FilaEspera agregado);
+				@FilaEspera buscar(@FilaEsperaIdentificador identificador);
+				void alterar(@FilaEspera agregado);
+				void excluir(@FilaEsperaIdentificador identificador);
+				@FilaEspera entrar(@LoteIdentificador lote);
+				int posicao(@FilaEsperaIdentificador identificador);
+				@FilaEspera ofertarVaga(@LoteIdentificador lote);
+				@Pedido aceitarOferta(@FilaEsperaIdentificador identificador);
+				@FilaEspera recusarOferta(@FilaEsperaIdentificador identificador);
+				@FilaEspera expirarOferta(@FilaEsperaIdentificador identificador);
+			}
+		}
 	}
 }
