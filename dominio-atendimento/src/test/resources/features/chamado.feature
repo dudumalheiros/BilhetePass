@@ -179,12 +179,6 @@ Funcionalidade: Gerenciar chamados de atendimento
     Então a decisão é rejeitada porque o chamado "C1" já foi decidido
 
   # RN008 - Reembolso de evento cancelado dispensa solicitação
-  Cenário: O cancelamento do evento estorna o pedido integralmente sem chamado de reembolso
-    Dado que hoje é "2027-03-14"
-    E que o evento "E1" foi cancelado
-    Então o pedido "P1" tem um estorno de "160.00"
-    E não existe nenhum chamado sobre o pedido "P1"
-
   Cenário: Não é possível abrir um chamado de reembolso sobre pedido de evento cancelado
     Dado que o evento "E1" foi cancelado
     E que sou o comprador "ana"

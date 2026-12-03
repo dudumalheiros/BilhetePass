@@ -36,6 +36,7 @@ BoundedContext atendimento implements atendimento {
 					boolean existePorIdentificador(@ChamadoIdentificador identificador);
 					@Chamado buscarPorIdentificador(@ChamadoIdentificador identificador);
 					boolean existeReembolsoEmAnalise(@PedidoIdentificador pedido);
+					boolean existeAutorizacaoDeCategoriaEspecial(String comprador, String categoria);
 					void alterar(@Chamado agregado);
 					void excluir(@ChamadoIdentificador identificador);
 				}
@@ -115,9 +116,9 @@ BoundedContext atendimento implements atendimento {
 				boolean cancelado(@EventoIdentificador evento);
 			}
 
-			// Autorização de categoria especial consumida pelo subdomínio vendas
-			Service ICategoriaEspecialAutorizacao {
-				boolean possuiAutorizacao(String comprador, String categoria);
+			// Vínculo do atendente com o evento, mantido fora deste subdomínio
+			Service IEquipeConsulta {
+				boolean atendeEvento(String usuario, @EventoIdentificador evento);
 			}
 		}
 	}
