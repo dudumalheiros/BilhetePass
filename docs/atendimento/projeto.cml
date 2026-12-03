@@ -1,0 +1,12 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains atendimento, compartilhado
+
+	atendimento Downstream-Upstream compartilhado
+}
+
+BoundedContext atendimento implements atendimento {
+	Module atendimento {
+	}
+}

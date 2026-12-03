@@ -1,0 +1,28 @@
+Domain dominio {
+	domainVisionStatement = "Plataforma de venda de ingressos para eventos"
+
+	Subdomain atendimento {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Chamados, reembolsos e autorizações de categoria especial"
+	}
+
+	Subdomain eventos {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Publicação de eventos, tipos de ingresso, lotes, cupons e cortesias"
+	}
+
+	Subdomain vendas {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Reserva, pedido, pagamento e emissão de ingressos"
+	}
+}
+
+BoundedContext compartilhado {
+	Module compartilhado {
+		Aggregate compartilhado {
+			enum Autorizacao {
+				ADMINISTRADOR, USUARIO
+			}
+		}
+	}
+}

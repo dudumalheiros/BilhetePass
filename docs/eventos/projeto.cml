@@ -1,0 +1,12 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains eventos, compartilhado
+
+	eventos Downstream-Upstream compartilhado
+}
+
+BoundedContext eventos implements eventos {
+	Module eventos {
+	}
+}

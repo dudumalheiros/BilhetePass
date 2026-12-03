@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluxos de Tela BilhetePass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600&display=swap">
+<style>
+:root{
+  --ground:#EFF2F5;--surface:#FFFFFF;--surface-2:#F6F8FA;
+  --ink:#16202B;--ink-2:#4A5A6A;--ink-3:#78889A;
+  --rule:#D7DEE5;--rule-soft:#E5EAEF;
+  --accent:#0B6E73;--accent-soft:#E2EFEF;--accent-ink:#085257;
+  --warn:#9E520A;--warn-soft:#FBEEDC;--warn-line:#E8C79E;
+  --ok:#17766A;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#10161D;--surface:#18202A;--surface-2:#1D2630;
+  --ink:#E6ECF2;--ink-2:#A6B3C1;--ink-3:#7D8B99;
+  --rule:#2A3542;--rule-soft:#222C38;
+  --accent:#4BB5B4;--accent-soft:#10312F;--accent-ink:#8AD5D3;
+  --warn:#D79B50;--warn-soft:#2B2318;--warn-line:#4A3A24;
+  --ok:#55BDAF;}}
+:root[data-theme="dark"]{
+  --ground:#10161D;--surface:#18202A;--surface-2:#1D2630;
+  --ink:#E6ECF2;--ink-2:#A6B3C1;--ink-3:#7D8B99;
+  --rule:#2A3542;--rule-soft:#222C38;
+  --accent:#4BB5B4;--accent-soft:#10312F;--accent-ink:#8AD5D3;
+  --warn:#D79B50;--warn-soft:#2B2318;--warn-line:#4A3A24;
+  --ok:#55BDAF;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+ font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;
+ -webkit-font-smoothing:antialiased}
+.page{max-width:900px;margin:0 auto;padding:0 20px 100px}
+header.top{padding:50px 0 26px;border-bottom:2px solid var(--ink);margin-bottom:28px}
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--accent);margin:0 0 14px}
+h1{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;
+ font-size:clamp(1.9rem,6vw,2.5rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px}
+.standfirst{font-size:1.02rem;color:var(--ink-2);margin:0;max-width:66ch}
+h2{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;font-size:1.4rem;
+ margin:48px 0 8px;padding-top:20px;border-top:2px solid var(--ink)}
+p{margin:0 0 14px;max-width:68ch}
+code{font-family:"IBM Plex Mono",monospace;font-size:.86em;background:var(--surface-2);
+ border:1px solid var(--rule-soft);padding:.08em .34em;border-radius:4px}
+.sub{font-size:14.5px;color:var(--ink-3);margin:0 0 22px;max-width:68ch}
+
+.box{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);
+ border-radius:9px;padding:16px 20px;margin:20px 0;max-width:70ch}
+.box p{margin:0 0 10px;max-width:none}.box p:last-child{margin:0}
+.box .bl{display:block;font-size:10.5px;font-weight:700;letter-spacing:.14em;
+ text-transform:uppercase;color:var(--accent-ink);margin-bottom:7px}
+.boxw{background:var(--warn-soft);border-color:var(--warn-line)}.boxw .bl{color:var(--warn)}
+
+.f{border:1px solid var(--rule);border-radius:12px;background:var(--surface);
+ margin:0 0 16px;overflow:hidden}
+.f .h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:15px 20px;
+ border-bottom:1px solid var(--rule);background:var(--surface-2)}
+.f .n{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent);
+ background:var(--accent-soft);border-radius:5px;padding:2px 9px;flex:none;font-weight:500}
+.f .t{font-size:17px;font-weight:700;flex:1 1 auto;min-width:180px;line-height:1.25}
+.f .cx{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+ padding:3px 8px;border-radius:4px;flex:none;
+ background:var(--accent-soft);color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 32%,transparent)}
+.f .cx.m{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.f .cx.b{background:var(--surface-2);color:var(--ink-3);border-color:var(--rule)}
+.f .b{padding:17px 20px}
+.lab{display:block;font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+ color:var(--ink-3);margin:0 0 9px}
+
+.flow{display:flex;flex-direction:column;gap:7px;margin:0 0 18px;overflow-x:auto}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:min-content}
+.line.br{padding-left:26px}
+.nd{border:1px solid var(--rule);border-radius:7px;padding:7px 11px;background:var(--surface-2);
+ font-size:13px;white-space:nowrap;flex:none}
+.nd b{font-weight:600}
+.nd i{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-3);
+ margin-left:5px}
+.nd.start{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.nd.start b{color:var(--accent-ink)}
+.nd.err{background:var(--warn-soft);border-color:var(--warn-line)}
+.nd.err b{color:var(--warn)}
+.ar{color:var(--ink-3);font-size:14px;flex:none}
+.ar.br{color:var(--warn)}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-3);
+ border:1px dashed var(--rule);border-radius:4px;padding:2px 7px;flex:none}
+
+.rg{border-left:3px solid var(--accent);background:var(--accent-soft);
+ border-radius:0 8px 8px 0;padding:12px 15px;margin:0}
+.rg p{margin:0;font-size:14.5px}
+.src{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-3);margin:12px 0 0}
+footer.end{margin-top:56px;padding-top:22px;border-top:1px solid var(--rule);
+ font-size:13.5px;color:var(--ink-3)}
+footer.end p{max-width:68ch}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">BilhetePass · mapa de fluxos para o Figma</p>
+  <h1>Fluxos de Tela BilhetePass</h1>
+  <p class="standfirst">Para cada funcionalidade: em que tela ela começa, por onde passa, onde se ramifica, e qual regra dispara. Derivado dos nomes dos frames do arquivo <code>Projeto Requisitos</code>.</p>
+</header>
+
+<div class="box">
+  <span class="bl">Como usar isto no Figma</span>
+  <p>Para cada funcionalidade abaixo, selecione no Figma o frame marcado como <strong>início</strong> e, na aba <strong>Prototype</strong>, clique em <strong>Flow starting point</strong>. Nomeie o fluxo com o código e o título — <code>F06 · Reservar ingressos</code>.</p>
+  <p>Depois ligue os frames seguindo as setas. No modo <strong>Present</strong>, o professor escolhe o fluxo num menu e percorre a funcionalidade inteira. É exatamente o que ele pediu.</p>
+</div>
+
+<div class="box boxw">
+  <span class="bl">Legenda</span>
+  <p><span class="nd start" style="display:inline-block"><b>verde</b></span> tela de início do fluxo &nbsp;·&nbsp; <span class="nd err" style="display:inline-block"><b>âmbar</b></span> ramo de recusa ou erro &nbsp;·&nbsp; <code>[slug]</code> o nome curto no frame do Figma.</p>
+</div>
+
+<h2>Lado do organizador</h2>
+<p class="sub">O evento precisa existir antes de qualquer venda. Estes fluxos vêm primeiro na ordem de dependência.</p>
+
+<div class="f">
+  <div class="h"><span class="n">F01</span><span class="t">Preparar e publicar evento</span><span class="cx m">Média</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>01 Cadastro inicial</b></span><span class="ar">→</span>
+        <span class="nd"><b>02 Configuração sem vendas</b></span><span class="ar">→</span>
+        <span class="nd"><b>03 Lotes corrigidos</b></span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>04 Revisão</b></span><span class="ar">→</span>
+        <span class="nd"><b>05 Publicado simulado</b></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span><span class="nd err"><b>Publicação bloqueada</b></span>
+        <span class="tag">sem lote válido</span></div>
+      <div class="line br"><span class="ar br">↘</span><span class="nd"><b>Rascunho salvo</b></span>
+        <span class="tag">sai sem publicar</span></div>
+    </div>
+    <div class="rg"><p>Um evento com os dados obrigatórios <strong>e ao menos um lote válido</strong> é publicado. Sem lote válido, permanece como rascunho.</p></div>
+    <p class="src">frames: PROTO • Organizador • 01 a 05, Publicação bloqueada, Rascunho salvo</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F02</span><span class="t">Gerenciar lotes de ingressos</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Lotes após a publicação</b><i>[lots]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Vendas do lote encerradas</b><i>[closed]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd"><b>Vagas redistribuídas</b><i>[moved]</i></span></div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Redistribuição recusada</b><i>[over]</i></span>
+        <span class="tag">consumiria unidades comprometidas</span></div>
+    </div>
+    <div class="rg"><p>Encerrar um lote impede novas reservas <strong>sem invalidar as vigentes</strong>. Redistribuir vagas não pode consumir unidades já comprometidas.</p></div>
+    <p class="src">apoio: PROTO • Gestão • Evento com vendas, Erro 200 menor que 248 vendidos</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F03</span><span class="t">Reagendar evento publicado</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Reagendar evento</b><i>[date]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Nova data registrada</b><i>[dated]</i></span>
+        <span class="tag">ingressos seguem válidos</span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Data incompatível</b><i>[dateBad]</i></span>
+        <span class="tag">períodos de venda não batem</span></div>
+    </div>
+    <div class="rg"><p>Se os períodos de venda forem compatíveis, a nova data é registrada e os ingressos permanecem válidos. Se não forem, a mudança é recusada.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F04</span><span class="t">Cancelar evento publicado</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Cancelar o evento</b><i>[cancel]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Evento cancelado</b><i>[cancelled]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Cancelamento já processado</b><i>[cancelLog]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="tag">repetir não duplica estorno</span></div>
+    </div>
+    <div class="rg"><p>Cada pedido elegível recebe <strong>um único estorno</strong>. A repetição da operação não duplica estornos.</p></div>
+    <p class="src">apoio: PROTO • Cancelamento • cancelP, cancelV, cancelPafterV, cancelVafterP</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F05</span><span class="t">Emitir cortesias</span><span class="cx m">Média</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Emitir cortesia</b><i>[gift]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Cortesia emitida</b><i>[giftDone]</i></span>
+        <span class="tag">ocupa uma vaga</span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Emissão indisponível</b><i>[giftBad]</i></span>
+        <span class="tag">sem cota ou sem capacidade</span></div>
+    </div>
+    <div class="rg"><p>Cada cortesia gera um ingresso e ocupa uma vaga. Sem cota ou sem capacidade, nada é emitido.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F08</span><span class="t">Gerenciar descontos por cupom</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo do organizador — configurar</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Campanhas de desconto</b><i>[coupon]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Nova campanha</b><i>[couponForm]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Campanha cadastrada</b><i>[couponP]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Código já cadastrado</b><i>[couponDup]</i></span></div>
+    </div>
+    <span class="lab">Fluxo do comprador — usar</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Aplicar cupom ao pedido</b><i>[couponUse]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Total recalculado</b></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Cupom recusado</b><i>[couponExpired]</i></span>
+        <span class="nd err"><b>[couponLimit]</b></span>
+        <span class="nd err"><b>[couponOther]</b></span></div>
+    </div>
+    <div class="rg"><p>Um cupom vencido, incompatível com o evento ou sem utilizações restantes é recusado <strong>sem alterar o total</strong>.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F16</span><span class="t">Publicar comunicados aos titulares</span><span class="cx m">Média</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Novo comunicado</b><i>[notice]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Comunicado publicado</b><i>[sent]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Minhas notificações</b><i>[inbox]</i></span>
+        <span class="tag">visão do titular</span>
+      </div>
+    </div>
+    <div class="rg"><p>Um comunicado dirigido a um lote é entregue <strong>apenas a quem é titular de ingresso válido daquele lote no momento do envio</strong>.</p></div>
+    <p class="src">compartilha tela com F19: Comunicação com titulares [publish]</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F19</span><span class="t">Realizar enquetes com titulares</span><span class="cx m">Média</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Criar enquete</b><i>[poll]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Enquete publicada</b><i>[pollLive]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Enquete dos titulares</b><i>[vote]</i></span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>Voto registrado</b><i>[votedA]</i></span>
+        <span class="nd"><b>[votedB]</b></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Voto duplicado recusado</b><i>[votedANo]</i></span>
+        <span class="nd err"><b>[votedBNo]</b></span></div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Votação encerrada</b><i>[late]</i></span>
+        <span class="tag">após o prazo</span></div>
+    </div>
+    <div class="rg"><p>Uma segunda votação pelo mesmo titular ou uma tentativa após o prazo é recusada e <strong>não altera a contagem</strong>.</p></div>
+  </div>
+</div>
+
+<h2>Lado do comprador</h2>
+<p class="sub">Dependem de evento publicado e lote vigente. Esta é a espinha do produto.</p>
+
+<div class="f">
+  <div class="h"><span class="n">F06</span><span class="t">Reservar ingressos</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Reservar ingressos</b><i>[reserve]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Reservas salvas</b><i>[saved]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Minha reserva</b><i>[held]</i></span>
+        <span class="tag">vai para F07</span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Última unidade reservada</b><i>[race]</i></span>
+        <span class="tag">outro comprador chegou antes</span></div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd"><b>Reserva cancelada</b><i>[release]</i></span>
+        <span class="tag">o próprio comprador desiste</span></div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Prazo da reserva encerrado</b><i>[expired]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Histórico da reserva</b><i>[expiryLog]</i></span></div>
+    </div>
+    <div class="rg"><p>Se dois compradores disputarem a última unidade, <strong>só um obtém a reserva</strong>. Uma reserva expirada libera a unidade <strong>uma única vez</strong>.</p></div>
+    <p class="src">apoio: PROTO • Quantidades • 00 a 15 (estados do seletor)</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F07</span><span class="t">Concluir compra e emitir ingressos</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo — cartão</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>04 Cartão vazio</b></span><span class="ar">→</span>
+        <span class="nd"><b>04b Cartão preenchido</b></span><span class="ar">→</span>
+        <span class="nd"><b>05 Processando</b></span><span class="ar">→</span>
+        <span class="nd"><b>06 Compra confirmada</b></span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>Meu pedido</b><i>[order]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Comprovante da emissão</b><i>[paidLog]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Cartão recusado</b></span>
+        <span class="tag">nova tentativa é variação do checkout</span></div>
+    </div>
+    <span class="lab">Fluxo — Pix</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd"><b>PIX gerar cobrança</b></span><span class="ar">→</span>
+        <span class="nd"><b>PIX aguardando</b></span><span class="ar">→</span>
+        <span class="nd"><b>PIX confirmado</b></span>
+      </div>
+    </div>
+    <div class="rg"><p>Pagamento após o prazo <strong>não confirma</strong> o pedido. Repetir uma confirmação já processada <strong>não duplica ingressos</strong>.</p></div>
+    <p class="src">frames: PROTO • Comprador • 04 a 07, Cartão recusado, PIX ×3</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F09</span><span class="t">Gerenciar lista de espera</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Lista de espera</b><i>[wait]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Você está na fila</b><i>[queue]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Oferta exclusiva</b><i>[offer]</i></span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>Camarote reservado</b><i>[offerHeld]</i></span>
+        <span class="tag">aceitou a oferta</span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd"><b>Oferta encaminhada</b><i>[next]</i></span>
+        <span class="tag">venceu, vai ao próximo da fila</span></div>
+    </div>
+    <div class="rg"><p>Durante a oferta, <strong>outro comprador não pode reservar a mesma vaga pela venda geral</strong>. A inscrição na fila, sozinha, não gera pedido.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F10</span><span class="t">Processar reembolso individual</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Solicitar reembolso</b><i>[refund]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Solicitação em análise</b><i>[refundSent]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Analisar reembolso</b><i>[refundReview]</i></span>
+        <span class="tag">organizador</span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>Reembolso aprovado</b><i>[refundOk]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Estorno já registrado</b><i>[refundLog]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Reembolso recusado</b><i>[refundNo]</i></span>
+        <span class="tag">ingressos não mudam de estado</span></div>
+    </div>
+    <div class="rg"><p>Uma solicitação aprovada <strong>não estorna mais de uma vez</strong>. Na recusa, o estado dos ingressos não muda.</p></div>
+    <p class="src">apoio: PROTO • Ingressos • Pista cancelada, VIP cancelado, Ambos cancelados</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F11</span><span class="t">Transferir titularidade de ingresso</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Transferir titularidade</b><i>[transfer]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Titularidade atualizada</b><i>[transferred]</i></span>
+        <span class="tag">invalida o código anterior</span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Transferência bloqueada</b><i>[transferBad]</i></span>
+        <span class="tag">ingresso invalidado</span></div>
+    </div>
+    <div class="rg"><p>A operação troca o titular <strong>sem criar pedido nem alterar a quantidade vendida</strong>. Um ingresso invalidado não pode ser transferido.</p></div>
+    <p class="src">apoio: PROTO • Ingresso QR • Lucas Pista, Marina VIP</p>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F12</span><span class="t">Conceder acesso a categoria especial</span><span class="cx m">Média</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Categoria especial</b><i>[special]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Comprovação em análise</b><i>[specialPending]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Analisar comprovação</b><i>[specialReview]</i></span>
+        <span class="tag">equipe</span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>Categoria autorizada</b><i>[specialOk]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Reserva de categoria especial</b><i>[specHeld]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Comprovação recusada</b><i>[specialDenied]</i></span></div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Autorização necessária</b><i>[specialBad]</i></span>
+        <span class="tag">tentou reservar sem autorização</span></div>
+    </div>
+    <div class="rg"><p>Um comprador <strong>sem autorização vigente</strong> não consegue reservar um ingresso da categoria restrita. A autorização não reserva vaga nem concede cupom.</p></div>
+  </div>
+</div>
+
+<h2>Interação e atendimento</h2>
+<p class="sub">Dependem de ingresso emitido ou de titularidade registrada.</p>
+
+<div class="f">
+  <div class="h"><span class="n">F13</span><span class="t">Perguntas e comentários públicos</span><span class="cx b">Baixa</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Perguntas do público</b><i>[thread]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Minha pergunta</b><i>[posted]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Pergunta atualizada</b><i>[edited]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd"><b>Responder ao público</b><i>[official]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Pergunta respondida</b><i>[answered]</i></span>
+        <span class="tag">só equipe marca como oficial</span></div>
+    </div>
+    <div class="rg"><p>Somente a equipe autorizada pode identificar uma resposta como <strong>oficial</strong>. Uma resposta comum não recebe essa identificação.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F14</span><span class="t">Avaliar o evento</span><span class="cx">Alta</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Avaliar Noites de Jazz</b><i>[rate]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Minha avaliação publicada</b><i>[rated]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Avaliação editada</b><i>[rerated]</i></span>
+      </div>
+    </div>
+    <div class="rg"><p>Cada titular elegível tem <strong>uma única avaliação por evento</strong>, editável. Somente avaliações publicadas entram na média. A titularidade não comprova presença.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F15</span><span class="t">Moderar comentários e avaliações</span><span class="cx m">Média</span></div>
+  <div class="b">
+    <span class="lab">Fluxo — avaliação</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Denunciar publicação</b><i>[report]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Denúncia recebida</b><i>[reported]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Analisar denúncia</b><i>[mod]</i></span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>Avaliação ocultada</b><i>[hidden]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Publicação restaurada</b><i>[restored]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd"><b>Publicação mantida</b><i>[kept]</i></span></div>
+    </div>
+    <span class="lab">Fluxo — comentário</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Denunciar comentário</b><i>[commentReport]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Analisar</b><i>[commentCase]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Ocultado</b><i>[commentHidden]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Restaurado</b><i>[commentRestored]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd"><b>Comentário mantido</b><i>[commentKept]</i></span></div>
+    </div>
+    <div class="rg"><p>Ocultar uma avaliação <strong>remove sua nota da média pública</strong> sem apagar a avaliação nem o histórico da decisão, que registra responsável e motivo.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F18</span><span class="t">Abrir atendimento sobre um pedido</span><span class="cx m">Média</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Atendimento do pedido</b><i>[help]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Chamado aberto</b><i>[helpOpen]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Responder chamado</b><i>[helpReview]</i></span>
+        <span class="tag">equipe</span>
+      </div>
+      <div class="line">
+        <span class="ar">→</span><span class="nd"><b>Chamado resolvido</b><i>[helpDone]</i></span>
+      </div>
+      <div class="line br"><span class="ar br">↘</span>
+        <span class="nd err"><b>Acesso restrito</b><i>[helpDenied]</i></span>
+        <span class="tag">terceiro tentou abrir</span></div>
+    </div>
+    <div class="rg"><p>Terceiros não acessam o chamado. Encerrá-lo <strong>não confirma, cancela nem reembolsa</strong> o pedido.</p></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="h"><span class="n">F17</span><span class="t">Seguir organizadores</span><span class="cx b">Baixa</span></div>
+  <div class="b">
+    <span class="lab">Fluxo</span>
+    <div class="flow">
+      <div class="line">
+        <span class="nd start"><b>Aura Entertainment</b><i>[follow]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Seguindo</b><i>[following]</i></span><span class="ar">→</span>
+        <span class="nd"><b>Acompanhamento encerrado</b><i>[unfollow]</i></span>
+      </div>
+    </div>
+    <div class="rg"><p>Depois de deixar de seguir, o usuário não recebe avisos de novas publicações. <strong>Avisos anteriores são preservados.</strong></p></div>
+  </div>
+</div>
+
+<h2>Telas que não são fluxo</h2>
+<p class="sub">Entram como ponto de partida de vários fluxos, não como funcionalidade.</p>
+<div class="flow" style="margin-bottom:22px">
+  <div class="line"><span class="nd"><b>01 · Minha área</b><i>[buyer]</i></span>
+    <span class="tag">hub do comprador — entra em F06, F07, F10, F11, F14, F18</span></div>
+  <div class="line"><span class="nd"><b>02 · Painel do organizador</b><i>[org]</i></span>
+    <span class="tag">hub do organizador — entra em F01 a F05, F08, F16, F19</span></div>
+  <div class="line"><span class="nd"><b>03 · Central de solicitações</b><i>[staff]</i></span>
+    <span class="tag">hub da equipe — entra em F10, F12, F15, F18</span></div>
+  <div class="line"><span class="nd"><b>Comunidade do evento</b><i>[social]</i></span>
+    <span class="tag">agrega F13 a F19 na página do evento</span></div>
+</div>
+
+<div class="box boxw">
+  <span class="bl">Três coisas que notei no arquivo</span>
+  <p><strong>F01 não tem pasta em <code>BP+/</code></strong> — o fluxo dele está nos frames <code>PROTO • Organizador • 01 a 05</code>. Vale criar a pasta <code>BP+/F01</code> ou renomear, só para a numeração ficar completa.</p>
+  <p><strong>As 11 telas na raiz</strong> (<code>detalhe-do-evento</code>, <code>checkin-participantes</code> e companhia) são da versão antiga. O check-in ficou fora do escopo — ou volta, ou essas duas telas saem do arquivo.</p>
+  <p><strong><code>PROTO • Quantidades • 10</code> está faltando</strong> na sequência 00–15. Provavelmente só numeração, mas confere se não é um estado que sumiu.</p>
+</div>
+
+<footer class="end">
+  <p>Derivado de <code>Projeto Requisitos (3).zip</code> — 174 frames, 93 deles em <code>BP+/</code> já organizados por funcionalidade. BilhetePass · Requisitos, Projeto de Software e Validação · CESAR School.</p>
+</footer>
+</div>
+</body>
+</html>

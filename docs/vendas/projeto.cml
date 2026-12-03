@@ -1,0 +1,12 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains vendas, compartilhado
+
+	vendas Downstream-Upstream compartilhado
+}
+
+BoundedContext vendas implements vendas {
+	Module vendas {
+	}
+}
