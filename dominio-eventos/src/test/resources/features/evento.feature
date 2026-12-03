@@ -150,6 +150,7 @@ Funcionalidade: Gerenciar eventos
     Dado que sou um usuário administrador
     E que hoje é "2027-03-14"
     E que existe o evento publicado de identificador "E1", nome "Rock in Recife" no local "L1" na data "2027-03-15"
+    E que o evento "E1" tem o lote "L1A" de quantidade "100", preço "80.00" e vigência de "2027-01-01" a "2027-03-14"
     E que existe um pedido pago "P1" de valor "160.00" com os ingressos "I1" e "I2" do lote "L1A"
     Quando eu cancelo o evento de identificador "E1"
     Então o pedido "P1" tem um estorno de "160.00"
@@ -157,6 +158,7 @@ Funcionalidade: Gerenciar eventos
   Cenário: Cancelar um evento cancela as reservas pendentes
     Dado que sou um usuário administrador
     E que existe o evento publicado de identificador "E1", nome "Rock in Recife" no local "L1" na data "2027-03-15"
+    E que o evento "E1" tem o lote "L1A" de quantidade "100", preço "80.00" e vigência de "2027-01-01" a "2027-03-14"
     E que existe uma reserva pendente "R1" de quantidade "2" no lote "L1A"
     Quando eu cancelo o evento de identificador "E1"
     Então a reserva "R1" está cancelada
@@ -171,6 +173,7 @@ Funcionalidade: Gerenciar eventos
   Cenário: Cancelar um evento já cancelado não gera novo estorno
     Dado que sou um usuário administrador
     E que existe o evento publicado de identificador "E1", nome "Rock in Recife" no local "L1" na data "2027-03-15"
+    E que o evento "E1" tem o lote "L1A" de quantidade "100", preço "80.00" e vigência de "2027-01-01" a "2027-03-14"
     E que existe um pedido pago "P1" de valor "160.00" com os ingressos "I1" e "I2" do lote "L1A"
     E que o evento "E1" foi cancelado
     Quando eu tento cancelar o evento de identificador "E1"
