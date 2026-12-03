@@ -8,5 +8,111 @@ ContextMap {
 
 BoundedContext eventos implements eventos {
 	Module eventos {
+		Aggregate Evento {
+			Entity Evento {
+				aggregateRoot
+
+				-EventoIdentificador identificador key
+				String nome
+				String descricao
+				-LocalIdentificador local
+				Date data
+				-SituacaoEvento situacao
+				-List<Lote> lotes
+				-List<Cupom> cupons
+
+				def void publicar();
+				def void reagendar(Date novaData);
+				def void cancelar();
+				def int somaDasQuantidadesDosLotes();
+				def boolean possuiLoteValido(Date hoje);
+
+				Repository EventoRepository {
+					@Evento incluir(@Evento agregado);
+					boolean existePorIdentificador(@EventoIdentificador identificador);
+					@Evento buscarPorIdentificador(@EventoIdentificador identificador);
+					@Lote buscarLotePorIdentificador(@LoteIdentificador identificador);
+					@Cupom buscarCupomPorCodigo(@CupomCodigo codigo);
+					void alterar(@Evento agregado);
+					void excluir(@EventoIdentificador identificador);
+				}
+
+			}
+
+			Entity Lote {
+				-LoteIdentificador identificador key
+				String nome
+				int quantidade
+				-Dinheiro preco
+				-Periodo vigencia
+
+				def boolean valido(Date hoje);
+			}
+
+			Entity Cupom {
+				-CupomCodigo codigo key
+				-TipoDesconto tipoDesconto
+				-Dinheiro valorDesconto
+				int percentualDesconto
+				int limiteDeUsos
+				int usos
+				-Periodo vigencia
+			}
+
+			// artificial
+			ValueObject EventoIdentificador {
+				String valor
+			}
+
+			// artificial
+			ValueObject LoteIdentificador {
+				String valor
+			}
+
+			ValueObject CupomCodigo {
+				String valor
+			}
+
+			ValueObject Periodo {
+				Date inicio
+				Date fim
+
+				def boolean contem(Date data);
+			}
+
+			enum SituacaoEvento {
+				RASCUNHO, PUBLICADO, CANCELADO
+			}
+
+			enum TipoDesconto {
+				VALOR, PERCENTUAL
+			}
+
+			Service EventoServico {
+				@Evento incluir(@EventoIdentificador identificador, String nome, String descricao, @LocalIdentificador local, Date data);
+				@Evento buscar(@EventoIdentificador identificador);
+				void alterar(@EventoIdentificador identificador, String nome, String descricao);
+				void excluir(@EventoIdentificador identificador);
+				void publicar(@EventoIdentificador identificador);
+				void reagendar(@EventoIdentificador identificador, Date novaData);
+				void cancelar(@EventoIdentificador identificador);
+			}
+
+			// Capacidade do local, cujo cadastro não pertence a este subdomínio
+			Service ILocalConsulta {
+				int buscarCapacidade(@LocalIdentificador local);
+			}
+
+			ValueObject LocalIdentificador {
+				String valor
+			}
+
+			// Estorno e invalidação dos pedidos do subdomínio vendas, para não
+			// criar ciclo entre dominio-eventos e dominio-vendas
+			Service IPedidoCancelamento {
+				void estornarIntegralmentePedidosDoEvento(@EventoIdentificador evento);
+				void cancelarReservasPendentesDoEvento(@EventoIdentificador evento);
+			}
+		}
 	}
 }

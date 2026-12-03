@@ -8,5 +8,117 @@ ContextMap {
 
 BoundedContext atendimento implements atendimento {
 	Module atendimento {
+		Aggregate Chamado {
+			Entity Chamado {
+				aggregateRoot
+
+				-ChamadoIdentificador identificador key
+				-PedidoIdentificador pedido
+				-EventoIdentificador evento
+				String comprador
+				-TipoChamado tipo
+				-SituacaoChamado situacao
+				-List<Mensagem> mensagens
+				String resolucao nullable
+				-DecisaoReembolso decisao nullable
+				-Dinheiro valorEstornado nullable
+				DateTime abertoEm
+				DateTime decididoEm nullable
+
+				def void responder(String autor, String texto);
+				def void encerrar(String resolucao);
+				def void aprovarReembolso(Dinheiro valorEstornado);
+				def void recusarReembolso(String justificativa);
+				def boolean decidido();
+
+				Repository ChamadoRepository {
+					@Chamado incluir(@Chamado agregado);
+					boolean existePorIdentificador(@ChamadoIdentificador identificador);
+					@Chamado buscarPorIdentificador(@ChamadoIdentificador identificador);
+					boolean existeReembolsoEmAnalise(@PedidoIdentificador pedido);
+					void alterar(@Chamado agregado);
+					void excluir(@ChamadoIdentificador identificador);
+				}
+
+			}
+
+			Entity Mensagem {
+				-MensagemIdentificador identificador key
+				String autor
+				String texto
+				DateTime enviadaEm
+			}
+
+			// artificial
+			ValueObject ChamadoIdentificador {
+				String valor
+			}
+
+			// artificial
+			ValueObject MensagemIdentificador {
+				String valor
+			}
+
+			// Referências a conceitos de outros subdomínios, resolvidas pelas SPIs de consulta
+			ValueObject PedidoIdentificador {
+				String valor
+			}
+
+			ValueObject EventoIdentificador {
+				String valor
+			}
+
+			enum TipoChamado {
+				DUVIDA, REEMBOLSO, CATEGORIA_ESPECIAL
+			}
+
+			enum SituacaoChamado {
+				ABERTO, RESPONDIDO, ENCERRADO
+			}
+
+			enum DecisaoReembolso {
+				APROVADO, RECUSADO
+			}
+
+			Service ChamadoServico {
+				@Chamado abrir(@ChamadoIdentificador identificador, @PedidoIdentificador pedido, @TipoChamado tipo, String texto);
+				@Chamado buscar(@ChamadoIdentificador identificador);
+				void responder(@ChamadoIdentificador identificador, String texto);
+				void encerrar(@ChamadoIdentificador identificador, String resolucao);
+				void aprovarReembolso(@ChamadoIdentificador identificador);
+				void recusarReembolso(@ChamadoIdentificador identificador, String justificativa);
+				Dinheiro calcularValorDoReembolso(Dinheiro valorDoPedido, Date dataDaSolicitacao, Date dataDoEvento);
+			}
+
+			// Consulta ao subdomínio vendas: situação, valor e ingressos do pedido
+			Service IPedidoConsulta {
+				String buscarComprador(@PedidoIdentificador pedido);
+				@EventoIdentificador buscarEvento(@PedidoIdentificador pedido);
+				SituacaoPedido buscarSituacao(@PedidoIdentificador pedido);
+				Dinheiro buscarValor(@PedidoIdentificador pedido);
+				int contarEstornos(@PedidoIdentificador pedido);
+			}
+
+			enum SituacaoPedido {
+				PENDENTE, PAGO, CANCELADO
+			}
+
+			// Registro do estorno e invalidação dos ingressos em vendas
+			Service IPedidoReembolso {
+				void registrarEstorno(@PedidoIdentificador pedido, Dinheiro valor);
+				void invalidarIngressos(@PedidoIdentificador pedido);
+			}
+
+			// Data do evento, necessária ao cálculo proporcional do reembolso
+			Service IEventoConsulta {
+				Date buscarData(@EventoIdentificador evento);
+				boolean cancelado(@EventoIdentificador evento);
+			}
+
+			// Autorização de categoria especial consumida pelo subdomínio vendas
+			Service ICategoriaEspecialAutorizacao {
+				boolean possuiAutorizacao(String comprador, String categoria);
+			}
+		}
 	}
 }
