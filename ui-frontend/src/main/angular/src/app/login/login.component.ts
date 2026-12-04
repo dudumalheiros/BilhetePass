@@ -7,7 +7,8 @@ import { ServicoAutenticacao } from '../../d5';
   selector: 'app-login',
   standalone: true,
   imports: [FormsModule],
-  templateUrl: './login.component.html'
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss'
 })
 export class LoginComponent {
   private readonly servicoAutenticacao = inject(ServicoAutenticacao);

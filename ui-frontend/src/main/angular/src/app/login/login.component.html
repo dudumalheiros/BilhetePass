@@ -1,20 +1,60 @@
-<div class="bp-pagina" style="max-width: 460px">
-  <h1 class="bp-titulo">Entrar</h1>
-  <p class="bp-subtitulo">Acesse o painel do organizador e a central de solicitações.</p>
+<div class="bp-login">
+  <section class="bp-login-hero" aria-label="Apresentação do BilhetePass">
+    <span class="bp-confete bp-confete-1"></span>
+    <span class="bp-confete bp-confete-2"></span>
+    <span class="bp-confete bp-confete-3"></span>
+    <span class="bp-confete bp-confete-4"></span>
 
-  <div class="bp-card" style="margin-top: 2.5rem">
-    <form #formulario="ngForm" (ngSubmit)="entrar()">
-      <div class="bp-campo">
-        <label class="bp-campo-rotulo" for="usuario">Usuário</label>
-        <input class="bp-entrada" id="usuario" name="usuario" [(ngModel)]="usuario" required autofocus />
+    <div class="bp-login-hero-conteudo">
+      <p class="bp-login-selo">Shows &bull; festivais &bull; festas &bull; teatro</p>
+      <h2 class="bp-login-chamada">Do ingresso à portaria, sem complicação.</h2>
+      <p class="bp-login-texto">
+        Compre ingressos para os eventos que você ama ou publique o seu e venda com segurança.
+      </p>
+
+      <div class="bp-login-publicos">
+        <div class="bp-login-publico">
+          <h3>Para quem vai ao evento</h3>
+          <ul>
+            <li>Reserva de 15 minutos para finalizar com calma</li>
+            <li>Pagamento por cartão ou PIX</li>
+            <li>Ingresso com QR code, sempre à mão</li>
+            <li>Fila de espera quando o lote esgota</li>
+          </ul>
+        </div>
+        <div class="bp-login-publico">
+          <h3>Para quem organiza</h3>
+          <ul>
+            <li>Lotes, tipos de ingresso, cupons e cortesias</li>
+            <li>Validação na portaria com registro de entrada</li>
+            <li>Acompanhe vendas e participantes</li>
+            <li>Atendimento e reembolsos num só lugar</li>
+          </ul>
+        </div>
       </div>
-      <div class="bp-campo">
-        <label class="bp-campo-rotulo" for="senha">Senha</label>
-        <input class="bp-entrada" id="senha" name="senha" type="password" [(ngModel)]="senha" required />
+    </div>
+  </section>
+
+  <section class="bp-login-formulario">
+    <div class="bp-login-caixa">
+      <h1 class="bp-titulo">Entrar</h1>
+      <p class="bp-subtitulo">Acesse seus ingressos, pedidos e o painel do organizador.</p>
+
+      <div class="bp-card" style="margin-top: 2rem">
+        <form #formulario="ngForm" (ngSubmit)="entrar()">
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" for="usuario">Usuário</label>
+            <input class="bp-entrada" id="usuario" name="usuario" [(ngModel)]="usuario" required autofocus />
+          </div>
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" for="senha">Senha</label>
+            <input class="bp-entrada" id="senha" name="senha" type="password" [(ngModel)]="senha" required />
+          </div>
+          <button class="bp-btn bp-btn-primario" type="submit" [disabled]="formulario.invalid || entrando()">
+            Entrar
+          </button>
+        </form>
       </div>
-      <button class="bp-btn bp-btn-primario" type="submit" [disabled]="formulario.invalid || entrando()">
-        Entrar
-      </button>
-    </form>
-  </div>
+    </div>
+  </section>
 </div>
