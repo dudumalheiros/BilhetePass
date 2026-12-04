@@ -1,83 +1,135 @@
-<form (ngSubmit)="enviar()">
-  <div class="row g-3">
-    <div class="col-sm-4">
-      <label class="form-label" for="identificador">Identificador</label>
-      <input id="identificador" class="form-control" name="identificador" required maxlength="40"
-        [(ngModel)]="evento().identificador" [disabled]="!identificadorEditavel()" />
-    </div>
-    <div class="col-sm-8">
-      <label class="form-label" for="nome">Nome</label>
-      <input id="nome" class="form-control" name="nome" required maxlength="120" [(ngModel)]="evento().nome" />
-    </div>
-    <div class="col-12">
-      <label class="form-label" for="descricao">Descrição</label>
-      <textarea id="descricao" class="form-control" name="descricao" rows="3" maxlength="500"
-        [(ngModel)]="evento().descricao"></textarea>
-    </div>
-    <div class="col-sm-6">
-      <label class="form-label" for="local">Local</label>
-      <input id="local" class="form-control" name="local" required maxlength="40" [(ngModel)]="evento().local" />
-      <div class="form-text">Identificador do local, por exemplo L1.</div>
-    </div>
-    <div class="col-sm-6">
-      <label class="form-label" for="data">Data</label>
-      <input id="data" class="form-control" type="date" name="data" required [(ngModel)]="evento().data" />
-    </div>
-  </div>
+<form class="bp-colunas" (ngSubmit)="enviar()">
+  <div>
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Dados do evento</h2>
 
-  <hr class="my-4" />
-
-  <div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="h6 mb-0">Lotes</h2>
-    <button class="btn btn-sm btn-outline-primary" type="button" (click)="acrescentarLote()">Acrescentar lote</button>
-  </div>
-
-  @for (lote of evento().lotes; track $index) {
-  <div class="card mb-2">
-    <div class="card-body">
-      <div class="row g-2">
-        <div class="col-sm-3">
-          <label class="form-label small" [for]="'lote-id-' + $index">Identificador</label>
-          <input [id]="'lote-id-' + $index" class="form-control form-control-sm" [name]="'loteId' + $index" required
-            maxlength="40" [(ngModel)]="lote.identificador" />
+      <div class="bp-grade">
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="identificador">Identificador</label>
+          <input id="identificador" class="bp-entrada" name="identificador" required maxlength="40"
+            [(ngModel)]="evento().identificador" (ngModelChange)="mudou()" [disabled]="!identificadorEditavel()" />
         </div>
-        <div class="col-sm-3">
-          <label class="form-label small" [for]="'lote-nome-' + $index">Nome</label>
-          <input [id]="'lote-nome-' + $index" class="form-control form-control-sm" [name]="'loteNome' + $index"
-            required maxlength="80" [(ngModel)]="lote.nome" />
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="nome">Nome</label>
+          <input id="nome" class="bp-entrada" name="nome" required maxlength="120" [(ngModel)]="evento().nome"
+            (ngModelChange)="mudou()" />
         </div>
-        <div class="col-sm-2">
-          <label class="form-label small" [for]="'lote-qt-' + $index">Quantidade</label>
-          <input [id]="'lote-qt-' + $index" class="form-control form-control-sm" type="number" min="1"
-            [name]="'loteQt' + $index" required [(ngModel)]="lote.quantidade" />
+        <div class="bp-campo bp-grade-inteira">
+          <label class="bp-campo-rotulo" for="descricao">Descrição</label>
+          <textarea id="descricao" class="bp-entrada" name="descricao" rows="3" maxlength="500"
+            [(ngModel)]="evento().descricao"></textarea>
         </div>
-        <div class="col-sm-2">
-          <label class="form-label small" [for]="'lote-preco-' + $index">Preço</label>
-          <input [id]="'lote-preco-' + $index" class="form-control form-control-sm" type="number" min="0" step="0.01"
-            [name]="'lotePreco' + $index" required [(ngModel)]="lote.preco.valor" />
-        </div>
-        <div class="col-sm-2 d-flex align-items-end">
-          <button class="btn btn-sm btn-outline-danger w-100" type="button" (click)="removerLote($index)">Remover</button>
-        </div>
-        <div class="col-sm-3">
-          <label class="form-label small" [for]="'lote-inicio-' + $index">Vigência: início</label>
-          <input [id]="'lote-inicio-' + $index" class="form-control form-control-sm" type="date"
-            [name]="'loteInicio' + $index" required [(ngModel)]="lote.vigencia.inicio" />
-        </div>
-        <div class="col-sm-3">
-          <label class="form-label small" [for]="'lote-fim-' + $index">Vigência: fim</label>
-          <input [id]="'lote-fim-' + $index" class="form-control form-control-sm" type="date"
-            [name]="'loteFim' + $index" required [(ngModel)]="lote.vigencia.fim" />
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="data">Data do evento</label>
+          <input id="data" class="bp-entrada" type="date" name="data" required [(ngModel)]="evento().data"
+            (ngModelChange)="mudou()" />
         </div>
       </div>
     </div>
-  </div>
-  } @empty {
-  <p class="text-muted small">Nenhum lote. Um evento só pode ser publicado com ao menos um lote vigente.</p>
-  }
 
-  <div class="mt-4">
-    <button class="btn btn-primary me-2" type="submit">{{ rotuloAcao() }}</button>
-    <button class="btn btn-link" type="button" (click)="voltar.emit()">Voltar</button>
+    <div class="bp-card" style="margin-top: 1.75rem">
+      <h2 class="bp-card-titulo">Local</h2>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="local">Local do evento</label>
+        <select id="local" class="bp-entrada" name="local" required [(ngModel)]="evento().local"
+          (ngModelChange)="mudou()">
+          <option value="">Selecione o local</option>
+          @for (local of locais(); track local.identificador) {
+          <option [value]="local.identificador">{{ local.nome }} — {{ local.capacidade }} lugares</option>
+          }
+        </select>
+        @if (localEscolhido(); as local) {
+        <span class="bp-ajuda">Capacidade de {{ local.capacidade }} lugares.</span>
+        }
+      </div>
+    </div>
+
+    <div class="bp-card" style="margin-top: 1.75rem">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="bp-card-titulo mb-0 pb-0 border-0">Lotes</h2>
+        <button class="bp-link" type="button" (click)="acrescentarLote()">+ Adicionar lote</button>
+      </div>
+
+      @for (lote of evento().lotes; track $index) {
+      <div class="bp-bloco">
+        <div class="bp-grade">
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'lote-id-' + $index">Identificador</label>
+            <input [id]="'lote-id-' + $index" class="bp-entrada" [name]="'loteId' + $index" required maxlength="40"
+              [(ngModel)]="lote.identificador" />
+          </div>
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'lote-nome-' + $index">Nome</label>
+            <input [id]="'lote-nome-' + $index" class="bp-entrada" [name]="'loteNome' + $index" required maxlength="80"
+              [(ngModel)]="lote.nome" />
+          </div>
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'lote-qt-' + $index">Quantidade</label>
+            <input [id]="'lote-qt-' + $index" class="bp-entrada" type="number" min="1" [name]="'loteQt' + $index"
+              required [(ngModel)]="lote.quantidade" (ngModelChange)="mudou()" />
+          </div>
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'lote-preco-' + $index">Preço</label>
+            <input [id]="'lote-preco-' + $index" class="bp-entrada" type="number" min="0" step="0.01"
+              [name]="'lotePreco' + $index" required [(ngModel)]="lote.preco.valor" />
+          </div>
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'lote-inicio-' + $index">Vigência: início</label>
+            <input [id]="'lote-inicio-' + $index" class="bp-entrada" type="date" [name]="'loteInicio' + $index"
+              required [(ngModel)]="lote.vigencia.inicio" (ngModelChange)="mudou()" />
+          </div>
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'lote-fim-' + $index">Vigência: fim</label>
+            <input [id]="'lote-fim-' + $index" class="bp-entrada" type="date" [name]="'loteFim' + $index" required
+              [(ngModel)]="lote.vigencia.fim" (ngModelChange)="mudou()" />
+          </div>
+        </div>
+        <div class="bp-acoes-linha">
+          <button class="bp-link" type="button" (click)="removerLote($index)">Remover lote</button>
+        </div>
+      </div>
+      } @empty {
+      <p class="bp-texto">Nenhum lote cadastrado.</p>
+      }
+    </div>
+  </div>
+
+  <div class="bp-card">
+    <div class="d-flex justify-content-between align-items-start">
+      <h2 class="bp-card-titulo flex-grow-1">Resumo</h2>
+    </div>
+
+    <p class="bp-rotulo">Para publicar é necessário:</p>
+    <ul class="bp-checklist">
+      <li [class.bp-pendente]="!dadosPreenchidos()">
+        <span [class]="dadosPreenchidos() ? 'bp-ok' : 'bp-falta'">{{ dadosPreenchidos() ? '✓' : '✕' }}</span>
+        Dados do evento preenchidos
+      </li>
+      <li [class.bp-pendente]="!localEscolhido()">
+        <span [class]="localEscolhido() ? 'bp-ok' : 'bp-falta'">{{ localEscolhido() ? '✓' : '✕' }}</span>
+        Local definido
+      </li>
+      <li [class.bp-pendente]="capacidadeExcedida()">
+        <span [class]="capacidadeExcedida() ? 'bp-falta' : 'bp-ok'">{{ capacidadeExcedida() ? '✕' : '✓' }}</span>
+        @if (capacidadeExcedida()) {
+        Capacidade dos lotes ({{ somaDosLotes() }}) excede a do local ({{ localEscolhido()?.capacidade }})
+        } @else {
+        Capacidade dos lotes dentro do local
+        }
+      </li>
+      <li [class.bp-pendente]="!possuiLoteVigente()">
+        <span [class]="possuiLoteVigente() ? 'bp-ok' : 'bp-falta'">{{ possuiLoteVigente() ? '✓' : '✕' }}</span>
+        {{ possuiLoteVigente() ? 'Lote vigente cadastrado' : 'Nenhum lote vigente cadastrado' }}
+      </li>
+    </ul>
+
+    <div class="bp-acoes" style="margin-top: 1.75rem">
+      @if (podePublicar()) {
+      <button class="bp-btn bp-btn-primario" type="button" [disabled]="!publicavel()"
+        (click)="publicar.emit()">Publicar evento</button>
+      }
+      <button class="bp-btn" type="submit">{{ rotuloAcao() }}</button>
+      <button class="bp-link" type="button" (click)="voltar.emit()">Voltar</button>
+    </div>
   </div>
 </form>

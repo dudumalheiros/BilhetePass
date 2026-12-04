@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ServicoNotificacao } from '../../../../d5';
-import { Evento, eventoVazio } from '../evento';
+import { Evento, eventoVazio, LocalProjecao } from '../evento';
 import { FormularioComponent } from '../formulario/formulario.component';
 import { ServicoEvento } from '../servico-evento';
 
@@ -12,16 +12,18 @@ import { ServicoEvento } from '../servico-evento';
   styleUrl: './inclusao.component.scss',
 })
 export class InclusaoComponent {
+  private readonly rota = inject(ActivatedRoute);
   private readonly roteador = inject(Router);
   private readonly servico = inject(ServicoEvento);
   private readonly servicoNotificacao = inject(ServicoNotificacao);
 
   protected readonly evento = eventoVazio();
+  protected readonly locais = this.rota.snapshot.data['locais'] as LocalProjecao[];
 
   protected incluir(evento: Evento) {
     this.servico.incluir(evento).subscribe({
       next: () => {
-        this.servicoNotificacao.publicar('sucesso', `Evento ${evento.identificador} incluído.`);
+        this.servicoNotificacao.publicar('sucesso', `Rascunho de ${evento.nome} salvo.`);
         this.voltar();
       },
     });

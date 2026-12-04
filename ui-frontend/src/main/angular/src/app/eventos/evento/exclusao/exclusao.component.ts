@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ServicoNotificacao } from '../../../../d5';
-import { EventoRecurso } from '../evento';
+import { EventoRecurso, ROTULOS_SITUACAO } from '../evento';
 import { ServicoEvento } from '../servico-evento';
 
 @Component({
@@ -16,6 +16,7 @@ export class ExclusaoComponent {
   private readonly servico = inject(ServicoEvento);
   private readonly servicoNotificacao = inject(ServicoNotificacao);
 
+  protected readonly rotulos = ROTULOS_SITUACAO;
   private readonly recurso = this.rota.snapshot.data['recurso'] as EventoRecurso;
   protected readonly evento = this.recurso.agregado;
   protected readonly autorizacoes = this.recurso.autorizacoes;

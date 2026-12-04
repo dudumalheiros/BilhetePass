@@ -1,20 +1,20 @@
-<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
-  <div class="card shadow-sm" style="width: 24rem;">
-    <div class="card-body">
-      <h1 class="h4 mb-3 text-center">Entrar</h1>
-      <form #formulario="ngForm" (ngSubmit)="entrar()">
-        <div class="mb-3">
-          <label class="form-label" for="usuario">Usuário</label>
-          <input class="form-control" id="usuario" name="usuario" [(ngModel)]="usuario" required autofocus />
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="senha">Senha</label>
-          <input class="form-control" id="senha" name="senha" type="password" [(ngModel)]="senha" required />
-        </div>
-        <button class="btn btn-primary w-100" type="submit" [disabled]="formulario.invalid || entrando()">
-          Entrar
-        </button>
-      </form>
-    </div>
+<div class="bp-pagina" style="max-width: 460px">
+  <h1 class="bp-titulo">Entrar</h1>
+  <p class="bp-subtitulo">Acesse o painel do organizador e a central de solicitações.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <form #formulario="ngForm" (ngSubmit)="entrar()">
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="usuario">Usuário</label>
+        <input class="bp-entrada" id="usuario" name="usuario" [(ngModel)]="usuario" required autofocus />
+      </div>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="senha">Senha</label>
+        <input class="bp-entrada" id="senha" name="senha" type="password" [(ngModel)]="senha" required />
+      </div>
+      <button class="bp-btn bp-btn-primario" type="submit" [disabled]="formulario.invalid || entrando()">
+        Entrar
+      </button>
+    </form>
   </div>
 </div>

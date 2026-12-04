@@ -47,6 +47,17 @@ export class PesquisaComponent {
       .subscribe(recurso => this.aplicar(recurso));
   }
 
+  protected classeSelo(situacao: SituacaoChamado): string {
+    switch (situacao) {
+      case 'ABERTO':
+        return 'bp-selo-roxo';
+      case 'EM_ANALISE':
+        return 'bp-selo-ambar';
+      default:
+        return 'bp-selo-neutro';
+    }
+  }
+
   private aplicar(recurso: ChamadoPesquisaRecurso) {
     this.projecoes.set(recurso.resultado.projecoes);
     this.total.set(recurso.resultado.total);

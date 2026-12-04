@@ -77,6 +77,12 @@ export interface EventoPesquisaRecurso {
 
 export const SITUACOES: SituacaoEvento[] = ['RASCUNHO', 'PUBLICADO', 'CANCELADO'];
 
+export const ROTULOS_SITUACAO: Record<SituacaoEvento, string> = {
+  RASCUNHO: 'Rascunho',
+  PUBLICADO: 'Publicado',
+  CANCELADO: 'Cancelado',
+};
+
 export function eventoVazio(): Evento {
   return {
     identificador: '',
@@ -98,4 +104,10 @@ export function loteVazio(): Lote {
     preco: { valor: 0 },
     vigencia: { inicio: '', fim: '' },
   };
+}
+
+export interface LocalProjecao {
+  identificador: string;
+  nome: string;
+  capacidade: number;
 }

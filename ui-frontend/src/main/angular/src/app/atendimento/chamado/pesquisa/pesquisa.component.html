@@ -1,75 +1,70 @@
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Central de atendimento</h1>
-    <a class="btn btn-primary" routerLink="/atendimento/chamado/inclusao">Abrir chamado</a>
-  </div>
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Central de solicitações</h1>
+  <p class="bp-subtitulo">Chamados, reembolsos e categoria especial &bull; atendimento privado.</p>
 
-  <form class="row g-2 align-items-end mb-3" (ngSubmit)="pesquisar()">
-    <div class="col-sm-4">
-      <label class="form-label" for="filtro-comprador">Comprador</label>
-      <input id="filtro-comprador" class="form-control" name="comprador" [ngModel]="comprador()"
-        (ngModelChange)="comprador.set($event)" placeholder="Parte do nome" />
-    </div>
-    <div class="col-sm-3">
-      <label class="form-label" for="filtro-tipo">Tipo</label>
-      <select id="filtro-tipo" class="form-select" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
-        <option value="">Todos</option>
-        @for (t of tipos; track t) {
-        <option [value]="t">{{ rotulosTipo[t] }}</option>
-        }
-      </select>
-    </div>
-    <div class="col-sm-3">
-      <label class="form-label" for="filtro-situacao">Situação</label>
-      <select id="filtro-situacao" class="form-select" name="situacao" [ngModel]="situacao()"
-        (ngModelChange)="situacao.set($event)">
-        <option value="">Todas</option>
-        @for (s of situacoes; track s) {
-        <option [value]="s">{{ rotulosSituacao[s] }}</option>
-        }
-      </select>
-    </div>
-    <div class="col-sm-2">
-      <button class="btn btn-outline-secondary w-100" type="submit">Pesquisar</button>
-    </div>
-  </form>
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <form class="bp-filtros" (ngSubmit)="pesquisar()">
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-comprador">Comprador</label>
+        <input id="filtro-comprador" class="bp-entrada" name="comprador" placeholder="Parte do nome"
+          [ngModel]="comprador()" (ngModelChange)="comprador.set($event)" />
+      </div>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-tipo">Tipo</label>
+        <select id="filtro-tipo" class="bp-entrada" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+          <option value="">Todos</option>
+          @for (t of tipos; track t) {
+          <option [value]="t">{{ rotulosTipo[t] }}</option>
+          }
+        </select>
+      </div>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-situacao">Situação</label>
+        <select id="filtro-situacao" class="bp-entrada" name="situacao" [ngModel]="situacao()"
+          (ngModelChange)="situacao.set($event)">
+          <option value="">Todas</option>
+          @for (s of situacoes; track s) {
+          <option [value]="s">{{ rotulosSituacao[s] }}</option>
+          }
+        </select>
+      </div>
+      <button class="bp-btn bp-btn-linha" type="submit">Pesquisar</button>
+      <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/atendimento/chamado/inclusao">Abrir chamado</a>
+    </form>
 
-  <p class="text-muted small">{{ total() }} chamado(s) encontrado(s).</p>
+    <p class="bp-contagem">{{ total() }} chamado(s)</p>
 
-  <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="bp-tabela">
       <thead>
         <tr>
-          <th>Identificador</th>
+          <th>Chamado</th>
           <th>Pedido</th>
           <th>Comprador</th>
           <th>Tipo</th>
           <th>Situação</th>
-          <th>Aberto em</th>
-          <th class="text-end">Ações</th>
+          <th>Ações</th>
         </tr>
       </thead>
       <tbody>
         @for (projecao of projecoes(); track projecao.identificador) {
         <tr>
-          <td><code>{{ projecao.identificador }}</code></td>
+          <td>
+            <div class="bp-tabela-nome">{{ projecao.identificador }}</div>
+            <div class="bp-ajuda">{{ projecao.abertoEm }}</div>
+          </td>
           <td>{{ projecao.pedido }}</td>
           <td>{{ projecao.comprador }}</td>
           <td>{{ rotulosTipo[projecao.tipo] }}</td>
+          <td><span [class]="'bp-selo ' + classeSelo(projecao.situacao)">{{ rotulosSituacao[projecao.situacao] }}</span></td>
           <td>
-            <span class="badge" [class.text-bg-primary]="projecao.situacao === 'ABERTO'"
-              [class.text-bg-warning]="projecao.situacao === 'EM_ANALISE'"
-              [class.text-bg-secondary]="projecao.situacao === 'ENCERRADO'">{{ rotulosSituacao[projecao.situacao] }}</span>
-          </td>
-          <td>{{ projecao.abertoEm }}</td>
-          <td class="text-end">
-            <a class="btn btn-sm btn-outline-secondary"
-              [routerLink]="['/atendimento/chamado', projecao.identificador, 'visualizacao']">Abrir</a>
+            <div class="bp-acoes-linha">
+              <a class="bp-link" [routerLink]="['/atendimento/chamado', projecao.identificador, 'visualizacao']">Analisar</a>
+            </div>
           </td>
         </tr>
         } @empty {
         <tr>
-          <td colspan="7" class="text-center text-muted py-4">Nenhum chamado.</td>
+          <td class="bp-vazio" colspan="6">Nenhum chamado.</td>
         </tr>
         }
       </tbody>

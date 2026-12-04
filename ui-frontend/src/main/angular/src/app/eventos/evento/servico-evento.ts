@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, ResolveFn } from '@angular/router';
 import { Observable } from 'rxjs';
-import { Evento, EventoPesquisaRecurso, EventoRecurso } from './evento';
+import { Evento, EventoPesquisaRecurso, EventoRecurso, LocalProjecao } from './evento';
 
 const CAMINHO = 'backend/eventos/evento';
 
@@ -19,6 +19,10 @@ export class ServicoEvento {
     }
 
     return this.http.get<EventoPesquisaRecurso>(`${CAMINHO}/pesquisa`, { params });
+  }
+
+  locais(): Observable<LocalProjecao[]> {
+    return this.http.get<LocalProjecao[]>(`${CAMINHO}/locais`);
   }
 
   alteracao(identificador: string): Observable<EventoRecurso> {
@@ -53,6 +57,8 @@ export class ServicoEvento {
     return this.http.post<void>(`${CAMINHO}/${identificador}/cancelar`, {});
   }
 }
+
+export const resolvedorLocais: ResolveFn<LocalProjecao[]> = () => inject(ServicoEvento).locais();
 
 export const resolvedorPesquisa: ResolveFn<EventoPesquisaRecurso> = (rota: ActivatedRouteSnapshot) => {
   const parametros: Record<string, string> = {};

@@ -1,67 +1,71 @@
-<div class="container py-4">
-  <div class="d-flex align-items-center gap-2 mb-3">
-    <h1 class="h4 mb-0">Chamado {{ chamado().identificador }}</h1>
-    <span class="badge text-bg-light">{{ rotulosTipo[chamado().tipo] }}</span>
-    <span class="badge" [class.text-bg-primary]="chamado().situacao === 'ABERTO'"
-      [class.text-bg-warning]="chamado().situacao === 'EM_ANALISE'"
-      [class.text-bg-secondary]="chamado().situacao === 'ENCERRADO'">{{ rotulosSituacao[chamado().situacao] }}</span>
-  </div>
+<div class="bp-pagina">
+  <h1 class="bp-titulo">{{ chamado().tipo === 'REEMBOLSO' ? 'Analisar reembolso' : 'Responder chamado' }}</h1>
+  <p class="bp-subtitulo">
+    {{ chamado().identificador }} &bull; Atendimento privado &bull; Pedido {{ chamado().pedido }}.
+  </p>
 
-  <dl class="row small text-muted">
-    <dt class="col-sm-2">Pedido</dt>
-    <dd class="col-sm-4">{{ chamado().pedido }}</dd>
-    <dt class="col-sm-2">Evento</dt>
-    <dd class="col-sm-4">{{ chamado().evento }}</dd>
-    <dt class="col-sm-2">Comprador</dt>
-    <dd class="col-sm-4">{{ chamado().comprador }}</dd>
-    <dt class="col-sm-2">Aberto em</dt>
-    <dd class="col-sm-4">{{ chamado().abertoEm }}</dd>
-  </dl>
+  <div class="bp-colunas">
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Detalhes</h2>
 
-  <h2 class="h6 mt-4">Conversa</h2>
-  <ul class="list-unstyled">
-    @for (mensagem of chamado().mensagens; track $index) {
-    <li class="mensagem" [class.mensagem-atendente]="mensagem.autor === 'ATENDENTE'">
-      <div class="d-flex justify-content-between small text-muted">
-        <strong>{{ mensagem.autor === 'ATENDENTE' ? 'Atendente' : 'Comprador' }}</strong>
-        <span>{{ mensagem.enviadaEm }}</span>
+      <div class="bp-bloco">
+        <p class="bp-rotulo">{{ chamado().comprador }}</p>
+        <p class="bp-texto">
+          {{ rotulosTipo[chamado().tipo] }} &bull; evento {{ chamado().evento }} &bull;
+          <span [class]="'bp-selo ' + classeSelo()">{{ rotulosSituacao[chamado().situacao] }}</span>
+        </p>
       </div>
-      <p class="mb-0">{{ mensagem.texto }}</p>
-    </li>
-    } @empty {
-    <li class="text-muted small">Nenhuma mensagem.</li>
-    }
-  </ul>
 
-  @if (chamado().situacao !== 'ENCERRADO') {
-  <div class="card mt-4">
-    <div class="card-body">
-      <label class="form-label" for="texto">Mensagem</label>
-      <textarea id="texto" class="form-control mb-3" name="texto" rows="3" maxlength="2000" [ngModel]="texto()"
-        (ngModelChange)="texto.set($event)"></textarea>
-
-      <div class="d-flex flex-wrap gap-2">
-        @if (autorizacoes.responder) {
-        <button class="btn btn-primary" type="button" [disabled]="!texto()" (click)="responder()">Responder</button>
-        }
-        @if (autorizacoes.encerrar) {
-        <button class="btn btn-outline-secondary" type="button" [disabled]="!texto()" (click)="encerrar()">Encerrar</button>
-        }
-        @if (autorizacoes.decidir && chamado().tipo === 'REEMBOLSO') {
-        <button class="btn btn-success" type="button" (click)="aprovar()">Aprovar reembolso</button>
-        <button class="btn btn-outline-danger" type="button" [disabled]="!texto()" (click)="recusar()">Recusar reembolso</button>
-        }
+      @for (mensagem of chamado().mensagens; track $index) {
+      <div class="bp-bloco">
+        <p class="bp-rotulo">{{ mensagem.autor === 'ATENDENTE' ? 'Resposta da equipe' : 'Mensagem do comprador' }}</p>
+        <p class="bp-texto">{{ mensagem.texto }}</p>
+        <span class="bp-ajuda">{{ mensagem.enviadaEm }}</span>
       </div>
-      @if (autorizacoes.decidir && chamado().tipo === 'REEMBOLSO') {
-      <div class="form-text mt-2">
-        Aprovar estorna o pedido pelo valor proporcional à antecedência e encerra o chamado.
+      }
+
+      @if (chamado().situacao !== 'ENCERRADO') {
+      <div class="bp-bloco">
+        <label class="bp-campo-rotulo" for="texto">Nova mensagem</label>
+        <textarea id="texto" class="bp-entrada" name="texto" rows="4" maxlength="2000" [ngModel]="texto()"
+          (ngModelChange)="texto.set($event)"></textarea>
       </div>
       }
     </div>
-  </div>
-  } @else {
-  <div class="alert alert-secondary mt-4 mb-0">Este chamado está encerrado.</div>
-  }
 
-  <button class="btn btn-link mt-3" type="button" (click)="voltar()">Voltar</button>
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Ações disponíveis</h2>
+
+      @if (chamado().situacao === 'ENCERRADO') {
+      <p class="bp-texto">Este chamado está encerrado.</p>
+      <div class="bp-acoes" style="margin-top: 1.25rem">
+        <button class="bp-btn" type="button" (click)="voltar()">Voltar</button>
+      </div>
+      } @else {
+      <div class="bp-acoes">
+        @if (autorizacoes.decidir && chamado().tipo === 'REEMBOLSO') {
+        <button class="bp-btn bp-btn-primario" type="button" (click)="aprovar()">Aprovar e estornar</button>
+        <button class="bp-btn bp-btn-perigo" type="button" [disabled]="!texto()" (click)="recusar()">
+          Recusar reembolso
+        </button>
+        }
+        @if (autorizacoes.responder) {
+        <button class="bp-btn" [class.bp-btn-primario]="chamado().tipo !== 'REEMBOLSO'" type="button"
+          [disabled]="!texto()" (click)="responder()">Registrar resposta</button>
+        }
+        @if (autorizacoes.encerrar) {
+        <button class="bp-btn" type="button" [disabled]="!texto()" (click)="encerrar()">Responder e encerrar</button>
+        }
+        <button class="bp-link" type="button" (click)="voltar()">Voltar</button>
+      </div>
+
+      @if (autorizacoes.decidir && chamado().tipo === 'REEMBOLSO') {
+      <p class="bp-ajuda" style="margin-top: 1.25rem">
+        Aprovar estorna o pedido pelo valor proporcional à antecedência e encerra o chamado. Recusar preserva o
+        pedido.
+      </p>
+      }
+      }
+    </div>
+  </div>
 </div>

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ServicoNotificacao } from '../../../../d5';
-import { EventoAutorizacoes, EventoPesquisaRecurso, EventoProjecao, SITUACOES, SituacaoEvento } from '../evento';
+import { EventoAutorizacoes, EventoPesquisaRecurso, EventoProjecao, ROTULOS_SITUACAO, SITUACOES, SituacaoEvento } from '../evento';
 import { ServicoEvento } from '../servico-evento';
 
 @Component({
@@ -18,6 +18,7 @@ export class PesquisaComponent {
   private readonly servicoNotificacao = inject(ServicoNotificacao);
 
   protected readonly situacoes = SITUACOES;
+  protected readonly rotulos = ROTULOS_SITUACAO;
   protected readonly projecoes = signal<EventoProjecao[]>([]);
   protected readonly total = signal(0);
   protected readonly nome = signal('');
@@ -76,6 +77,17 @@ export class PesquisaComponent {
         this.pesquisar();
       },
     });
+  }
+
+  protected classeSelo(situacao: SituacaoEvento): string {
+    switch (situacao) {
+      case 'PUBLICADO':
+        return 'bp-selo-verde';
+      case 'CANCELADO':
+        return 'bp-selo-vermelho';
+      default:
+        return 'bp-selo-neutro';
+    }
   }
 
   private aplicar(recurso: EventoPesquisaRecurso) {

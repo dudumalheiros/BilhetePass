@@ -3,6 +3,7 @@ import { guardaAutenticacao } from '../d5';
 import {
   resolvedorAlteracao as resolvedorAlteracaoEvento,
   resolvedorExclusao as resolvedorExclusaoEvento,
+  resolvedorLocais,
   resolvedorPesquisa as resolvedorPesquisaEvento,
 } from './eventos/evento/servico-evento';
 import {
@@ -37,11 +38,12 @@ export const routes: Routes = [
       },
       {
         path: 'inclusao',
+        resolve: { locais: resolvedorLocais },
         loadComponent: () => import('./eventos/evento/inclusao/inclusao.component').then(m => m.InclusaoComponent),
       },
       {
         path: ':identificador/alteracao',
-        resolve: { recurso: resolvedorAlteracaoEvento },
+        resolve: { recurso: resolvedorAlteracaoEvento, locais: resolvedorLocais },
         loadComponent: () => import('./eventos/evento/alteracao/alteracao.component').then(m => m.AlteracaoComponent),
       },
       {

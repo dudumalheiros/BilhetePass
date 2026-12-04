@@ -40,6 +40,17 @@ export class VisualizacaoComponent {
     this.executar(this.servico.recusarReembolso(this.chamado().identificador, this.texto()), 'Reembolso recusado.');
   }
 
+  protected classeSelo(): string {
+    switch (this.chamado().situacao) {
+      case 'ABERTO':
+        return 'bp-selo-roxo';
+      case 'EM_ANALISE':
+        return 'bp-selo-ambar';
+      default:
+        return 'bp-selo-neutro';
+    }
+  }
+
   protected voltar() {
     this.roteador.navigate(['/atendimento/chamado/pesquisa']);
   }

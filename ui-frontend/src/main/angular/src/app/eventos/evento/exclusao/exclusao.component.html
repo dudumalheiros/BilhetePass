@@ -1,30 +1,36 @@
-<div class="container py-4">
-  <h1 class="h4 mb-4">Excluir evento</h1>
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Excluir evento</h1>
+  <p class="bp-subtitulo">{{ evento.nome }} &bull; {{ rotulos[evento.situacao] }} &bull; {{ evento.data }}</p>
 
-  <div class="card mb-4">
-    <div class="card-body">
-      <dl class="row mb-0">
-        <dt class="col-sm-3">Identificador</dt>
-        <dd class="col-sm-9"><code>{{ evento.identificador }}</code></dd>
-        <dt class="col-sm-3">Nome</dt>
-        <dd class="col-sm-9">{{ evento.nome }}</dd>
-        <dt class="col-sm-3">Local</dt>
-        <dd class="col-sm-9">{{ evento.local }}</dd>
-        <dt class="col-sm-3">Data</dt>
-        <dd class="col-sm-9">{{ evento.data }}</dd>
-        <dt class="col-sm-3">Situação</dt>
-        <dd class="col-sm-9">{{ evento.situacao }}</dd>
-        <dt class="col-sm-3">Lotes</dt>
-        <dd class="col-sm-9 mb-0">{{ evento.lotes.length }}</dd>
-      </dl>
+  <div class="bp-colunas">
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Detalhes</h2>
+
+      <div class="bp-bloco">
+        <p class="bp-rotulo">{{ evento.nome }}</p>
+        <p class="bp-texto">{{ rotulos[evento.situacao] }} &bull; {{ evento.local }} &bull; {{ evento.data }}</p>
+      </div>
+
+      <div class="bp-bloco">
+        <p class="bp-rotulo">Lotes cadastrados</p>
+        <p class="bp-texto">{{ evento.lotes.length }} lote(s). A exclusão remove o evento e seus lotes.</p>
+      </div>
+    </div>
+
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Ações disponíveis</h2>
+
+      @if (evento.situacao === 'RASCUNHO') {
+      <div class="bp-acoes">
+        <button class="bp-btn bp-btn-perigo" type="button" (click)="excluir()">Excluir definitivamente</button>
+        <button class="bp-btn" type="button" (click)="voltar()">Voltar</button>
+      </div>
+      } @else {
+      <p class="bp-texto">Somente um evento que nunca foi publicado pode ser excluído.</p>
+      <div class="bp-acoes" style="margin-top: 1.25rem">
+        <button class="bp-btn" type="button" (click)="voltar()">Voltar</button>
+      </div>
+      }
     </div>
   </div>
-
-  @if (evento.situacao === 'RASCUNHO') {
-  <p>Confirma a exclusão deste evento?</p>
-  <button class="btn btn-danger me-2" type="button" (click)="excluir()">Excluir</button>
-  } @else {
-  <div class="alert alert-warning">Somente um evento que nunca foi publicado pode ser excluído.</div>
-  }
-  <button class="btn btn-link" type="button" (click)="voltar()">Voltar</button>
 </div>

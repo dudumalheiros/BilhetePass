@@ -1,16 +1,10 @@
-<div class="container py-4">
-  <div class="d-flex align-items-center gap-2 mb-4">
-    <h1 class="h4 mb-0">Alterar evento</h1>
-    <span class="badge text-bg-secondary">{{ evento.situacao }}</span>
-  </div>
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Administrar lotes</h1>
+  <p class="bp-subtitulo">
+    {{ evento.nome }} &bull; {{ rotulos[evento.situacao] }} &bull; {{ evento.data }}
+  </p>
 
-  @if (evento.situacao !== 'RASCUNHO') {
-  <div class="alert alert-info">
-    A data e a situação de um evento já publicado não podem ser alteradas aqui: use as ações de reagendar e cancelar
-    na pesquisa.
-  </div>
-  }
-
-  <app-evento-formulario [evento]="evento" [identificadorEditavel]="false" rotuloAcao="Alterar"
-    (salvar)="alterar($event)" (voltar)="voltar()" />
+  <app-evento-formulario [evento]="evento" [locais]="locais" [identificadorEditavel]="false"
+    [podePublicar]="evento.situacao === 'RASCUNHO' && autorizacoes.publicar" rotuloAcao="Salvar alterações"
+    (salvar)="alterar($event)" (publicar)="publicar()" (voltar)="voltar()" />
 </div>

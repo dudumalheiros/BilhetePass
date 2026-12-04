@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { NotificacoesComponent } from '../d5/bootstrap/notificacoes.component';
 import { ServicoAutenticacao } from '../d5';
 
@@ -12,8 +13,27 @@ import { ServicoAutenticacao } from '../d5';
 export class App {
   protected readonly servicoAutenticacao = inject(ServicoAutenticacao);
   private readonly router = inject(Router);
+  protected readonly trilha = signal('Início');
+
+  constructor() {
+    this.router.events
+      .pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
+      .subscribe(evento => this.trilha.set(this.nomeDaTrilha(evento.urlAfterRedirects)));
+  }
 
   protected sair() {
     this.servicoAutenticacao.sair().subscribe(() => this.router.navigateByUrl('/login'));
+  }
+
+  private nomeDaTrilha(url: string): string {
+    if (url.startsWith('/eventos/evento')) {
+      return 'Organizador';
+    }
+
+    if (url.startsWith('/atendimento/chamado')) {
+      return 'Equipe autorizada';
+    }
+
+    return 'Início';
   }
 }

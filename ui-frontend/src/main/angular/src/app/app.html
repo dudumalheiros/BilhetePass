@@ -1,31 +1,38 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/">
-      <strong>Bilhetepass</strong>
-    </a>
-    @if (servicoAutenticacao.autenticado()) {
-    <div class="collapse navbar-collapse show" id="navbarNav">
-      <ul class="navbar-nav">
-        @if (servicoAutenticacao.autorizacoesDe('evento')?.buscar) {
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/eventos/evento/pesquisa" routerLinkActive="active">Eventos</a>
-        </li>
-        }
-        @if (servicoAutenticacao.autorizacoesDe('chamado')?.buscar) {
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/atendimento/chamado/pesquisa" routerLinkActive="active">Atendimento</a>
-        </li>
-        }
-      </ul>
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item">
-          <button class="btn btn-link nav-link" type="button" (click)="sair()">Sair</button>
-        </li>
-      </ul>
-    </div>
-    }
+<header class="bp-cabecalho">
+  <a class="bp-marca" routerLink="/">
+    <span class="bp-marca-tile">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"
+          stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M9 9.5v5M15 9.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </span>
+    <span>Bilhete<span class="bp-marca-pass">Pass</span></span>
+  </a>
+
+  @if (servicoAutenticacao.autenticado()) {
+  <div class="d-flex align-items-center gap-4">
+    <nav class="d-flex gap-4">
+      @if (servicoAutenticacao.autorizacoesDe('evento')?.buscar) {
+      <a class="bp-link" routerLink="/eventos/evento/pesquisa" routerLinkActive="text-decoration-underline">Eventos</a>
+      }
+      @if (servicoAutenticacao.autorizacoesDe('chamado')?.buscar) {
+      <a class="bp-link" routerLink="/atendimento/chamado/pesquisa" routerLinkActive="text-decoration-underline">Atendimento</a>
+      }
+    </nav>
+    <span class="bp-papel">{{ servicoAutenticacao.usuarioAtual() }}</span>
+    <button class="bp-link" type="button" (click)="sair()">Sair</button>
   </div>
-</nav>
+  }
+</header>
+
+@if (servicoAutenticacao.autenticado()) {
+<div class="bp-trilha">
+  <a routerLink="/">BilhetePass</a>
+  <span class="bp-sep">/</span>
+  <span>{{ trilha() }}</span>
+</div>
+}
 
 <app-notificacoes />
 

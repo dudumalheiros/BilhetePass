@@ -1,5 +1,7 @@
-<div class="container py-4">
-  <h1 class="h4 mb-4">Novo evento</h1>
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Criar evento</h1>
+  <p class="bp-subtitulo">Preencha os dados e configure os lotes antes de publicar.</p>
 
-  <app-evento-formulario [evento]="evento" rotuloAcao="Incluir" (salvar)="incluir($event)" (voltar)="voltar()" />
+  <app-evento-formulario [evento]="evento" [locais]="locais" rotuloAcao="Salvar rascunho"
+    (salvar)="incluir($event)" (voltar)="voltar()" />
 </div>
