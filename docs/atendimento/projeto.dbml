@@ -1,0 +1,32 @@
+Table CHA_CHAMADO {
+  CHA_ID varchar(40) [pk]
+  PED_ID varchar(40) [not null, note: 'Pedido do subdomínio vendas']
+  EVE_ID varchar(40) [not null, note: 'Evento do subdomínio eventos, replicado para consulta']
+  CHA_COMPRADOR varchar(100) [not null]
+  CHA_TIPO varchar(20) [not null, note: 'DUVIDA, REEMBOLSO ou CATEGORIA_ESPECIAL']
+  CHA_SITUACAO varchar(20) [not null, note: 'ABERTO, RESPONDIDO ou ENCERRADO']
+  CHA_RESOLUCAO varchar(1000) [null]
+  CHA_DECISAO varchar(20) [null, note: 'APROVADO ou RECUSADO, apenas em chamados de reembolso']
+  CHA_VALOR_ESTORNADO decimal(10,2) [null, note: 'Preenchido quando a decisão é APROVADO']
+  CHA_ABERTO_EM timestamp [not null]
+  CHA_DECIDIDO_EM timestamp [null]
+
+  indexes {
+    (PED_ID, CHA_TIPO)
+  }
+}
+
+Table MSG_MENSAGEM {
+  MSG_ID varchar(40) [pk]
+  CHA_ID varchar(40) [not null]
+  MSG_IX integer [not null, note: 'Índice da mensagem na lista de mensagens do chamado']
+  MSG_AUTOR varchar(100) [not null]
+  MSG_TEXTO varchar(2000) [not null]
+  MSG_ENVIADA_EM timestamp [not null]
+
+  indexes {
+    (CHA_ID, MSG_IX) [unique]
+  }
+}
+
+Ref: MSG_MENSAGEM.CHA_ID > CHA_CHAMADO.CHA_ID

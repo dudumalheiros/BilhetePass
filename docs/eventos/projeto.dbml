@@ -1,0 +1,43 @@
+Table EVE_EVENTO {
+  EVE_ID varchar(40) [pk, note: 'Identificador do evento']
+  EVE_NM varchar(100) [not null, unique]
+  EVE_DESCRICAO varchar(1000) [not null]
+  LOC_ID varchar(40) [not null, note: 'Local do evento, cujo cadastro não pertence a este subdomínio']
+  EVE_DT date [not null]
+  EVE_SITUACAO varchar(20) [not null, note: 'RASCUNHO, PUBLICADO ou CANCELADO']
+}
+
+Table LOT_LOTE {
+  LOT_ID varchar(40) [pk]
+  EVE_ID varchar(40) [not null]
+  LOT_IX integer [not null, note: 'Índice do lote na lista de lotes do evento']
+  LOT_NM varchar(100) [not null]
+  LOT_QT integer [not null]
+  LOT_PRECO decimal(10,2) [not null]
+  LOT_VIGENCIA_INICIO date [not null]
+  LOT_VIGENCIA_FIM date [not null]
+
+  indexes {
+    (EVE_ID, LOT_IX) [unique]
+  }
+}
+
+Table CUP_CUPOM {
+  CUP_CD varchar(40) [pk]
+  EVE_ID varchar(40) [not null]
+  CUP_IX integer [not null, note: 'Índice do cupom na lista de cupons do evento']
+  CUP_TIPO_DESCONTO varchar(20) [not null, note: 'VALOR ou PERCENTUAL']
+  CUP_VALOR_DESCONTO decimal(10,2) [null, note: 'Preenchido quando o tipo é VALOR']
+  CUP_PERCENTUAL_DESCONTO decimal(5,2) [null, note: 'Preenchido quando o tipo é PERCENTUAL']
+  CUP_LIMITE_USOS integer [not null]
+  CUP_USOS integer [not null]
+  CUP_VIGENCIA_INICIO date [not null]
+  CUP_VIGENCIA_FIM date [not null]
+
+  indexes {
+    (EVE_ID, CUP_IX) [unique]
+  }
+}
+
+Ref: LOT_LOTE.EVE_ID > EVE_EVENTO.EVE_ID
+Ref: CUP_CUPOM.EVE_ID > EVE_EVENTO.EVE_ID

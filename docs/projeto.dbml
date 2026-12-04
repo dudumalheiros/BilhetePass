@@ -1,1 +1,15 @@
 // Complementa os modelos docs/S/projeto.dbml de cada subdomínio S.
+//
+// Prefixos de tabela em uso, que devem permanecer únicos no projeto:
+//
+// EVE  eventos      EVE_EVENTO
+// LOT  eventos      LOT_LOTE
+// CUP  eventos      CUP_CUPOM
+// CHA  atendimento  CHA_CHAMADO
+// MSG  atendimento  MSG_MENSAGEM
+//
+// Referências entre subdomínios, que atravessam os modelos e por isso ficam aqui:
+//
+// CHA_CHAMADO.PED_ID  > PED_PEDIDO.PED_ID   (atendimento > vendas)
+// CHA_CHAMADO.EVE_ID  > EVE_EVENTO.EVE_ID   (atendimento > eventos)
+// EVE_EVENTO.LOC_ID   > LOC_LOCAL.LOC_ID    (eventos > cadastro de locais)
