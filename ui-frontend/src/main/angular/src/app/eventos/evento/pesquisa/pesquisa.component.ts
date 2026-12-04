@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ServicoNotificacao } from '../../../../d5';
+import { ServicoAutenticacao, ServicoNotificacao } from '../../../../d5';
 import { EventoAutorizacoes, EventoPesquisaRecurso, EventoProjecao, ROTULOS_SITUACAO, SITUACOES, SituacaoEvento } from '../evento';
 import { ServicoEvento } from '../servico-evento';
 
@@ -16,6 +16,11 @@ export class PesquisaComponent {
   private readonly rota = inject(ActivatedRoute);
   private readonly roteador = inject(Router);
   private readonly servico = inject(ServicoEvento);
+  private readonly servicoAutenticacao = inject(ServicoAutenticacao);
+
+  protected readonly autorizacoes = computed(() =>
+    this.servicoAutenticacao.autorizacoesDe<EventoAutorizacoes>('evento')
+  );
   private readonly servicoNotificacao = inject(ServicoNotificacao);
 
   protected readonly situacoes = SITUACOES;
@@ -27,7 +32,6 @@ export class PesquisaComponent {
   protected readonly reagendando = signal<string | null>(null);
   protected readonly novoInicio = signal('');
   protected readonly novoTermino = signal('');
-  protected readonly autorizacoes = signal<EventoAutorizacoes | null>(null);
 
   constructor() {
     const recurso = this.rota.snapshot.data['recurso'] as EventoPesquisaRecurso;

@@ -1,0 +1,115 @@
+<div class="bp-pagina">
+  @if (ehOrganizador()) {
+  <section class="bp-painel">
+    <p class="bp-papel">Bilhetepass / Organizador</p>
+    <h1 class="bp-titulo">Painel do organizador</h1>
+    <p class="bp-subtitulo">Gestão comercial e relacionamento.</p>
+
+    <div class="bp-colunas">
+      <div class="bp-card">
+        <h2 class="bp-card-titulo">Detalhes</h2>
+        <div class="bp-bloco">
+          <p class="bp-rotulo">Ambiente de demonstração</p>
+          <p class="bp-texto">
+            Novos cadastros começam sem vendas. As operações abaixo usam os eventos já cadastrados.
+          </p>
+        </div>
+      </div>
+
+      <div class="bp-card">
+        <h2 class="bp-card-titulo">Ações disponíveis</h2>
+        <div class="bp-acoes">
+          <a class="bp-btn bp-btn-primario" routerLink="/eventos/evento/inclusao">Preparar e publicar evento</a>
+          <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Reagendar ou cancelar evento</a>
+          @if (podeVerChamados()) {
+          <a class="bp-btn" routerLink="/atendimento/chamado/pesquisa">Solicitações e atendimento</a>
+          }
+        </div>
+
+        <p class="bp-rotulo" style="margin-top: 1.75rem">Em outras funcionalidades</p>
+        <div class="bp-pendente-acao">
+          <span>Administrar lotes, cortesias e cupons</span><span class="bp-selo bp-selo-neutro">Func. 5</span>
+        </div>
+        <div class="bp-pendente-acao">
+          <span>Comunicação e enquetes</span><span class="bp-selo bp-selo-neutro">Func. 8</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  }
+
+  @if (ehEquipe()) {
+  <section class="bp-painel">
+    <p class="bp-papel">Bilhetepass / Equipe autorizada</p>
+    <h1 class="bp-titulo">Central de solicitações</h1>
+    <p class="bp-subtitulo">Fila de trabalho &bull; atendimento privado e decisões registradas.</p>
+
+    <div class="bp-colunas">
+      <div class="bp-card">
+        <h2 class="bp-card-titulo">Detalhes</h2>
+        <div class="bp-bloco">
+          <p class="bp-rotulo">Chamados e reembolsos</p>
+          <p class="bp-texto">
+            As decisões de reembolso estornam o pedido pelo valor proporcional à antecedência e ficam
+            registradas no chamado.
+          </p>
+        </div>
+      </div>
+
+      <div class="bp-card">
+        <h2 class="bp-card-titulo">Ações disponíveis</h2>
+        <div class="bp-acoes">
+          <a class="bp-btn bp-btn-primario" routerLink="/atendimento/chamado/pesquisa">Atender chamado e decidir reembolso</a>
+          @if (podeVerEventos()) {
+          <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Painel do organizador</a>
+          }
+        </div>
+
+        <p class="bp-rotulo" style="margin-top: 1.75rem">Em outras funcionalidades</p>
+        <div class="bp-pendente-acao">
+          <span>Analisar categoria especial</span><span class="bp-selo bp-selo-neutro">Func. 6</span>
+        </div>
+        <div class="bp-pendente-acao">
+          <span>Moderar conteúdo e responder perguntas</span><span class="bp-selo bp-selo-neutro">Func. 7</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  }
+
+  @if (ehComprador()) {
+  <section class="bp-painel">
+    <p class="bp-papel">Bilhetepass / Comprador</p>
+    <h1 class="bp-titulo">Área do comprador</h1>
+    <p class="bp-subtitulo">Seus pedidos, dúvidas e solicitações de reembolso.</p>
+
+    <div class="bp-colunas">
+      <div class="bp-card">
+        <h2 class="bp-card-titulo">Detalhes</h2>
+        <div class="bp-bloco">
+          <p class="bp-rotulo">Atendimento privado</p>
+          <p class="bp-texto">
+            Um chamado é sempre sobre um pedido seu, e só você e a equipe do evento o acessam.
+          </p>
+        </div>
+      </div>
+
+      <div class="bp-card">
+        <h2 class="bp-card-titulo">Ações disponíveis</h2>
+        <div class="bp-acoes">
+          <a class="bp-btn bp-btn-primario" routerLink="/atendimento/chamado/inclusao">Abrir chamado ou pedir reembolso</a>
+          <a class="bp-btn" routerLink="/atendimento/chamado/pesquisa">Meus chamados</a>
+          @if (podeVerEventos()) {
+          <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Ver eventos</a>
+          }
+        </div>
+
+        <p class="bp-rotulo" style="margin-top: 1.75rem">Em outras funcionalidades</p>
+        <div class="bp-pendente-acao">
+          <span>Comprar ingresso e gerenciar os emitidos</span><span class="bp-selo bp-selo-neutro">Func. 3 e 4</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  }
+</div>

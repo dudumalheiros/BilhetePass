@@ -73,12 +73,18 @@ Levantadas ao comparar as telas acima com o código já desenvolvido.
 
 ### Campos que o Figma tem e o domínio não
 
-- Evento: categoria, classificação etária, data e hora de início e de término
-  no lugar de uma data só, e endereço do local.
+Resolvidos:
+
+- Evento: categoria, classificação etária e o par de instantes de início e de
+  término no lugar de uma data só.
 - Chamado: assunto, separado da primeira mensagem.
 - Reembolso: motivo escolhido de uma lista, no lugar de texto livre.
-- Pedido: o valor pago aparece nas telas de reembolso e hoje não é exposto pelo
-  backend.
+
+Em aberto:
+
+- Local: endereço. O `LocalJpa` tem apenas nome e capacidade.
+- Pedido: o valor pago aparece nas telas de reembolso do Figma. O domínio já o
+  obtém por `IPedidoConsulta.buscarValor`, mas ele não sobe até a tela.
 
 ### Decisões a confirmar com o grupo
 

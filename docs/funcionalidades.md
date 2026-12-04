@@ -9,8 +9,8 @@ confirmada com o professor.
 
 | # | Funcionalidade | Escopo | Subdomínio | Responsável | Status |
 |---|---|---|---|---|---|
-| 1 | Gestão de eventos | Cadastro, alteração, publicação, reagendamento, cancelamento e exclusão de eventos | eventos (F001) | Eduardo Malheiros | Especificada |
-| 2 | Central de atendimento | Chamados e solicitações de reembolso, com decisão da equipe | atendimento (F001) | Eduardo Malheiros | Especificada |
+| 1 | Gestão de eventos | Cadastro, alteração, publicação, reagendamento, cancelamento e exclusão de eventos | eventos (F001) | Eduardo Malheiros | Concluída |
+| 2 | Central de atendimento | Chamados e solicitações de reembolso, com decisão da equipe | atendimento (F001) | Eduardo Malheiros | Concluída |
 | 3 | Compra de ingressos | Seleção, reserva, titulares, cupom, pagamento por cartão ou PIX, emissão e fila de espera | vendas (F001) | Caio Fonseca | Especificada |
 | 4 | Gestão do ingresso emitido | Consultar o QR, editar titular, transferir, cancelar o ingresso e check-in na portaria (validar, negar, reverter) | vendas (F002) | Caio Fonseca | Especificada |
 | 5 | Oferta de ingressos | Tipos de ingresso, lotes, redistribuição de saldo, cupons e cortesias | eventos (F002) | A definir | A especificar |

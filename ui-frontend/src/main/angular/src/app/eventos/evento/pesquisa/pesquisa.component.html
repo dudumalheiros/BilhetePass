@@ -20,7 +20,9 @@
         </select>
       </div>
       <button class="bp-btn bp-btn-linha" type="submit">Pesquisar</button>
+      @if (autorizacoes()?.incluir) {
       <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/eventos/evento/inclusao">Preparar e publicar evento</a>
+      }
     </form>
 
     <p class="bp-contagem">{{ total() }} evento(s)</p>
@@ -50,15 +52,28 @@
           <td><span class="bp-selo" [class]="'bp-selo ' + classeSelo(projecao.situacao)">{{ rotulos[projecao.situacao] }}</span></td>
           <td>
             <div class="bp-acoes-linha">
+              @if (autorizacoes()?.alterar) {
               <a class="bp-link" [routerLink]="['/eventos/evento', projecao.identificador, 'alteracao']">Administrar lotes</a>
+              }
               @if (projecao.situacao === 'RASCUNHO') {
-              <button class="bp-link" type="button" (click)="publicar(projecao.identificador)">Publicar</button>
-              <button class="bp-link" type="button" (click)="excluir(projecao.identificador)">Excluir</button>
+                @if (autorizacoes()?.publicar) {
+                <button class="bp-link" type="button" (click)="publicar(projecao.identificador)">Publicar</button>
+                }
+                @if (autorizacoes()?.excluir) {
+                <button class="bp-link" type="button" (click)="excluir(projecao.identificador)">Excluir</button>
+                }
               }
               @if (projecao.situacao === 'PUBLICADO') {
-              <button class="bp-link" type="button"
-                (click)="abrirReagendamento(projecao.identificador, projecao.inicio, projecao.termino)">Reagendar</button>
-              <button class="bp-link" type="button" (click)="cancelar(projecao.identificador)">Cancelar</button>
+                @if (autorizacoes()?.reagendar) {
+                <button class="bp-link" type="button"
+                  (click)="abrirReagendamento(projecao.identificador, projecao.inicio, projecao.termino)">Reagendar</button>
+                }
+                @if (autorizacoes()?.cancelar) {
+                <button class="bp-link" type="button" (click)="cancelar(projecao.identificador)">Cancelar</button>
+                }
+              }
+              @if (!autorizacoes()?.alterar && !autorizacoes()?.publicar && !autorizacoes()?.cancelar) {
+              <span class="bp-ajuda">Somente leitura</span>
               }
             </div>
           </td>
