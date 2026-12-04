@@ -93,7 +93,7 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 
 			var livres = lote.livres(repositorio.contarUnidadesComprometidas(lote.getIdentificador()),
 					ofertaFilaConsulta.contarUnidadesOfertadas(lote.getIdentificador()));
-			var solicitadas = quantidades.get(lote.getIdentificador());
+			var solicitadas = Objects.requireNonNull(quantidades.get(lote.getIdentificador()));
 			Validate.validState(livres > 0, LOTE_ESGOTADO_MODELO, lote.getIdentificador());
 			Validate.validState(solicitadas <= livres, LOTE_SALDO_INSUFICIENTE_MODELO, lote.getIdentificador(),
 					livres);
@@ -104,7 +104,7 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 			selecao.getCategoria().ifPresent(categoria -> Validate.validState(
 					categoriaEspecialConsulta.possuiAutorizacao(comprador, categoria),
 					CATEGORIA_NAO_AUTORIZADA_MODELO, categoria));
-			var lote = lotes.get(selecao.getLote());
+			var lote = Objects.requireNonNull(lotes.get(selecao.getLote()));
 			for (var i = 0; i < selecao.getQuantidade(); i++) {
 				ingressos.add(PedidoIngresso.reservar(lote, selecao.getCategoria()));
 			}
