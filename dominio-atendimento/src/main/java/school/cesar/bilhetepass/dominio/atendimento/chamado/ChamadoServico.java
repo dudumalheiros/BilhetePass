@@ -56,8 +56,9 @@ public final class ChamadoServico extends AgregadoServicoAbstrato<ChamadoIdentif
 		Objects.requireNonNull(identificador);
 
 		var usuario = getSegurancaServico().possuiAutorizacao(Autorizacao.USUARIO.name());
+		var administrador = getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
 		var comprador = identificador.map(this::compradorDoChamado).orElse(usuario);
-		var atendente = identificador.map(this::atendenteDoEvento).orElse(false);
+		var atendente = identificador.map(this::atendenteDoEvento).orElse(administrador);
 
 		return new ChamadoAutorizacoes(usuario, comprador || atendente, false, false, atendente, atendente, atendente);
 	}

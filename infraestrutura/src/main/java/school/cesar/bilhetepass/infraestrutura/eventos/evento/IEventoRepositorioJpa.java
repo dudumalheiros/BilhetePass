@@ -3,8 +3,13 @@ package school.cesar.bilhetepass.infraestrutura.eventos.evento;
 import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+
+import school.cesar.bilhetepass.aplicacao.eventos.evento.EventoProjecao;
+import school.cesar.bilhetepass.dominio.eventos.evento.SituacaoEvento;
 
 public interface IEventoRepositorioJpa extends JpaRepository<EventoJpa, String> {
 	@Query("""
@@ -30,4 +35,12 @@ public interface IEventoRepositorioJpa extends JpaRepository<EventoJpa, String> 
 			 where c.codigo = :codigo
 			""")
 	Optional<CupomJpa> buscarCupomPorCodigo(String codigo);
+
+	@Query("""
+			select new school.cesar.bilhetepass.aplicacao.eventos.evento.EventoProjecao(e.identificador, e.nome, e.local, e.data, e.situacao)
+			  from EventoJpa e
+			 where (:nome is null or lower(e.nome) like :nome escape '\\')
+			   and (:situacao is null or e.situacao = :situacao)
+			""")
+	Page<EventoProjecao> pesquisar(@Nullable String nome, @Nullable SituacaoEvento situacao, Pageable pageable);
 }

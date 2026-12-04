@@ -2,11 +2,14 @@ package school.cesar.bilhetepass.infraestrutura.eventos.evento;
 
 import java.util.Objects;
 
+import org.springframework.stereotype.Component;
+
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import school.cesar.bilhetepass.dominio.eventos.evento.EventoServico;
 import school.cesar.bilhetepass.dominio.eventos.evento.LocalIdentificador;
 import school.cesar.bilhetepass.dominio.eventos.evento.spi.ILocalConsulta;
 
+@Component
 public class LocalConsulta implements ILocalConsulta {
 	private final ILocalRepositorioJpa repositorioJpa;
 
