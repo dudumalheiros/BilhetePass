@@ -1,7 +1,8 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import * as QRCode from 'qrcode';
 import { Observable } from 'rxjs';
 import { ServicoNotificacao } from '../../../../d5';
 import { classeSeloPedido, Pedido, PedidoAutorizacoes, PedidoRecurso, ROTULOS_FORMA, ROTULOS_SITUACAO } from '../pedido';
@@ -42,6 +43,7 @@ export class CheckoutComponent implements OnDestroy {
   protected readonly rascunhos = signal<RascunhoTitular[]>(this.rascunhosDe(this.recurso.agregado));
   protected readonly cupom = signal('');
   protected readonly agora = signal(Date.now());
+  protected readonly qrCodes = signal<Record<string, string>>({});
 
   protected readonly aberto = computed(() => {
     const situacao = this.pedido().situacao;
@@ -57,6 +59,17 @@ export class CheckoutComponent implements OnDestroy {
     return `${String(Math.floor(segundos / 60)).padStart(2, '0')}:${String(segundos % 60).padStart(2, '0')}`;
   });
   protected readonly vencida = computed(() => this.aberto() && this.restanteMs() === 0);
+
+  private readonly geradorQr = effect(() => {
+    for (const ingresso of this.pedido().ingressos) {
+      const codigo = ingresso.codigoValidacao;
+      if (codigo && !this.qrCodes()[codigo]) {
+        QRCode.toDataURL(codigo, { width: 96, margin: 1 }).then(url =>
+          this.qrCodes.update(atual => ({ ...atual, [codigo]: url })),
+        );
+      }
+    }
+  });
 
   private readonly cronometro = setInterval(() => this.agora.set(Date.now()), 1000);
 

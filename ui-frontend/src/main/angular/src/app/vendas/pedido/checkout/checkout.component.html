@@ -54,7 +54,17 @@
         <p class="bp-texto">{{ titular.nome }} &bull; {{ titular.contato }}</p>
         }
         @if (ingresso.codigoValidacao) {
-        <p class="bp-ajuda">Código de validação: <strong>{{ ingresso.codigoValidacao }}</strong></p>
+        <div class="bp-ingresso-emitido">
+          @if (qrCodes()[ingresso.codigoValidacao]; as qr) {
+          <img [src]="qr" [alt]="'QR code do ingresso ' + (i + 1)" width="96" height="96" />
+          }
+          <div>
+            <p class="bp-ajuda">Código de validação: <strong>{{ ingresso.codigoValidacao }}</strong></p>
+            <a class="bp-btn bp-btn-primario bp-btn-linha" [routerLink]="['/vendas/ingresso', pedido().identificador, i + 1]">
+              Abrir ingresso
+            </a>
+          </div>
+        </div>
         }
         }
       </div>

@@ -24,3 +24,14 @@
   background: #fde8e8;
   color: #9b1c1c;
 }
+
+.bp-ingresso-emitido {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+
+  .bp-btn {
+    margin-top: 0.5rem;
+  }
+}
