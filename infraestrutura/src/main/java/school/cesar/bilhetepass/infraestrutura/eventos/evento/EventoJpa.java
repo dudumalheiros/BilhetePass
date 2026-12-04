@@ -1,6 +1,7 @@
 package school.cesar.bilhetepass.infraestrutura.eventos.evento;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -67,8 +68,8 @@ public class EventoJpa implements IAgregadoJpa<Evento> {
 	private List<CupomJpa> cupons;
 
 	protected EventoJpa() {
-		lotes = List.of();
-		cupons = List.of();
+		lotes = new ArrayList<>();
+		cupons = new ArrayList<>();
 	}
 
 	public EventoJpa(String identificador, String nome, String descricao, String local, LocalDate data,
@@ -79,8 +80,8 @@ public class EventoJpa implements IAgregadoJpa<Evento> {
 		this.local = local;
 		this.data = data;
 		this.situacao = situacao;
-		this.lotes = lotes;
-		this.cupons = cupons;
+		this.lotes = new ArrayList<>(lotes);
+		this.cupons = new ArrayList<>(cupons);
 	}
 
 	public String getIdentificador() {
