@@ -1,0 +1,74 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Reservar ingressos</h1>
+  <p class="bp-subtitulo">Escolha o evento e as quantidades. A reserva vale por 15 minutos.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <div class="bp-campo">
+      <label class="bp-campo-rotulo" for="evento">Evento</label>
+      <select id="evento" class="bp-entrada" name="evento" [ngModel]="evento()"
+        (ngModelChange)="selecionarEvento($event)">
+        <option value="">Selecione um evento</option>
+        @for (e of eventos(); track e.identificador) {
+        <option [value]="e.identificador">{{ e.nome }} &bull; {{ e.inicio | date: 'dd/MM/yyyy HH:mm' }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (evento()) {
+  <div class="bp-card" style="margin-top: 1.5rem">
+    <h2 class="bp-card-titulo">Ingressos de {{ eventoSelecionado()?.nome }}</h2>
+
+    <table class="bp-tabela">
+      <thead>
+        <tr>
+          <th>Lote</th>
+          <th>Preço</th>
+          <th>Vendas até</th>
+          <th>Livres</th>
+          <th>Quantidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (lote of lotes(); track lote.identificador) {
+        <tr>
+          <td class="bp-tabela-nome">{{ lote.nome }}</td>
+          <td>{{ lote.preco | currency: 'BRL' }}</td>
+          <td>{{ lote.vigenciaFim | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ lote.livres }}</td>
+          <td>
+            @if (podeComprar(lote)) {
+            <input class="bp-entrada" type="number" min="0" [max]="maximo(lote)" style="max-width: 6rem"
+              [attr.aria-label]="'Quantidade do lote ' + lote.nome" [name]="'q-' + lote.identificador"
+              [ngModel]="quantidades()[lote.identificador] ?? 0" (ngModelChange)="alterarQuantidade(lote, $event)" />
+            } @else if (!lote.vigente) {
+            <span class="bp-selo bp-selo-neutro">Fora do período de vendas</span>
+            } @else {
+            <span class="bp-selo bp-selo-neutro">Esgotado</span>
+            <button class="bp-link" type="button" style="margin-left: 0.75rem" (click)="entrarNaFila(lote)">
+              Entrar na fila de espera
+            </button>
+            }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td class="bp-vazio" colspan="5">Este evento ainda não possui lotes.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="bp-acoes" style="margin-top: 1.5rem">
+      <button class="bp-btn bp-btn-primario" type="button" [disabled]="totalIngressos() === 0 || enviando()"
+        (click)="reservar()">
+        Reservar {{ totalIngressos() }} ingresso(s) &bull; {{ totalValor() | currency: 'BRL' }}
+      </button>
+    </div>
+    <p class="bp-ajuda" style="margin-top: 1rem">
+      No máximo 10 ingressos por lote em cada reserva. Esgotado? Entre na fila de espera: quando surgir uma
+      vaga, você terá 15 minutos para aceitar a oferta.
+    </p>
+  </div>
+  }
+</div>

@@ -1,0 +1,51 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Fila de espera</h1>
+  <p class="bp-subtitulo">Lotes esgotados em que você aguarda uma vaga.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <div class="bp-acoes">
+      <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/vendas/pedido/comprar">Ver eventos e lotes</a>
+    </div>
+
+    <p class="bp-contagem">{{ total() }} entrada(s)</p>
+
+    <table class="bp-tabela">
+      <thead>
+        <tr>
+          <th>Lote</th>
+          <th>Entrada</th>
+          <th>Posição</th>
+          <th>Situação</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entrada of projecoes(); track entrada.identificador) {
+        <tr>
+          <td class="bp-tabela-nome">{{ entrada.lote }}</td>
+          <td>{{ entrada.entradaEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ posicoes()[entrada.identificador] ?? '—' }}</td>
+          <td>
+            <span [class]="'bp-selo ' + classeSelo(entrada.situacao)">{{ rotulosSituacao[entrada.situacao] }}</span>
+            @if (entrada.situacao === 'OFERTADA' && entrada.ofertaVenceEm) {
+            <div class="bp-ajuda">Aceite até {{ entrada.ofertaVenceEm | date: 'HH:mm:ss' }}</div>
+            }
+          </td>
+          <td>
+            @if (entrada.situacao === 'OFERTADA') {
+            <div class="bp-acoes-linha">
+              <button class="bp-link" type="button" (click)="aceitar(entrada)">Aceitar oferta</button>
+              <button class="bp-link" type="button" (click)="recusar(entrada)">Recusar</button>
+            </div>
+            }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td class="bp-vazio" colspan="5">Você não está em nenhuma fila.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

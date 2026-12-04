@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ServicoAutenticacao } from '../../d5';
 import { ChamadoAutorizacoes } from '../atendimento/chamado/chamado';
 import { EventoAutorizacoes } from '../eventos/evento/evento';
+import { PedidoAutorizacoes } from '../vendas/pedido/pedido';
 
 @Component({
   selector: 'app-inicio',
@@ -21,6 +22,9 @@ export class InicioComponent {
     this.servicoAutenticacao.autorizacoesDe<ChamadoAutorizacoes>('chamado')
   );
 
+  protected readonly podeComprar = computed(
+    () => this.servicoAutenticacao.autorizacoesDe<PedidoAutorizacoes>('pedido')?.reservar === true,
+  );
   protected readonly ehOrganizador = computed(() => this.evento()?.incluir === true);
   protected readonly ehEquipe = computed(() => this.chamado()?.decidir === true);
   protected readonly ehComprador = computed(() => this.chamado()?.incluir === true);

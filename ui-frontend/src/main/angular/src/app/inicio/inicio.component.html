@@ -97,7 +97,12 @@
       <div class="bp-card">
         <h2 class="bp-card-titulo">Ações disponíveis</h2>
         <div class="bp-acoes">
-          <a class="bp-btn bp-btn-primario" routerLink="/atendimento/chamado/inclusao">Abrir chamado ou pedir reembolso</a>
+          @if (podeComprar()) {
+          <a class="bp-btn bp-btn-primario" routerLink="/vendas/pedido/comprar">Comprar ingressos</a>
+          <a class="bp-btn" routerLink="/vendas/pedido/pesquisa">Meus pedidos</a>
+          <a class="bp-btn" routerLink="/vendas/fila-espera/pesquisa">Fila de espera</a>
+          }
+          <a class="bp-btn" routerLink="/atendimento/chamado/inclusao">Abrir chamado ou pedir reembolso</a>
           <a class="bp-btn" routerLink="/atendimento/chamado/pesquisa">Meus chamados</a>
           @if (podeVerEventos()) {
           <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Ver eventos</a>
@@ -106,7 +111,7 @@
 
         <p class="bp-rotulo" style="margin-top: 1.75rem">Em outras funcionalidades</p>
         <div class="bp-pendente-acao">
-          <span>Comprar ingresso e gerenciar os emitidos</span><span class="bp-selo bp-selo-neutro">Func. 3 e 4</span>
+          <span>Gerenciar os ingressos emitidos</span><span class="bp-selo bp-selo-neutro">Func. 4</span>
         </div>
       </div>
     </div>

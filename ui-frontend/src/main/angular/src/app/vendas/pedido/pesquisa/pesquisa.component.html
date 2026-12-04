@@ -1,0 +1,70 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">{{ podeReservar() ? 'Meus pedidos' : 'Pedidos' }}</h1>
+  <p class="bp-subtitulo">Reservas, pagamentos e ingressos emitidos.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <form class="bp-filtros" (ngSubmit)="pesquisar()">
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-situacao">Situação</label>
+        <select id="filtro-situacao" class="bp-entrada" name="situacao" [ngModel]="situacao()"
+          (ngModelChange)="situacao.set($event)">
+          <option value="">Todas</option>
+          @for (s of situacoes; track s) {
+          <option [value]="s">{{ rotulosSituacao[s] }}</option>
+          }
+        </select>
+      </div>
+      <button class="bp-btn bp-btn-linha" type="submit">Pesquisar</button>
+      @if (podeReservar()) {
+      <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/vendas/pedido/comprar">Comprar ingressos</a>
+      }
+    </form>
+
+    <p class="bp-contagem">{{ total() }} pedido(s)</p>
+
+    <table class="bp-tabela">
+      <thead>
+        <tr>
+          <th>Pedido</th>
+          <th>Evento</th>
+          <th>Comprador</th>
+          <th>Ingressos</th>
+          <th>Total</th>
+          <th>Situação</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (projecao of projecoes(); track projecao.identificador) {
+        <tr>
+          <td>
+            <div class="bp-tabela-nome">{{ projecao.identificador }}</div>
+            <div class="bp-ajuda">{{ projecao.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</div>
+          </td>
+          <td>{{ projecao.eventoNome }}</td>
+          <td>{{ projecao.comprador }}</td>
+          <td>{{ projecao.quantidade }}</td>
+          <td>{{ projecao.total | currency: 'BRL' }}</td>
+          <td>
+            <span [class]="'bp-selo ' + classeSelo(projecao.situacao)">{{ rotulosSituacao[projecao.situacao] }}</span>
+            @if (projecao.formaPagamento; as forma) {
+            <div class="bp-ajuda">{{ rotulosForma[forma] }}</div>
+            }
+          </td>
+          <td>
+            <div class="bp-acoes-linha">
+              <a class="bp-link" [routerLink]="['/vendas/pedido', projecao.identificador, 'checkout']">
+                {{ projecao.situacao === 'APROVADO' ? 'Ver ingressos' : 'Abrir' }}
+              </a>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td class="bp-vazio" colspan="7">Nenhum pedido.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

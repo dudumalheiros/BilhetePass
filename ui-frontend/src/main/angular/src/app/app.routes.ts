@@ -11,6 +11,13 @@ import {
   resolvedorVisualizacao as resolvedorVisualizacaoChamado,
 } from './atendimento/chamado/servico-chamado';
 
+import {
+  resolvedorEventos as resolvedorEventosCompra,
+  resolvedorPesquisa as resolvedorPesquisaPedido,
+  resolvedorVisualizacao as resolvedorVisualizacaoPedido,
+} from './vendas/pedido/servico-pedido';
+import { resolvedorPesquisa as resolvedorPesquisaFila } from './vendas/fila-espera/servico-fila-espera';
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -74,6 +81,41 @@ export const routes: Routes = [
         resolve: { recurso: resolvedorVisualizacaoChamado },
         loadComponent: () =>
           import('./atendimento/chamado/visualizacao/visualizacao.component').then(m => m.VisualizacaoComponent),
+      },
+    ],
+  },
+  {
+    path: 'vendas/pedido',
+    canActivate: [guardaAutenticacao],
+    children: [
+      { path: '', redirectTo: 'pesquisa', pathMatch: 'full' },
+      {
+        path: 'pesquisa',
+        resolve: { recurso: resolvedorPesquisaPedido },
+        loadComponent: () => import('./vendas/pedido/pesquisa/pesquisa.component').then(m => m.PesquisaComponent),
+      },
+      {
+        path: 'comprar',
+        resolve: { eventos: resolvedorEventosCompra },
+        loadComponent: () => import('./vendas/pedido/comprar/comprar.component').then(m => m.ComprarComponent),
+      },
+      {
+        path: ':identificador/checkout',
+        resolve: { recurso: resolvedorVisualizacaoPedido },
+        loadComponent: () => import('./vendas/pedido/checkout/checkout.component').then(m => m.CheckoutComponent),
+      },
+    ],
+  },
+  {
+    path: 'vendas/fila-espera',
+    canActivate: [guardaAutenticacao],
+    children: [
+      { path: '', redirectTo: 'pesquisa', pathMatch: 'full' },
+      {
+        path: 'pesquisa',
+        resolve: { recurso: resolvedorPesquisaFila },
+        loadComponent: () =>
+          import('./vendas/fila-espera/pesquisa/pesquisa.component').then(m => m.PesquisaComponent),
       },
     ],
   },

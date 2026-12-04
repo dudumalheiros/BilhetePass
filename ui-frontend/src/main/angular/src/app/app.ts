@@ -30,6 +30,10 @@ export class App {
       return 'Organizador';
     }
 
+    if (url.startsWith('/vendas')) {
+      return 'Comprador';
+    }
+
     if (url.startsWith('/atendimento/chamado')) {
       return 'Equipe autorizada';
     }

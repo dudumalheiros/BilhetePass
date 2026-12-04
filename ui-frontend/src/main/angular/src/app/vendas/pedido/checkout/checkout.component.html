@@ -1,0 +1,150 @@
+<div class="bp-pagina">
+  @if (pedido().situacao === 'APROVADO') {
+  <h1 class="bp-titulo">Compra confirmada</h1>
+  <p class="bp-subtitulo">Pedido {{ pedido().identificador }} &bull; seus ingressos foram emitidos.</p>
+  } @else {
+  <h1 class="bp-titulo">Finalizar compra</h1>
+  <p class="bp-subtitulo">Pedido {{ pedido().identificador }} &bull; identifique os titulares e pague.</p>
+  }
+
+  <div class="bp-colunas">
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Ingressos e titulares</h2>
+
+      @for (ingresso of pedido().ingressos; track $index; let i = $index) {
+      <div class="bp-bloco">
+        <p class="bp-rotulo">
+          Ingresso {{ i + 1 }} &bull; lote {{ ingresso.lote }} &bull; {{ ingresso.preco.valor | currency: 'BRL' }}
+        </p>
+
+        @if (editavel() && autorizacoes().informarTitular) {
+        <div class="bp-grade">
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'nome-' + i">Nome completo</label>
+            <input class="bp-entrada" [id]="'nome-' + i" [name]="'nome-' + i" maxlength="100"
+              [ngModel]="rascunhos()[i].nome" (ngModelChange)="atualizarRascunho(i, 'nome', $event)" />
+          </div>
+          <div class="bp-campo">
+            <label class="bp-campo-rotulo" [for]="'contato-' + i">E-mail</label>
+            <input class="bp-entrada" type="email" [id]="'contato-' + i" [name]="'contato-' + i"
+              [ngModel]="rascunhos()[i].contato" (ngModelChange)="atualizarRascunho(i, 'contato', $event)" />
+          </div>
+        </div>
+        <div class="bp-acoes">
+          <button class="bp-btn bp-btn-linha" type="button"
+            [disabled]="!rascunhos()[i].nome || !rascunhos()[i].contato" (click)="salvarTitular(i)">
+            {{ ingresso.titular ? 'Atualizar titular' : 'Salvar titular' }}
+          </button>
+          @if (ingresso.titular) {
+          <span class="bp-selo bp-selo-verde">Identificado</span>
+          }
+        </div>
+        } @else {
+        @if (ingresso.titular; as titular) {
+        <p class="bp-texto">{{ titular.nome }} &bull; {{ titular.contato }}</p>
+        }
+        @if (ingresso.codigoValidacao) {
+        <p class="bp-ajuda">Código de validação: <strong>{{ ingresso.codigoValidacao }}</strong></p>
+        }
+        }
+      </div>
+      }
+    </div>
+
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Resumo e pagamento</h2>
+
+      <div class="bp-bloco">
+        <p class="bp-texto">
+          <span [class]="'bp-selo ' + classeSelo(pedido().situacao)">{{ rotulosSituacao[pedido().situacao] }}</span>
+          @if (pedido().formaPagamento; as forma) {
+          &bull; {{ rotulosForma[forma] }}
+          }
+        </p>
+        <p class="bp-texto">Subtotal: {{ pedido().subtotal.valor | currency: 'BRL' }}</p>
+        @if (pedido().cupom) {
+        <p class="bp-texto">Cupom {{ pedido().cupom }}: -{{ pedido().desconto.valor | currency: 'BRL' }}</p>
+        }
+        <p class="bp-rotulo">Total: {{ pedido().total.valor | currency: 'BRL' }}</p>
+        @if (aberto()) {
+        @if (vencida()) {
+        <p class="bp-ajuda-erro">A reserva venceu. Os ingressos voltam ao estoque em instantes.</p>
+        } @else {
+        <p class="bp-ajuda">
+          Reserva válida por mais <strong>{{ restante() }}</strong> (até {{ pedido().vencimento | date: 'HH:mm:ss' }}).
+        </p>
+        }
+        }
+      </div>
+
+      @if (pedido().situacao === 'EXPIRADO') {
+      <p class="bp-texto">A reserva expirou e os ingressos foram devolvidos ao estoque.</p>
+      <div class="bp-acoes" style="margin-top: 1.25rem">
+        <a class="bp-btn bp-btn-primario" routerLink="/vendas/pedido/comprar">Reservar novamente</a>
+      </div>
+      }
+
+      @if (editavel() && !vencida()) {
+      @if (autorizacoes().aplicarCupom && !pedido().cupom) {
+      <div class="bp-bloco">
+        <label class="bp-campo-rotulo" for="cupom">Cupom de desconto</label>
+        <div class="bp-filtros">
+          <input id="cupom" class="bp-entrada" name="cupom" placeholder="Código" [ngModel]="cupom()"
+            (ngModelChange)="cupom.set($event)" />
+          <button class="bp-btn bp-btn-linha" type="button" [disabled]="!cupom()" (click)="aplicarCupom()">
+            Aplicar
+          </button>
+        </div>
+      </div>
+      }
+
+      <div class="bp-acoes">
+        <button class="bp-btn bp-btn-primario" type="button"
+          [disabled]="!titularesCompletos() || !autorizacoes().pagarComCartao" (click)="pagarComCartao()">
+          Pagar com cartão
+        </button>
+        <button class="bp-btn" type="button" [disabled]="!titularesCompletos() || !autorizacoes().gerarCobrancaPix"
+          (click)="gerarPix()">
+          {{ pedido().cobrancaPixGerada ? 'Gerar nova cobrança PIX' : 'Pagar com PIX' }}
+        </button>
+      </div>
+      @if (!titularesCompletos()) {
+      <p class="bp-ajuda" style="margin-top: 1rem">Identifique o titular de todos os ingressos para pagar.</p>
+      }
+
+      @if (pedido().cobrancaPixGerada) {
+      <div class="bp-bloco" style="margin-top: 1.25rem">
+        <p class="bp-rotulo">Cobrança PIX gerada</p>
+        <p class="bp-ajuda">Ambiente de demonstração: simule o retorno do banco.</p>
+        <button class="bp-btn bp-btn-linha" type="button" (click)="simular('pix-confirmado')">
+          Simular PIX confirmado
+        </button>
+      </div>
+      }
+      }
+
+      @if (pedido().situacao === 'AGUARDANDO_APROVACAO' && !vencida()) {
+      <div class="bp-bloco">
+        <p class="bp-rotulo">Aguardando a operadora do cartão</p>
+        <p class="bp-ajuda">Ambiente de demonstração: simule o retorno da operadora.</p>
+        <div class="bp-acoes">
+          <button class="bp-btn bp-btn-primario" type="button" (click)="simular('cartao-aprovado')">
+            Simular aprovação
+          </button>
+          <button class="bp-btn bp-btn-perigo" type="button" (click)="simular('cartao-recusado')">
+            Simular recusa
+          </button>
+        </div>
+      </div>
+      }
+
+      @if (pedido().situacao === 'APROVADO') {
+      <p class="bp-texto">Pagamento aprovado. Os ingressos já estão na sua conta.</p>
+      }
+
+      <div class="bp-acoes" style="margin-top: 1.25rem">
+        <button class="bp-link" type="button" (click)="irParaPedidos()">Meus pedidos</button>
+      </div>
+    </div>
+  </div>
+</div>
