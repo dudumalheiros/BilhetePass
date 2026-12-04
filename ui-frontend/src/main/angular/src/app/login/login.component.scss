@@ -2,16 +2,28 @@
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   min-height: calc(100vh - 7rem);
+  gap: 1rem;
+  padding: 2rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.bp-login::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(98, 102, 240, 0.16), transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(194, 91, 214, 0.14), transparent 45%),
+    linear-gradient(135deg, #f4f5ff 0%, #fbf6ff 100%);
 }
 
 .bp-login-hero {
-  position: relative;
-  overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 3rem 3.5rem;
-  color: #fff;
-  background: linear-gradient(135deg, #4144ac 0%, #6266f0 55%, #c25bd6 100%);
+  padding: 1.5rem 2rem;
+  color: var(--bp-tinta);
 }
 
 .bp-login-hero-conteudo {
@@ -25,7 +37,8 @@
   margin: 0 0 1rem;
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--bp-roxo-claro);
+  color: var(--bp-roxo-escuro);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -40,7 +53,7 @@
 .bp-login-texto {
   margin: 0 0 2rem;
   font-size: 1.1rem;
-  opacity: 0.92;
+  color: var(--bp-cinza);
 }
 
 .bp-login-publicos {
@@ -50,15 +63,16 @@
 }
 
 .bp-login-publico {
-  padding: 1.25rem;
-  border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(4px);
+  padding: 1.5rem;
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(65, 68, 172, 0.1);
 
   h3 {
     margin: 0 0 0.75rem;
     font-size: 1rem;
     font-weight: 700;
+    color: var(--bp-roxo-escuro);
   }
 
   ul {
@@ -66,6 +80,7 @@
     padding-left: 1.1rem;
     font-size: 0.9rem;
     line-height: 1.5;
+    color: var(--bp-cinza);
   }
 
   li + li {
@@ -76,7 +91,7 @@
 .bp-confete {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(98, 102, 240, 0.1);
 }
 
 .bp-confete-1 {
@@ -91,7 +106,7 @@
   left: -4rem;
   width: 18rem;
   height: 18rem;
-  background: rgba(255, 196, 61, 0.22);
+  background: rgba(255, 196, 61, 0.2);
 }
 
 .bp-confete-3 {
@@ -99,7 +114,7 @@
   right: 8%;
   width: 3rem;
   height: 3rem;
-  background: rgba(255, 196, 61, 0.55);
+  background: rgba(255, 196, 61, 0.6);
 }
 
 .bp-confete-4 {
@@ -107,7 +122,7 @@
   left: 40%;
   width: 1.25rem;
   height: 1.25rem;
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(98, 102, 240, 0.35);
 }
 
 .bp-login-formulario {
@@ -118,6 +133,7 @@
 }
 
 .bp-login-caixa {
+  --bp-raio-card: 1.75rem;
   width: 100%;
   max-width: 440px;
 }
@@ -127,8 +143,12 @@
     grid-template-columns: 1fr;
   }
 
+  .bp-login {
+    padding: 1rem;
+  }
+
   .bp-login-hero {
-    padding: 2rem 1.5rem;
+    padding: 1rem;
   }
 
   .bp-login-chamada {
@@ -138,4 +158,14 @@
   .bp-login-publicos {
     grid-template-columns: 1fr;
   }
+}
+
+.bp-login-caixa .bp-card {
+  border-radius: 1.75rem;
+  box-shadow: 0 8px 24px rgba(65, 68, 172, 0.1);
+}
+
+.bp-login-caixa .bp-entrada,
+.bp-login-caixa .bp-btn {
+  border-radius: 1rem;
 }
