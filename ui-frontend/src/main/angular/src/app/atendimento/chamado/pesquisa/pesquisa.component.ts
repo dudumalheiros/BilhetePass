@@ -13,6 +13,7 @@ import {
   TipoChamado,
 } from '../chamado';
 import { ServicoChamado } from '../servico-chamado';
+import { ServicoAutenticacao } from '../../../../d5';
 
 @Component({
   selector: 'app-chamado-pesquisa',
@@ -23,6 +24,7 @@ import { ServicoChamado } from '../servico-chamado';
 export class PesquisaComponent {
   private readonly rota = inject(ActivatedRoute);
   private readonly servico = inject(ServicoChamado);
+  protected readonly servicoAutenticacao = inject(ServicoAutenticacao);
 
   protected readonly tipos = TIPOS;
   protected readonly situacoes = SITUACOES;

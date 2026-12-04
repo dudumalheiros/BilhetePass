@@ -1,6 +1,6 @@
 <div class="bp-pagina">
   <h1 class="bp-titulo">Central de solicitações</h1>
-  <p class="bp-subtitulo">Chamados, reembolsos e categoria especial &bull; atendimento privado.</p>
+  <p class="bp-subtitulo">Dúvidas e solicitações de reembolso &bull; atendimento privado.</p>
 
   <div class="bp-card" style="margin-top: 2.5rem">
     <form class="bp-filtros" (ngSubmit)="pesquisar()">
@@ -29,7 +29,9 @@
         </select>
       </div>
       <button class="bp-btn bp-btn-linha" type="submit">Pesquisar</button>
+      @if (servicoAutenticacao.autorizacoesDe('chamado')?.incluir) {
       <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/atendimento/chamado/inclusao">Abrir chamado</a>
+      }
     </form>
 
     <p class="bp-contagem">{{ total() }} chamado(s)</p>
