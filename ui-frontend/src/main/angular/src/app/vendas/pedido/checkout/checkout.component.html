@@ -1,4 +1,14 @@
 <div class="bp-pagina">
+  @if (aberto()) {
+  <div class="bp-contador" [class.bp-contador-urgente]="restanteMs() < 300000 || vencida()" role="timer" aria-live="off">
+    @if (vencida()) {
+    <span>Reserva expirada. Os ingressos voltam ao estoque em instantes.</span>
+    } @else {
+    <span>Seus ingressos estão reservados por</span>
+    <strong class="bp-contador-tempo">{{ restante() }}</strong>
+    }
+  </div>
+  }
   @if (pedido().situacao === 'APROVADO') {
   <h1 class="bp-titulo">Compra confirmada</h1>
   <p class="bp-subtitulo">Pedido {{ pedido().identificador }} &bull; seus ingressos foram emitidos.</p>

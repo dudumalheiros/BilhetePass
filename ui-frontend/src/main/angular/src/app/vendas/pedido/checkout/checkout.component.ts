@@ -99,6 +99,7 @@ export class CheckoutComponent implements OnDestroy {
   }
 
   private executar(operacao: Observable<void>, mensagem: string, aoConcluir?: () => void) {
+    this.servicoNotificacao.limparTodas();
     operacao.subscribe({
       next: () => {
         this.servicoNotificacao.publicar('sucesso', mensagem);

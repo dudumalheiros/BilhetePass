@@ -1,0 +1,26 @@
+
+.bp-contador {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: #eef0ff;
+  color: #3d3a8c;
+  font-weight: 500;
+}
+
+.bp-contador-tempo {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-contador-urgente {
+  background: #fde8e8;
+  color: #9b1c1c;
+}
