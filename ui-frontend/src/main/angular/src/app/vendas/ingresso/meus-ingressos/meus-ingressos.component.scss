@@ -1,0 +1,94 @@
+.bp-lista-ingressos {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.bp-ingresso {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 10rem;
+  align-items: stretch;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
+  overflow: hidden;
+}
+
+.bp-ingresso-inativo {
+  opacity: 0.65;
+}
+
+.bp-ingresso-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #5b5ce6;
+  color: #fff;
+  text-transform: uppercase;
+  padding: 1rem 0.5rem;
+}
+
+.bp-ingresso-dia {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bp-ingresso-mes {
+  font-weight: 600;
+}
+
+.bp-ingresso-ano {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.bp-ingresso-corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.bp-ingresso-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bp-ingresso-evento {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.bp-ingresso-corpo .bp-btn {
+  margin-top: 0.75rem;
+}
+
+.bp-ingresso-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-left: 2px dashed #d8dae5;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .bp-ingresso {
+    grid-template-columns: 4.5rem 1fr;
+  }
+
+  .bp-ingresso-qr {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 2px dashed #d8dae5;
+  }
+}
