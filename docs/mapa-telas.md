@@ -86,9 +86,10 @@ Levantadas ao comparar as telas acima com o código já desenvolvido.
   próprios (`RE-243` e `AT-018`) e papéis diferentes: F10 é do organizador e F18
   é da equipe autorizada. O modelo atual os unifica no agregado `Chamado`, com um
   atributo de tipo.
-- O tipo de chamado `CATEGORIA_ESPECIAL` da funcionalidade 2 cobre terreno da
-  funcionalidade 6, que trata a categoria especial por inteiro. Combinar onde
-  fica a comprovação para não duplicar.
+- O tipo de chamado `CATEGORIA_ESPECIAL` foi removido da funcionalidade 2, por
+  pertencer à funcionalidade 6. Enquanto ela não existir, a consulta de
+  autorização que a funcionalidade 3 usa responde que nenhum comprador possui
+  autorização, de modo que a meia-entrada nunca é liberada.
 - A etapa 2 do passo a passo de publicação pertence à funcionalidade 5. Enquanto
   ela não existir, a funcionalidade 1 mantém uma edição simples de lotes, apenas
   para viabilizar as regras de publicação.

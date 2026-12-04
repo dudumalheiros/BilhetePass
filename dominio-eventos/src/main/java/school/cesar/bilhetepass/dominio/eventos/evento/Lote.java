@@ -1,6 +1,6 @@
 package school.cesar.bilhetepass.dominio.eventos.evento;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -26,10 +26,10 @@ public final class Lote implements IEntidade<LoteIdentificador> {
 		Validate.isTrue(quantidade > 0, "A quantidade do lote deve ser positiva");
 	}
 
-	public boolean valido(LocalDate hoje) {
-		Objects.requireNonNull(hoje);
+	public boolean valido(LocalDateTime agora) {
+		Objects.requireNonNull(agora);
 
-		return !vigencia.getFim().isBefore(hoje);
+		return !vigencia.getFim().isBefore(agora);
 	}
 
 	@Override

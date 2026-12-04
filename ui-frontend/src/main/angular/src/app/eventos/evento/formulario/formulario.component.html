@@ -20,9 +20,35 @@
             [(ngModel)]="evento().descricao"></textarea>
         </div>
         <div class="bp-campo">
-          <label class="bp-campo-rotulo" for="data">Data do evento</label>
-          <input id="data" class="bp-entrada" type="date" name="data" required [(ngModel)]="evento().data"
-            (ngModelChange)="mudou()" />
+          <label class="bp-campo-rotulo" for="categoria">Categoria</label>
+          <select id="categoria" class="bp-entrada" name="categoria" required [(ngModel)]="evento().categoria"
+            (ngModelChange)="mudou()">
+            @for (categoria of categorias; track categoria) {
+            <option [value]="categoria">{{ rotulosCategoria[categoria] }}</option>
+            }
+          </select>
+        </div>
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="classificacao">Classificação etária</label>
+          <select id="classificacao" class="bp-entrada" name="classificacaoEtaria" required
+            [(ngModel)]="evento().classificacaoEtaria" (ngModelChange)="mudou()">
+            @for (classificacao of classificacoes; track classificacao) {
+            <option [value]="classificacao">{{ rotulosClassificacao[classificacao] }}</option>
+            }
+          </select>
+        </div>
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="inicio">Início</label>
+          <input id="inicio" class="bp-entrada" type="datetime-local" name="inicio" required
+            [(ngModel)]="evento().inicio" (ngModelChange)="mudou()" />
+        </div>
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="termino">Término</label>
+          <input id="termino" class="bp-entrada" type="datetime-local" name="termino" required
+            [(ngModel)]="evento().termino" (ngModelChange)="mudou()" />
+          @if (evento().inicio !== '' && evento().termino !== '' && !terminoValido()) {
+          <span class="bp-ajuda bp-ajuda-erro">O término não pode ser anterior ao início.</span>
+          }
         </div>
       </div>
     </div>
@@ -50,6 +76,10 @@
         <button class="bp-link" type="button" (click)="acrescentarLote()">+ Adicionar lote</button>
       </div>
 
+      <p class="bp-ajuda">
+        A oferta completa de ingressos é da funcionalidade 5. Aqui ficam os lotes que a publicação do evento exige.
+      </p>
+
       @for (lote of evento().lotes; track $index) {
       <div class="bp-bloco">
         <div class="bp-grade">
@@ -75,13 +105,13 @@
           </div>
           <div class="bp-campo">
             <label class="bp-campo-rotulo" [for]="'lote-inicio-' + $index">Vigência: início</label>
-            <input [id]="'lote-inicio-' + $index" class="bp-entrada" type="date" [name]="'loteInicio' + $index"
-              required [(ngModel)]="lote.vigencia.inicio" (ngModelChange)="mudou()" />
+            <input [id]="'lote-inicio-' + $index" class="bp-entrada" type="datetime-local"
+              [name]="'loteInicio' + $index" required [(ngModel)]="lote.vigencia.inicio" (ngModelChange)="mudou()" />
           </div>
           <div class="bp-campo">
             <label class="bp-campo-rotulo" [for]="'lote-fim-' + $index">Vigência: fim</label>
-            <input [id]="'lote-fim-' + $index" class="bp-entrada" type="date" [name]="'loteFim' + $index" required
-              [(ngModel)]="lote.vigencia.fim" (ngModelChange)="mudou()" />
+            <input [id]="'lote-fim-' + $index" class="bp-entrada" type="datetime-local" [name]="'loteFim' + $index"
+              required [(ngModel)]="lote.vigencia.fim" (ngModelChange)="mudou()" />
           </div>
         </div>
         <div class="bp-acoes-linha">
@@ -103,7 +133,7 @@
     <ul class="bp-checklist">
       <li [class.bp-pendente]="!dadosPreenchidos()">
         <span [class]="dadosPreenchidos() ? 'bp-ok' : 'bp-falta'">{{ dadosPreenchidos() ? '✓' : '✕' }}</span>
-        Dados do evento preenchidos
+        Dados do evento preenchidos, com término posterior ao início
       </li>
       <li [class.bp-pendente]="!localEscolhido()">
         <span [class]="localEscolhido() ? 'bp-ok' : 'bp-falta'">{{ localEscolhido() ? '✓' : '✕' }}</span>

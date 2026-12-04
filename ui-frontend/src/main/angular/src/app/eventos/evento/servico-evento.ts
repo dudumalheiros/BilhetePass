@@ -49,8 +49,8 @@ export class ServicoEvento {
     return this.http.post<void>(`${CAMINHO}/${identificador}/publicar`, {});
   }
 
-  reagendar(identificador: string, novaData: string): Observable<void> {
-    return this.http.post<void>(`${CAMINHO}/${identificador}/reagendar`, { novaData });
+  reagendar(identificador: string, novoInicio: string, novoTermino: string): Observable<void> {
+    return this.http.post<void>(`${CAMINHO}/${identificador}/reagendar`, { novoInicio, novoTermino });
   }
 
   cancelar(identificador: string): Observable<void> {

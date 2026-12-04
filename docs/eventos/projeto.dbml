@@ -3,7 +3,10 @@ Table EVE_EVENTO {
   EVE_NM varchar(100) [not null, unique]
   EVE_DESCRICAO varchar(1000) [not null]
   LOC_ID varchar(40) [not null, note: 'Local do evento, cujo cadastro não pertence a este subdomínio']
-  EVE_DT date [not null]
+  EVE_CATEGORIA varchar(20) [not null, note: 'FESTIVAL, SHOW, TEATRO, ESPORTE ou CONGRESSO']
+  EVE_CLASSIFICACAO_ETARIA varchar(20) [not null, note: 'LIVRE, DEZ_ANOS, DOZE_ANOS, QUATORZE_ANOS, DEZESSEIS_ANOS ou DEZOITO_ANOS']
+  EVE_INICIO timestamp [not null, note: 'Data e hora anunciadas de início']
+  EVE_TERMINO timestamp [not null, note: 'Nunca anterior a EVE_INICIO']
   EVE_SITUACAO varchar(20) [not null, note: 'RASCUNHO, PUBLICADO ou CANCELADO']
 }
 
@@ -14,8 +17,8 @@ Table LOT_LOTE {
   LOT_NM varchar(100) [not null]
   LOT_QT integer [not null]
   LOT_PRECO decimal(10,2) [not null]
-  LOT_VIGENCIA_INICIO date [not null]
-  LOT_VIGENCIA_FIM date [not null]
+  LOT_VIGENCIA_INICIO timestamp [not null]
+  LOT_VIGENCIA_FIM timestamp [not null]
 
   indexes {
     (EVE_ID, LOT_IX) [unique]
@@ -31,8 +34,8 @@ Table CUP_CUPOM {
   CUP_PERCENTUAL_DESCONTO decimal(5,2) [null, note: 'Preenchido quando o tipo é PERCENTUAL']
   CUP_LIMITE_USOS integer [not null]
   CUP_USOS integer [not null]
-  CUP_VIGENCIA_INICIO date [not null]
-  CUP_VIGENCIA_FIM date [not null]
+  CUP_VIGENCIA_INICIO timestamp [not null]
+  CUP_VIGENCIA_FIM timestamp [not null]
 
   indexes {
     (EVE_ID, CUP_IX) [unique]

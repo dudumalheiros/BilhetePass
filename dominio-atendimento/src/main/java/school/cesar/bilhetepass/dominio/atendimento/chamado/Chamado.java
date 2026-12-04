@@ -20,7 +20,9 @@ public final class Chamado implements IAgregado<ChamadoIdentificador> {
 	private final PedidoIdentificador pedido;
 	private final EventoIdentificador evento;
 	private final String comprador;
+	private final String assunto;
 	private final TipoChamado tipo;
+	private final Optional<MotivoReembolso> motivo;
 	private final SituacaoChamado situacao;
 	private final List<Mensagem> mensagens;
 	private final Optional<String> resolucao;
@@ -30,14 +32,17 @@ public final class Chamado implements IAgregado<ChamadoIdentificador> {
 	private final Optional<Instant> decididoEm;
 
 	public Chamado(ChamadoIdentificador identificador, PedidoIdentificador pedido, EventoIdentificador evento,
-			String comprador, TipoChamado tipo, Optional<SituacaoChamado> situacao, Optional<List<Mensagem>> mensagens,
+			String comprador, String assunto, TipoChamado tipo, Optional<MotivoReembolso> motivo,
+			Optional<SituacaoChamado> situacao, Optional<List<Mensagem>> mensagens,
 			Optional<String> resolucao, Optional<DecisaoReembolso> decisao, Optional<Dinheiro> valorEstornado,
 			Instant abertoEm, Optional<Instant> decididoEm) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.pedido = Objects.requireNonNull(pedido);
 		this.evento = Objects.requireNonNull(evento);
 		this.comprador = Validate.notBlank(comprador, "Comprador do chamado em branco");
+		this.assunto = Validate.notBlank(assunto, "Assunto do chamado em branco");
 		this.tipo = Objects.requireNonNull(tipo);
+		this.motivo = Objects.requireNonNull(motivo);
 		this.situacao = Objects.requireNonNull(situacao).orElse(SituacaoChamado.ABERTO);
 		this.mensagens = List.copyOf(Objects.requireNonNull(mensagens).orElse(List.of()));
 		this.resolucao = Objects.requireNonNull(resolucao);
@@ -48,6 +53,10 @@ public final class Chamado implements IAgregado<ChamadoIdentificador> {
 
 		Validate.isTrue(decisao.isEmpty() || tipo == TipoChamado.REEMBOLSO,
 				"Somente chamados de reembolso possuem decisão");
+		Validate.isTrue(motivo.isEmpty() || tipo == TipoChamado.REEMBOLSO,
+				"Somente chamados de reembolso possuem motivo");
+		Validate.isTrue(tipo != TipoChamado.REEMBOLSO || motivo.isPresent(),
+				"Um chamado de reembolso exige um motivo");
 	}
 
 	public Chamado responder(String autor, String texto, Instant agora) {
@@ -96,7 +105,7 @@ public final class Chamado implements IAgregado<ChamadoIdentificador> {
 
 	private Chamado copia(SituacaoChamado situacao, List<Mensagem> mensagens, Optional<String> resolucao,
 			Optional<DecisaoReembolso> decisao, Optional<Dinheiro> valorEstornado, Optional<Instant> decididoEm) {
-		return new Chamado(identificador, pedido, evento, comprador, tipo, Optional.of(situacao),
+		return new Chamado(identificador, pedido, evento, comprador, assunto, tipo, motivo, Optional.of(situacao),
 				Optional.of(mensagens), resolucao, decisao, valorEstornado, abertoEm, decididoEm);
 	}
 
@@ -115,6 +124,14 @@ public final class Chamado implements IAgregado<ChamadoIdentificador> {
 
 	public String getComprador() {
 		return comprador;
+	}
+
+	public String getAssunto() {
+		return assunto;
+	}
+
+	public Optional<MotivoReembolso> getMotivo() {
+		return motivo;
 	}
 
 	public TipoChamado getTipo() {

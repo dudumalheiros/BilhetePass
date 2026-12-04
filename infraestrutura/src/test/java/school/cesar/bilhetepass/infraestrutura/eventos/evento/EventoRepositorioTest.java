@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +17,8 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import school.cesar.bilhetepass.dominio.Dinheiro;
+import school.cesar.bilhetepass.dominio.eventos.evento.CategoriaEvento;
+import school.cesar.bilhetepass.dominio.eventos.evento.ClassificacaoEtaria;
 import school.cesar.bilhetepass.dominio.eventos.evento.Cupom;
 import school.cesar.bilhetepass.dominio.eventos.evento.CupomCodigo;
 import school.cesar.bilhetepass.dominio.eventos.evento.Evento;
@@ -30,6 +32,8 @@ import school.cesar.bilhetepass.dominio.eventos.evento.TipoDesconto;
 
 @DataJpaTest
 class EventoRepositorioTest {
+	private static final LocalDateTime INICIO = LocalDateTime.parse("2027-03-15T20:00");
+
 	private static final EventoIdentificador E1 = new EventoIdentificador("E1");
 
 	@Autowired
@@ -43,20 +47,22 @@ class EventoRepositorioTest {
 	}
 
 	private static Evento criar(String identificador, String nome) {
-		return new Evento(new EventoIdentificador(identificador), nome, "Descrição",
-				new LocalIdentificador("L1"), LocalDate.parse("2027-03-15"), Optional.empty(), Optional.empty(),
+		return new Evento(new EventoIdentificador(identificador), nome, "Descrição", CategoriaEvento.SHOW,
+				ClassificacaoEtaria.LIVRE, new LocalIdentificador("L1"), INICIO, INICIO.plusHours(3),
+				Optional.empty(), Optional.empty(),
 				Optional.empty());
 	}
 
 	private static Lote lote(String identificador, int quantidade, String preco) {
 		return new Lote(new LoteIdentificador(identificador), "Pista", quantidade,
 				new Dinheiro(new BigDecimal(preco)),
-				new Periodo(LocalDate.parse("2027-01-01"), LocalDate.parse("2027-03-14")));
+				new Periodo(LocalDateTime.parse("2027-01-01T00:00"), LocalDateTime.parse("2027-03-14T23:59")));
 	}
 
 	private static Evento comLotes(Evento evento, List<Lote> lotes) {
 		return new Evento(evento.getIdentificador().orElseThrow(), evento.getNome(), evento.getDescricao(),
-				evento.getLocal(), evento.getData(), Optional.of(evento.getSituacao()), Optional.of(lotes),
+				evento.getCategoria(), evento.getClassificacaoEtaria(), evento.getLocal(), evento.getInicio(),
+				evento.getTermino(), Optional.of(evento.getSituacao()), Optional.of(lotes),
 				Optional.of(evento.getCupons()));
 	}
 
@@ -67,7 +73,7 @@ class EventoRepositorioTest {
 		var evento = repositorio.buscarPorIdentificador(E1);
 
 		assertEquals("Rock in Recife", evento.getNome());
-		assertEquals(LocalDate.parse("2027-03-15"), evento.getData());
+		assertEquals(INICIO, evento.getInicio());
 		assertEquals(new LocalIdentificador("L1"), evento.getLocal());
 		assertEquals(SituacaoEvento.RASCUNHO, evento.getSituacao());
 	}
@@ -106,7 +112,7 @@ class EventoRepositorioTest {
 
 		var vigencia = repositorio.buscarPorIdentificador(E1).getLotes().getFirst().getVigencia();
 
-		assertEquals(new Periodo(LocalDate.parse("2027-01-01"), LocalDate.parse("2027-03-14")), vigencia);
+		assertEquals(new Periodo(LocalDateTime.parse("2027-01-01T00:00"), LocalDateTime.parse("2027-03-14T23:59")), vigencia);
 	}
 
 	@Test
@@ -122,7 +128,7 @@ class EventoRepositorioTest {
 
 	@Test
 	void persisteCupomDeValorEDePercentual() {
-		var vigencia = new Periodo(LocalDate.parse("2027-01-01"), LocalDate.parse("2027-03-14"));
+		var vigencia = new Periodo(LocalDateTime.parse("2027-01-01T00:00"), LocalDateTime.parse("2027-03-14T23:59"));
 		var porValor = new Cupom(new CupomCodigo("DEZREAIS"), TipoDesconto.VALOR,
 				Optional.of(new Dinheiro(new BigDecimal("10.00"))), Optional.empty(), 100, Optional.empty(), vigencia);
 		var porPercentual = new Cupom(new CupomCodigo("VINTEPORCENTO"), TipoDesconto.PERCENTUAL, Optional.empty(),
@@ -130,7 +136,8 @@ class EventoRepositorioTest {
 		var evento = criar("E1", "Rock in Recife");
 
 		repositorio.incluir(new Evento(evento.getIdentificador().orElseThrow(), evento.getNome(),
-				evento.getDescricao(), evento.getLocal(), evento.getData(), Optional.empty(), Optional.empty(),
+				evento.getDescricao(), evento.getCategoria(), evento.getClassificacaoEtaria(), evento.getLocal(),
+				evento.getInicio(), evento.getTermino(), Optional.empty(), Optional.empty(),
 				Optional.of(List.of(porValor, porPercentual))));
 
 		var cupons = repositorio.buscarPorIdentificador(E1).getCupons();
@@ -146,7 +153,7 @@ class EventoRepositorioTest {
 		repositorio.incluir(comLotes(criar("E1", "Rock in Recife"), List.of(lote("L1A", 100, "80.00"))));
 		var evento = repositorio.buscarPorIdentificador(E1);
 
-		repositorio.alterar(evento.publicar(LocalDate.parse("2027-01-10"), 500));
+		repositorio.alterar(evento.publicar(LocalDateTime.parse("2027-01-10T00:00"), 500));
 
 		assertEquals(SituacaoEvento.PUBLICADO, repositorio.buscarPorIdentificador(E1).getSituacao());
 	}

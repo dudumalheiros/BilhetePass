@@ -1,6 +1,14 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Evento, LocalProjecao, loteVazio } from '../evento';
+import {
+  CATEGORIAS,
+  CLASSIFICACOES,
+  Evento,
+  LocalProjecao,
+  loteVazio,
+  ROTULOS_CATEGORIA,
+  ROTULOS_CLASSIFICACAO,
+} from '../evento';
 
 @Component({
   selector: 'app-evento-formulario',
@@ -18,6 +26,11 @@ export class FormularioComponent {
   readonly publicar = output<void>();
   readonly voltar = output<void>();
 
+  protected readonly categorias = CATEGORIAS;
+  protected readonly rotulosCategoria = ROTULOS_CATEGORIA;
+  protected readonly classificacoes = CLASSIFICACOES;
+  protected readonly rotulosClassificacao = ROTULOS_CLASSIFICACAO;
+
   private readonly versao = signal(0);
 
   protected readonly localEscolhido = computed(() => {
@@ -32,8 +45,14 @@ export class FormularioComponent {
 
   protected readonly possuiLoteVigente = computed(() => {
     this.versao();
-    const hoje = new Date().toISOString().slice(0, 10);
-    return this.evento().lotes.some(lote => lote.vigencia.fim >= hoje && lote.vigencia.inicio !== '');
+    const agora = new Date().toISOString().slice(0, 16);
+    return this.evento().lotes.some(lote => lote.vigencia.fim >= agora && lote.vigencia.inicio !== '');
+  });
+
+  protected readonly terminoValido = computed(() => {
+    this.versao();
+    const evento = this.evento();
+    return evento.inicio !== '' && evento.termino !== '' && evento.termino >= evento.inicio;
   });
 
   protected readonly capacidadeExcedida = computed(() => {
@@ -44,7 +63,7 @@ export class FormularioComponent {
   protected readonly dadosPreenchidos = computed(() => {
     this.versao();
     const evento = this.evento();
-    return evento.identificador !== '' && evento.nome !== '' && evento.data !== '';
+    return evento.identificador !== '' && evento.nome !== '' && this.terminoValido();
   });
 
   protected readonly publicavel = computed(

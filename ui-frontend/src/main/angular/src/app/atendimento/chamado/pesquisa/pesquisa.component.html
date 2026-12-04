@@ -38,6 +38,7 @@
       <thead>
         <tr>
           <th>Chamado</th>
+          <th>Assunto</th>
           <th>Pedido</th>
           <th>Comprador</th>
           <th>Tipo</th>
@@ -50,8 +51,9 @@
         <tr>
           <td>
             <div class="bp-tabela-nome">{{ projecao.identificador }}</div>
-            <div class="bp-ajuda">{{ projecao.abertoEm }}</div>
+              <div class="bp-ajuda">{{ projecao.abertoEm | date: 'dd/MM/yyyy HH:mm' }}</div>
           </td>
+          <td>{{ projecao.assunto }}</td>
           <td>{{ projecao.pedido }}</td>
           <td>{{ projecao.comprador }}</td>
           <td>{{ rotulosTipo[projecao.tipo] }}</td>
@@ -64,7 +66,7 @@
         </tr>
         } @empty {
         <tr>
-          <td class="bp-vazio" colspan="6">Nenhum chamado.</td>
+          <td class="bp-vazio" colspan="7">Nenhum chamado.</td>
         </tr>
         }
       </tbody>

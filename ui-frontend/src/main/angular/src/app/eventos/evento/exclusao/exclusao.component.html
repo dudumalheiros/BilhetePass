@@ -1,6 +1,6 @@
 <div class="bp-pagina">
   <h1 class="bp-titulo">Excluir evento</h1>
-  <p class="bp-subtitulo">{{ evento.nome }} &bull; {{ rotulos[evento.situacao] }} &bull; {{ evento.data }}</p>
+  <p class="bp-subtitulo">{{ evento.nome }} &bull; {{ rotulos[evento.situacao] }} &bull; {{ evento.inicio | date: 'dd/MM/yyyy HH:mm' }}</p>
 
   <div class="bp-colunas">
     <div class="bp-card">
@@ -8,7 +8,7 @@
 
       <div class="bp-bloco">
         <p class="bp-rotulo">{{ evento.nome }}</p>
-        <p class="bp-texto">{{ rotulos[evento.situacao] }} &bull; {{ evento.local }} &bull; {{ evento.data }}</p>
+        <p class="bp-texto">{{ rotulos[evento.situacao] }} &bull; {{ evento.local }} &bull; {{ evento.inicio | date: 'dd/MM/yyyy HH:mm' }}</p>
       </div>
 
       <div class="bp-bloco">

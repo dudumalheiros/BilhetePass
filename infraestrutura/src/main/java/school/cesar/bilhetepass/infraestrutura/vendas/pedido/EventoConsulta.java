@@ -56,8 +56,8 @@ public class EventoConsulta implements school.cesar.bilhetepass.dominio.vendas.p
 
 		return new LoteVenda(lote, new EventoIdentificador(evento.getIdentificador()), entidadeJpa.getQuantidade(),
 				new Dinheiro(entidadeJpa.getPreco()),
-				entidadeJpa.getVigenciaInicio().atStartOfDay(FUSO).toInstant(),
-				entidadeJpa.getVigenciaFim().atTime(LocalTime.MAX).atZone(FUSO).toInstant());
+				entidadeJpa.getVigenciaInicio().atZone(FUSO).toInstant(),
+				entidadeJpa.getVigenciaFim().atZone(FUSO).toInstant());
 	}
 
 	@Override
@@ -83,6 +83,6 @@ public class EventoConsulta implements school.cesar.bilhetepass.dominio.vendas.p
 		var disponiveis = entidadeJpa.getLimiteDeUsos() - entidadeJpa.getUsos();
 
 		return new CupomVenda(cupom, tipo, Objects.requireNonNullElse(valor, BigDecimal.ZERO), disponiveis > 0,
-				entidadeJpa.getVigenciaFim().atTime(LocalTime.MAX).atZone(FUSO).toInstant(), disponiveis);
+				entidadeJpa.getVigenciaFim().atZone(FUSO).toInstant(), disponiveis);
 	}
 }

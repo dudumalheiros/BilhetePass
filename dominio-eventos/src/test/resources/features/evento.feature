@@ -199,3 +199,26 @@ Funcionalidade: Gerenciar eventos
     Dado que sou um usuário administrador
     Quando eu tento alterar o evento de identificador "E1" para nome "Rock in Recife 2027"
     Então a alteração é rejeitada porque não existe evento com o identificador "E1"
+
+  # RN008 - Término do evento não antecede o início
+  Cenário: Não é possível cadastrar um evento cujo término antecede o início
+    Dado que sou um usuário administrador
+    E que existe um local de identificador "L1", nome "Classic Hall" e capacidade "500"
+    Quando eu tento incluir o evento de identificador "E1", nome "Rock in Recife" no local "L1" com início "2027-03-15 20:00" e término "2027-03-15 18:00"
+    Então a operação é recusada com a mensagem "O término do evento não pode ser anterior ao início"
+
+  Cenário: Cadastrar um evento com categoria e classificação etária
+    Dado que sou um usuário administrador
+    E que existe um local de identificador "L1", nome "Classic Hall" e capacidade "500"
+    Quando eu incluo o evento de identificador "E1", nome "Rock in Recife" no local "L1" na data "2027-03-15" com categoria "FESTIVAL" e classificação etária "DEZOITO_ANOS"
+    Então o evento é incluído com sucesso
+    E o evento de identificador "E1" tem categoria "FESTIVAL" e classificação etária "DEZOITO_ANOS"
+
+  # RN004 - Reagendamento compara com o término das vendas
+  Cenário: Reagendar para um horário anterior ao término das vendas do lote é recusado
+    Dado que sou um usuário administrador
+    E que existe um local de identificador "L1", nome "Classic Hall" e capacidade "500"
+    E que existe o evento publicado de identificador "E1", nome "Rock in Recife" no local "L1" na data "2027-03-15"
+    E que o evento "E1" tem o lote "L1A" de quantidade "100", preço "80.00" e vigência de "2027-01-01 00:00" a "2027-03-14 12:00"
+    Quando eu tento reagendar o evento de identificador "E1" para a data "2027-03-14 10:00"
+    Então a operação é recusada com a mensagem "A nova data é incompatível com a vigência do lote L1A"

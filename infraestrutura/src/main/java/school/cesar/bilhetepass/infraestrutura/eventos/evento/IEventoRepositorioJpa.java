@@ -37,7 +37,7 @@ public interface IEventoRepositorioJpa extends JpaRepository<EventoJpa, String> 
 	Optional<CupomJpa> buscarCupomPorCodigo(String codigo);
 
 	@Query("""
-			select new school.cesar.bilhetepass.aplicacao.eventos.evento.EventoProjecao(e.identificador, e.nome, e.local, e.data, e.situacao)
+			select new school.cesar.bilhetepass.aplicacao.eventos.evento.EventoProjecao(e.identificador, e.nome, e.categoria, e.local, e.inicio, e.termino, e.situacao)
 			  from EventoJpa e
 			 where (:nome is null or lower(e.nome) like :nome escape '\\')
 			   and (:situacao is null or e.situacao = :situacao)

@@ -27,6 +27,7 @@ import school.cesar.bilhetepass.dominio.atendimento.chamado.DecisaoReembolso;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.PedidoIdentificador;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.SituacaoChamado;
+import school.cesar.bilhetepass.dominio.atendimento.chamado.MotivoReembolso;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.TipoChamado;
 
 @Entity
@@ -52,6 +53,15 @@ public class ChamadoJpa implements IAgregadoJpa<Chamado> {
 	@NotNull
 	@Size(max = 100)
 	private String comprador;
+
+	@Column(name = "CHA_ASSUNTO", length = 200)
+	@NotNull
+	@Size(max = 200)
+	private String assunto;
+
+	@Column(name = "CHA_MOTIVO", length = 40)
+	@Enumerated(EnumType.STRING)
+	private @Nullable MotivoReembolso motivo;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "CHA_TIPO", length = 20, updatable = false)
@@ -87,10 +97,12 @@ public class ChamadoJpa implements IAgregadoJpa<Chamado> {
 	private List<MensagemJpa> mensagens;
 
 	protected ChamadoJpa() {
+		assunto = "";
 		mensagens = new ArrayList<>();
 	}
 
-	public ChamadoJpa(String identificador, String pedido, String evento, String comprador, TipoChamado tipo,
+	public ChamadoJpa(String identificador, String pedido, String evento, String comprador, String assunto,
+			TipoChamado tipo, @Nullable MotivoReembolso motivo,
 			SituacaoChamado situacao, @Nullable String resolucao, @Nullable DecisaoReembolso decisao,
 			@Nullable BigDecimal valorEstornado, Instant abertoEm, @Nullable Instant decididoEm,
 			List<MensagemJpa> mensagens) {
@@ -98,7 +110,9 @@ public class ChamadoJpa implements IAgregadoJpa<Chamado> {
 		this.pedido = pedido;
 		this.evento = evento;
 		this.comprador = comprador;
+		this.assunto = assunto;
 		this.tipo = tipo;
+		this.motivo = motivo;
 		this.situacao = situacao;
 		this.resolucao = resolucao;
 		this.decisao = decisao;
@@ -122,6 +136,14 @@ public class ChamadoJpa implements IAgregadoJpa<Chamado> {
 
 	public String getComprador() {
 		return comprador;
+	}
+
+	public String getAssunto() {
+		return assunto;
+	}
+
+	public @Nullable MotivoReembolso getMotivo() {
+		return motivo;
 	}
 
 	public TipoChamado getTipo() {

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { ServicoEvento } from '../servico-evento';
 
 @Component({
   selector: 'app-evento-pesquisa',
-  imports: [FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: './pesquisa.component.html',
   styleUrl: './pesquisa.component.scss',
 })
@@ -24,7 +25,8 @@ export class PesquisaComponent {
   protected readonly nome = signal('');
   protected readonly situacao = signal<SituacaoEvento | ''>('');
   protected readonly reagendando = signal<string | null>(null);
-  protected readonly novaData = signal('');
+  protected readonly novoInicio = signal('');
+  protected readonly novoTermino = signal('');
   protected readonly autorizacoes = signal<EventoAutorizacoes | null>(null);
 
   constructor() {
@@ -48,9 +50,16 @@ export class PesquisaComponent {
     this.executar(this.servico.cancelar(identificador), `Evento ${identificador} cancelado.`);
   }
 
-  protected abrirReagendamento(identificador: string, data: string) {
+  protected abrirReagendamento(identificador: string, inicio: string, termino: string) {
     this.reagendando.set(identificador);
-    this.novaData.set(data);
+    this.novoInicio.set(inicio);
+    this.novoTermino.set(termino);
+  }
+
+  protected reagendamentoValido(): boolean {
+    const inicio = this.novoInicio();
+    const termino = this.novoTermino();
+    return inicio !== '' && termino !== '' && termino >= inicio;
   }
 
   protected confirmarReagendamento() {
@@ -60,7 +69,7 @@ export class PesquisaComponent {
     }
 
     this.executar(
-      this.servico.reagendar(identificador, this.novaData()),
+      this.servico.reagendar(identificador, this.novoInicio(), this.novoTermino()),
       `Evento ${identificador} reagendado.`
     );
     this.reagendando.set(null);

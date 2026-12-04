@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -15,7 +16,7 @@ import { ServicoChamado } from '../servico-chamado';
 
 @Component({
   selector: 'app-chamado-pesquisa',
-  imports: [FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: './pesquisa.component.html',
   styleUrl: './pesquisa.component.scss',
 })

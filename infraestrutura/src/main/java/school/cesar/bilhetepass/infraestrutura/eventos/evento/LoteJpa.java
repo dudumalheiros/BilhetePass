@@ -1,7 +1,7 @@
 package school.cesar.bilhetepass.infraestrutura.eventos.evento;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,17 +35,17 @@ public class LoteJpa {
 
 	@Column(name = "LOT_VIGENCIA_INICIO")
 	@NotNull
-	private LocalDate vigenciaInicio;
+	private LocalDateTime vigenciaInicio;
 
 	@Column(name = "LOT_VIGENCIA_FIM")
 	@NotNull
-	private LocalDate vigenciaFim;
+	private LocalDateTime vigenciaFim;
 
 	protected LoteJpa() {
 	}
 
-	public LoteJpa(String identificador, String nome, int quantidade, BigDecimal preco, LocalDate vigenciaInicio,
-			LocalDate vigenciaFim) {
+	public LoteJpa(String identificador, String nome, int quantidade, BigDecimal preco, LocalDateTime vigenciaInicio,
+			LocalDateTime vigenciaFim) {
 		this.identificador = identificador;
 		this.nome = nome;
 		this.quantidade = quantidade;
@@ -70,11 +70,11 @@ public class LoteJpa {
 		return preco;
 	}
 
-	public LocalDate getVigenciaInicio() {
+	public LocalDateTime getVigenciaInicio() {
 		return vigenciaInicio;
 	}
 
-	public LocalDate getVigenciaFim() {
+	public LocalDateTime getVigenciaFim() {
 		return vigenciaFim;
 	}
 }

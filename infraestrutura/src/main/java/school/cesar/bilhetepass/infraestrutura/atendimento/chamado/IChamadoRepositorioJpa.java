@@ -20,18 +20,9 @@ public interface IChamadoRepositorioJpa extends JpaRepository<ChamadoJpa, String
 			""")
 	boolean existeReembolsoEmAnalise(String pedido);
 
-	@Query("""
-			select count(c) > 0
-			  from ChamadoJpa c
-			 where c.comprador = :comprador
-			   and c.tipo = school.cesar.bilhetepass.dominio.atendimento.chamado.TipoChamado.CATEGORIA_ESPECIAL
-			   and c.situacao = school.cesar.bilhetepass.dominio.atendimento.chamado.SituacaoChamado.ENCERRADO
-			   and lower(c.resolucao) like lower(concat('%', :categoria, '%'))
-			""")
-	boolean existeAutorizacaoDeCategoriaEspecial(String comprador, String categoria);
 
 	@Query("""
-			select new school.cesar.bilhetepass.aplicacao.atendimento.chamado.ChamadoProjecao(c.identificador, c.pedido, c.comprador, c.tipo, c.situacao, c.abertoEm)
+			select new school.cesar.bilhetepass.aplicacao.atendimento.chamado.ChamadoProjecao(c.identificador, c.pedido, c.comprador, c.assunto, c.tipo, c.situacao, c.abertoEm)
 			  from ChamadoJpa c
 			 where (:comprador is null or lower(c.comprador) like :comprador escape '\\')
 			   and (:tipo is null or c.tipo = :tipo)

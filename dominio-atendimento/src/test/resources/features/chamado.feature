@@ -1,6 +1,6 @@
 # language: pt
 Funcionalidade: Gerenciar chamados de atendimento
-  Para resolver dúvidas, reembolsos e pedidos de categoria especial dos compradores
+  Para resolver dúvidas e solicitações de reembolso dos compradores
   Como comprador e como atendente
   Quero abrir, buscar, responder, encerrar e decidir chamados,
   respeitando as regras de vínculo com o pedido, de autorização e de cálculo do reembolso
@@ -185,11 +185,19 @@ Funcionalidade: Gerenciar chamados de atendimento
     Quando eu tento abrir o chamado "C1" de tipo "reembolso" sobre o pedido "P1" com o texto "Quero meu dinheiro"
     Então a abertura é rejeitada porque o pedido "P1" está cancelado
 
-  # Categoria especial
-  Cenário: Abrir e aprovar um chamado de categoria especial
+
+  # Assunto e motivo
+  Cenário: O assunto do chamado é registrado na abertura
     Dado que sou o comprador "ana"
-    E que abri o chamado "C1" de tipo "categoria especial" sobre o pedido "P1" com o texto "Sou estudante, segue a carteirinha"
-    E que sou um atendente do evento "E1"
-    Quando eu encerro o chamado "C1" com a resolução "Categoria de estudante autorizada"
-    Então o chamado de identificador "C1" está na situação "encerrado"
-    E o pedido "P1" não tem nenhum estorno
+    Quando eu abro o chamado "C1" de assunto "Dúvida sobre identificação do ingresso" e tipo "dúvida" sobre o pedido "P1" com o texto "Onde consulto o nome do ingresso?"
+    Então o chamado de identificador "C1" tem assunto "Dúvida sobre identificação do ingresso"
+
+  Cenário: Um chamado de reembolso registra o motivo escolhido
+    Dado que sou o comprador "ana"
+    Quando eu abro o chamado "C1" de assunto "Não poderei comparecer" e tipo "reembolso" com motivo "IMPOSSIBILIDADE_DE_COMPARECIMENTO" sobre o pedido "P1" com o texto "Tive um imprevisto"
+    Então o chamado de identificador "C1" tem motivo "IMPOSSIBILIDADE_DE_COMPARECIMENTO"
+
+  Cenário: Um chamado de dúvida não aceita motivo de reembolso
+    Dado que sou o comprador "ana"
+    Quando eu tento abrir o chamado "C1" de assunto "Dúvida" e tipo "dúvida" com motivo "DESISTENCIA" sobre o pedido "P1" com o texto "Pergunta"
+    Então a operação é recusada com a mensagem "Somente chamados de reembolso possuem motivo"

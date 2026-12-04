@@ -15,17 +15,21 @@ BoundedContext eventos implements eventos {
 				-EventoIdentificador identificador key
 				String nome
 				String descricao
+				-CategoriaEvento categoria
+				-ClassificacaoEtaria classificacaoEtaria
 				-LocalIdentificador local
-				Date data
+				Date inicio
+				Date termino
 				-SituacaoEvento situacao
 				-List<Lote> lotes
 				-List<Cupom> cupons
 
 				def void publicar();
-				def void reagendar(Date novaData);
+				def void reagendar(Date novoInicio, Date novoTermino);
 				def void cancelar();
 				def int somaDasQuantidadesDosLotes();
-				def boolean possuiLoteValido(Date hoje);
+				def boolean possuiLoteValido(Date agora);
+				def Date getTerminoDasVendas();
 
 				Repository EventoRepository {
 					@Evento incluir(@Evento agregado);
@@ -46,7 +50,7 @@ BoundedContext eventos implements eventos {
 				-Dinheiro preco
 				-Periodo vigencia
 
-				def boolean valido(Date hoje);
+				def boolean valido(Date agora);
 			}
 
 			Entity Cupom {
@@ -78,6 +82,14 @@ BoundedContext eventos implements eventos {
 				Date fim
 
 				def boolean contem(Date data);
+			}
+
+			enum CategoriaEvento {
+				FESTIVAL, SHOW, TEATRO, ESPORTE, CONGRESSO
+			}
+
+			enum ClassificacaoEtaria {
+				LIVRE, DEZ_ANOS, DOZE_ANOS, QUATORZE_ANOS, DEZESSEIS_ANOS, DEZOITO_ANOS
 			}
 
 			enum SituacaoEvento {

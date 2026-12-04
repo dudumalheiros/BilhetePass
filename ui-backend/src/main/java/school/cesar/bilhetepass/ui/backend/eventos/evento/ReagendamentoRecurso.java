@@ -1,6 +1,6 @@
 package school.cesar.bilhetepass.ui.backend.eventos.evento;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-public record ReagendamentoRecurso(LocalDate novaData) {
+public record ReagendamentoRecurso(LocalDateTime novoInicio, LocalDateTime novoTermino) {
 }

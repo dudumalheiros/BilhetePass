@@ -25,6 +25,6 @@ public class EventoConsulta implements IEventoConsulta {
 		return repositorioJpa.findById(evento.toString())
 				.orElseThrow(() -> new AgregadoInexistenteExcecao(
 						"Não existe evento com o identificador " + evento))
-				.getData();
+				.getInicio().toLocalDate();
 	}
 }

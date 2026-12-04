@@ -1,6 +1,6 @@
 package school.cesar.bilhetepass.dominio.eventos.evento;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 import org.apache.commons.lang3.Validate;
@@ -9,27 +9,27 @@ import org.jspecify.annotations.Nullable;
 import dev.sauloaraujo.d5.framework.dominio.IObjetoValor;
 
 public final class Periodo implements IObjetoValor {
-	private final LocalDate inicio;
-	private final LocalDate fim;
+	private final LocalDateTime inicio;
+	private final LocalDateTime fim;
 
-	public Periodo(LocalDate inicio, LocalDate fim) {
+	public Periodo(LocalDateTime inicio, LocalDateTime fim) {
 		this.inicio = Objects.requireNonNull(inicio);
 		this.fim = Objects.requireNonNull(fim);
 
 		Validate.isTrue(!fim.isBefore(inicio), "O fim do período não pode ser anterior ao início");
 	}
 
-	public boolean contem(LocalDate data) {
-		Objects.requireNonNull(data);
+	public boolean contem(LocalDateTime instante) {
+		Objects.requireNonNull(instante);
 
-		return !data.isBefore(inicio) && !data.isAfter(fim);
+		return !instante.isBefore(inicio) && !instante.isAfter(fim);
 	}
 
-	public LocalDate getInicio() {
+	public LocalDateTime getInicio() {
 		return inicio;
 	}
 
-	public LocalDate getFim() {
+	public LocalDateTime getFim() {
 		return fim;
 	}
 

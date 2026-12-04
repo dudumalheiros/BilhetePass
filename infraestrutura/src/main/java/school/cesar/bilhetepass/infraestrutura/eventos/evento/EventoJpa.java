@@ -1,6 +1,6 @@
 package school.cesar.bilhetepass.infraestrutura.eventos.evento;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +20,8 @@ import jakarta.validation.constraints.Size;
 import school.cesar.bilhetepass.dominio.eventos.evento.Evento;
 import school.cesar.bilhetepass.dominio.eventos.evento.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.eventos.evento.LocalIdentificador;
+import school.cesar.bilhetepass.dominio.eventos.evento.CategoriaEvento;
+import school.cesar.bilhetepass.dominio.eventos.evento.ClassificacaoEtaria;
 import school.cesar.bilhetepass.dominio.eventos.evento.SituacaoEvento;
 
 import dev.sauloaraujo.d5.framework.infraestrutura.IAgregadoJpa;
@@ -48,9 +50,23 @@ public class EventoJpa implements IAgregadoJpa<Evento> {
 	@Size(max = LocalIdentificador.TAMANHO)
 	private String local;
 
-	@Column(name = "EVE_DT")
+	@Column(name = "EVE_CATEGORIA", length = 20)
+	@Enumerated(EnumType.STRING)
 	@NotNull
-	private LocalDate data;
+	private CategoriaEvento categoria;
+
+	@Column(name = "EVE_CLASSIFICACAO_ETARIA", length = 20)
+	@Enumerated(EnumType.STRING)
+	@NotNull
+	private ClassificacaoEtaria classificacaoEtaria;
+
+	@Column(name = "EVE_INICIO")
+	@NotNull
+	private LocalDateTime inicio;
+
+	@Column(name = "EVE_TERMINO")
+	@NotNull
+	private LocalDateTime termino;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "EVE_SITUACAO", length = 20)
@@ -72,13 +88,17 @@ public class EventoJpa implements IAgregadoJpa<Evento> {
 		cupons = new ArrayList<>();
 	}
 
-	public EventoJpa(String identificador, String nome, String descricao, String local, LocalDate data,
+	public EventoJpa(String identificador, String nome, String descricao, CategoriaEvento categoria,
+			ClassificacaoEtaria classificacaoEtaria, String local, LocalDateTime inicio, LocalDateTime termino,
 			SituacaoEvento situacao, List<LoteJpa> lotes, List<CupomJpa> cupons) {
 		this.identificador = identificador;
 		this.nome = nome;
 		this.descricao = descricao;
+		this.categoria = categoria;
+		this.classificacaoEtaria = classificacaoEtaria;
 		this.local = local;
-		this.data = data;
+		this.inicio = inicio;
+		this.termino = termino;
 		this.situacao = situacao;
 		this.lotes = new ArrayList<>(lotes);
 		this.cupons = new ArrayList<>(cupons);
@@ -100,8 +120,20 @@ public class EventoJpa implements IAgregadoJpa<Evento> {
 		return local;
 	}
 
-	public LocalDate getData() {
-		return data;
+	public CategoriaEvento getCategoria() {
+		return categoria;
+	}
+
+	public ClassificacaoEtaria getClassificacaoEtaria() {
+		return classificacaoEtaria;
+	}
+
+	public LocalDateTime getTermino() {
+		return termino;
+	}
+
+	public LocalDateTime getInicio() {
+		return inicio;
 	}
 
 	public SituacaoEvento getSituacao() {

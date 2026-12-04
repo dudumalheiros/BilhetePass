@@ -34,7 +34,8 @@ public class EventoRepositorio extends AgregadoRepositorioAbstrato<EventoIdentif
 		var cupons = agregado.getCupons().stream().map(EventoRepositorio::paraJpa).toList();
 
 		return new EventoJpa(agregado.getIdentificador().orElseThrow().toString(), agregado.getNome(),
-				agregado.getDescricao(), agregado.getLocal().toString(), agregado.getData(), agregado.getSituacao(),
+				agregado.getDescricao(), agregado.getCategoria(), agregado.getClassificacaoEtaria(),
+				agregado.getLocal().toString(), agregado.getInicio(), agregado.getTermino(), agregado.getSituacao(),
 				lotes, cupons);
 	}
 
@@ -58,7 +59,8 @@ public class EventoRepositorio extends AgregadoRepositorioAbstrato<EventoIdentif
 		var cupons = entidadeJpa.getCupons().stream().map(EventoRepositorio::paraAgregado).toList();
 
 		return new Evento(new EventoIdentificador(entidadeJpa.getIdentificador()), entidadeJpa.getNome(),
-				entidadeJpa.getDescricao(), new LocalIdentificador(entidadeJpa.getLocal()), entidadeJpa.getData(),
+				entidadeJpa.getDescricao(), entidadeJpa.getCategoria(), entidadeJpa.getClassificacaoEtaria(),
+				new LocalIdentificador(entidadeJpa.getLocal()), entidadeJpa.getInicio(), entidadeJpa.getTermino(),
 				Optional.of(entidadeJpa.getSituacao()), Optional.of(lotes), Optional.of(cupons));
 	}
 

@@ -1,7 +1,7 @@
 package school.cesar.bilhetepass.dominio.eventos.evento;
 
 import java.time.Clock;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -70,7 +70,8 @@ public final class EventoServico extends AgregadoServicoAbstrato<EventoIdentific
 		var identificador = agregado.getIdentificador().orElseThrow();
 		var evento = repositorio.buscarPorIdentificador(identificador);
 
-		Validate.validState(agregado.getData().equals(evento.getData()), DATA_IMUTAVEL);
+		Validate.validState(agregado.getInicio().equals(evento.getInicio()), DATA_IMUTAVEL);
+		Validate.validState(agregado.getTermino().equals(evento.getTermino()), DATA_IMUTAVEL);
 		Validate.validState(agregado.getSituacao() == evento.getSituacao(), PUBLICACAO_INDEVIDA);
 	}
 
@@ -90,18 +91,20 @@ public final class EventoServico extends AgregadoServicoAbstrato<EventoIdentific
 
 		var evento = repositorio.buscarPorIdentificador(identificador);
 		var capacidade = localConsulta.buscarCapacidade(evento.getLocal());
-		repositorio.alterar(evento.publicar(hoje(), capacidade));
+		repositorio.alterar(evento.publicar(agora(), capacidade));
 	}
 
-	public void reagendar(EventoIdentificador identificador, LocalDate novaData) {
+	public void reagendar(EventoIdentificador identificador, LocalDateTime novoInicio,
+			LocalDateTime novoTermino) {
 		Objects.requireNonNull(identificador);
-		Objects.requireNonNull(novaData);
+		Objects.requireNonNull(novoInicio);
+		Objects.requireNonNull(novoTermino);
 
 		validarAutorizacao(Optional.of(identificador), EventoAutorizacoes::getReagendar);
 		validarExistencia(identificador);
 
 		var evento = repositorio.buscarPorIdentificador(identificador);
-		repositorio.alterar(evento.reagendar(novaData));
+		repositorio.alterar(evento.reagendar(novoInicio, novoTermino));
 	}
 
 	public void cancelar(EventoIdentificador identificador) {
@@ -118,7 +121,7 @@ public final class EventoServico extends AgregadoServicoAbstrato<EventoIdentific
 		pedidoCancelamento.estornarIntegralmentePedidosDoEvento(identificador);
 	}
 
-	private LocalDate hoje() {
-		return LocalDate.now(relogio);
+	private LocalDateTime agora() {
+		return LocalDateTime.now(relogio);
 	}
 }

@@ -44,7 +44,8 @@ public class ChamadoControlador extends
 	public void abrir(@RequestBody AberturaRecurso recurso) {
 		Objects.requireNonNull(recurso);
 
-		servico.abrir(recurso.identificador(), recurso.pedido(), recurso.tipo(), recurso.texto());
+		servico.abrir(recurso.identificador(), recurso.pedido(), recurso.assunto(), recurso.tipo(), recurso.getMotivo(),
+				recurso.texto());
 	}
 
 	@PostMapping("{identificador}/responder")

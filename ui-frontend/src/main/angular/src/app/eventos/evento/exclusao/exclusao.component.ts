@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ServicoNotificacao } from '../../../../d5';
@@ -6,7 +7,7 @@ import { ServicoEvento } from '../servico-evento';
 
 @Component({
   selector: 'app-evento-exclusao',
-  imports: [],
+  imports: [DatePipe],
   templateUrl: './exclusao.component.html',
   styleUrl: './exclusao.component.scss',
 })

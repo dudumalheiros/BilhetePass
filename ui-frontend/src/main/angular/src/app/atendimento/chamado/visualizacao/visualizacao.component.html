@@ -1,6 +1,7 @@
 <div class="bp-pagina">
   <h1 class="bp-titulo">{{ chamado().tipo === 'REEMBOLSO' ? 'Analisar reembolso' : 'Responder chamado' }}</h1>
-  <p class="bp-subtitulo">
+  <p class="bp-subtitulo">{{ chamado().assunto }}</p>
+  <p class="bp-ajuda">
     {{ chamado().identificador }} &bull; Atendimento privado &bull; Pedido {{ chamado().pedido }}.
   </p>
 
@@ -14,13 +15,17 @@
           {{ rotulosTipo[chamado().tipo] }} &bull; evento {{ chamado().evento }} &bull;
           <span [class]="'bp-selo ' + classeSelo()">{{ rotulosSituacao[chamado().situacao] }}</span>
         </p>
+        @if (chamado().motivo; as motivo) {
+        <p class="bp-ajuda">Motivo informado: {{ rotulosMotivo[motivo] }}</p>
+        }
+        <p class="bp-ajuda">Aberto em {{ chamado().abertoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
       </div>
 
       @for (mensagem of chamado().mensagens; track $index) {
       <div class="bp-bloco">
         <p class="bp-rotulo">{{ mensagem.autor === 'ATENDENTE' ? 'Resposta da equipe' : 'Mensagem do comprador' }}</p>
         <p class="bp-texto">{{ mensagem.texto }}</p>
-        <span class="bp-ajuda">{{ mensagem.enviadaEm }}</span>
+        <span class="bp-ajuda">{{ mensagem.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}</span>
       </div>
       }
 

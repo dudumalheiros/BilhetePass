@@ -3,7 +3,7 @@ Domain dominio {
 
 	Subdomain atendimento {
 		type = SUPPORTING_DOMAIN
-		domainVisionStatement = "Chamados, reembolsos e autorizações de categoria especial"
+		domainVisionStatement = "Chamados e solicitações de reembolso dos compradores"
 	}
 
 	Subdomain eventos {

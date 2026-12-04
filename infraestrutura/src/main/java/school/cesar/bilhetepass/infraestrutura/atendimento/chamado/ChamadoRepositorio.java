@@ -32,7 +32,8 @@ public class ChamadoRepositorio extends AgregadoRepositorioAbstrato<ChamadoIdent
 		var mensagens = agregado.getMensagens().stream().map(ChamadoRepositorio::paraJpa).toList();
 
 		return new ChamadoJpa(agregado.getIdentificador().orElseThrow().toString(), agregado.getPedido().toString(),
-				agregado.getEvento().toString(), agregado.getComprador(), agregado.getTipo(), agregado.getSituacao(),
+				agregado.getEvento().toString(), agregado.getComprador(), agregado.getAssunto(), agregado.getTipo(),
+				agregado.getMotivo().orElse(null), agregado.getSituacao(),
 				agregado.getResolucao().orElse(null), agregado.getDecisao().orElse(null),
 				agregado.getValorEstornado().map(Dinheiro::getValor).orElse(null), agregado.getAbertoEm(),
 				agregado.getDecididoEm().orElse(null), mensagens);
@@ -51,7 +52,8 @@ public class ChamadoRepositorio extends AgregadoRepositorioAbstrato<ChamadoIdent
 
 		return new Chamado(new ChamadoIdentificador(entidadeJpa.getIdentificador()),
 				new PedidoIdentificador(entidadeJpa.getPedido()), new EventoIdentificador(entidadeJpa.getEvento()),
-				entidadeJpa.getComprador(), entidadeJpa.getTipo(), Optional.of(entidadeJpa.getSituacao()),
+				entidadeJpa.getComprador(), entidadeJpa.getAssunto(), entidadeJpa.getTipo(),
+				Optional.ofNullable(entidadeJpa.getMotivo()), Optional.of(entidadeJpa.getSituacao()),
 				Optional.of(mensagens), Optional.ofNullable(entidadeJpa.getResolucao()),
 				Optional.ofNullable(entidadeJpa.getDecisao()),
 				Optional.ofNullable(entidadeJpa.getValorEstornado()).map(Dinheiro::new), entidadeJpa.getAbertoEm(),
@@ -77,11 +79,4 @@ public class ChamadoRepositorio extends AgregadoRepositorioAbstrato<ChamadoIdent
 		return repositorioJpa.existeReembolsoEmAnalise(pedido.toString());
 	}
 
-	@Override
-	public boolean existeAutorizacaoDeCategoriaEspecial(String comprador, String categoria) {
-		Objects.requireNonNull(comprador);
-		Objects.requireNonNull(categoria);
-
-		return repositorioJpa.existeAutorizacaoDeCategoriaEspecial(comprador, categoria);
-	}
 }

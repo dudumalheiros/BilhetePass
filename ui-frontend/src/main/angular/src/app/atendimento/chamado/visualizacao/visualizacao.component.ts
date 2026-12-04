@@ -1,14 +1,15 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ServicoNotificacao } from '../../../../d5';
-import { Chamado, ChamadoRecurso, ROTULOS_SITUACAO, ROTULOS_TIPO } from '../chamado';
+import { Chamado, ChamadoRecurso, ROTULOS_SITUACAO, ROTULOS_MOTIVO, ROTULOS_TIPO } from '../chamado';
 import { ServicoChamado } from '../servico-chamado';
 
 @Component({
   selector: 'app-chamado-visualizacao',
-  imports: [FormsModule],
+  imports: [DatePipe, FormsModule],
   templateUrl: './visualizacao.component.html',
   styleUrl: './visualizacao.component.scss',
 })
@@ -19,6 +20,7 @@ export class VisualizacaoComponent {
   private readonly servicoNotificacao = inject(ServicoNotificacao);
 
   protected readonly rotulosTipo = ROTULOS_TIPO;
+  protected readonly rotulosMotivo = ROTULOS_MOTIVO;
   protected readonly rotulosSituacao = ROTULOS_SITUACAO;
   protected readonly chamado = signal<Chamado>((this.rota.snapshot.data['recurso'] as ChamadoRecurso).agregado);
   protected readonly autorizacoes = (this.rota.snapshot.data['recurso'] as ChamadoRecurso).autorizacoes;

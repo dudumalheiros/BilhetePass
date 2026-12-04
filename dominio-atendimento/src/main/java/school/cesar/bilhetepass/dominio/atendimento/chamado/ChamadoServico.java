@@ -99,11 +99,12 @@ public final class ChamadoServico extends AgregadoServicoAbstrato<ChamadoIdentif
 		}
 	}
 
-	public Chamado abrir(ChamadoIdentificador identificador, PedidoIdentificador pedido, TipoChamado tipo,
-			String texto) {
+	public Chamado abrir(ChamadoIdentificador identificador, PedidoIdentificador pedido, String assunto,
+			TipoChamado tipo, Optional<MotivoReembolso> motivo, String texto) {
 		Objects.requireNonNull(identificador);
 		Objects.requireNonNull(pedido);
 		Objects.requireNonNull(tipo);
+		Objects.requireNonNull(motivo);
 
 		validarExistencia(pedidoConsulta::existe, pedido, PEDIDO_INEXISTENTE_MODELO);
 
@@ -111,9 +112,9 @@ public final class ChamadoServico extends AgregadoServicoAbstrato<ChamadoIdentif
 		var mensagem = new Mensagem(new MensagemIdentificador(identificador + "-1"), comprador, texto,
 				relogio.instant());
 
-		return incluir(new Chamado(identificador, pedido, pedidoConsulta.buscarEvento(pedido), comprador, tipo,
-				Optional.empty(), Optional.of(List.of(mensagem)), Optional.empty(), Optional.empty(), Optional.empty(),
-				relogio.instant(), Optional.empty()));
+		return incluir(new Chamado(identificador, pedido, pedidoConsulta.buscarEvento(pedido), comprador, assunto,
+				tipo, motivo, Optional.empty(), Optional.of(List.of(mensagem)), Optional.empty(), Optional.empty(),
+				Optional.empty(), relogio.instant(), Optional.empty()));
 	}
 
 	public void responder(ChamadoIdentificador identificador, String texto) {

@@ -19,13 +19,31 @@
           <span class="bp-ajuda">O chamado só pode ser aberto sobre um pedido seu.</span>
         </div>
         <div class="bp-campo bp-grade-inteira">
+          <label class="bp-campo-rotulo" for="assunto">Assunto</label>
+          <input id="assunto" class="bp-entrada" name="assunto" required maxlength="200" [ngModel]="assunto()"
+            (ngModelChange)="assunto.set($event)" />
+          <span class="bp-ajuda">Resuma a solicitação em uma linha.</span>
+        </div>
+        <div class="bp-campo">
           <label class="bp-campo-rotulo" for="tipo">Tipo de solicitação</label>
-          <select id="tipo" class="bp-entrada" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+          <select id="tipo" class="bp-entrada" name="tipo" [ngModel]="tipo()"
+            (ngModelChange)="trocarTipo($event)">
             @for (t of tipos; track t) {
             <option [value]="t">{{ rotulosTipo[t] }}</option>
             }
           </select>
         </div>
+        @if (tipo() === 'REEMBOLSO') {
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="motivo">Motivo do reembolso</label>
+          <select id="motivo" class="bp-entrada" name="motivo" [ngModel]="motivo()"
+            (ngModelChange)="motivo.set($event)">
+            @for (m of motivos; track m) {
+            <option [value]="m">{{ rotulosMotivo[m] }}</option>
+            }
+          </select>
+        </div>
+        }
         <div class="bp-campo bp-grade-inteira">
           <label class="bp-campo-rotulo" for="texto">Mensagem</label>
           <textarea id="texto" class="bp-entrada" name="texto" rows="5" required maxlength="2000"
@@ -47,7 +65,7 @@
     <div class="bp-card">
       <h2 class="bp-card-titulo">Ações disponíveis</h2>
       <div class="bp-acoes">
-        <button class="bp-btn bp-btn-primario" type="submit" [disabled]="!identificador() || !pedido() || !texto()">
+        <button class="bp-btn bp-btn-primario" type="submit" [disabled]="!identificador() || !pedido() || !assunto() || !texto()">
           Abrir chamado
         </button>
         <button class="bp-link" type="button" (click)="voltar()">Voltar</button>

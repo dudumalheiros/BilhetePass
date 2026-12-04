@@ -35,7 +35,7 @@ public class EventoAplicacaoRepositorio
 		return switch (ordenacao) {
 			case IDENTIFICADOR -> "identificador";
 			case NOME -> "nome";
-			case DATA -> "data";
+			case INICIO -> "inicio";
 			case SITUACAO -> "situacao";
 		};
 	}

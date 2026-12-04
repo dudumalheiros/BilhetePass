@@ -161,11 +161,56 @@ public final class ChamadoStepDefinitions {
 	}
 
 	private static TipoChamado tipo(String rotulo) {
-		return switch (rotulo) {
-			case "dúvida" -> TipoChamado.DUVIDA;
-			case "reembolso" -> TipoChamado.REEMBOLSO;
-			default -> TipoChamado.CATEGORIA_ESPECIAL;
-		};
+		return "reembolso".equals(rotulo) ? TipoChamado.REEMBOLSO : TipoChamado.DUVIDA;
+	}
+
+	private static Optional<MotivoReembolso> motivo(String rotulo) {
+		return "reembolso".equals(rotulo) ? Optional.of(MotivoReembolso.IMPOSSIBILIDADE_DE_COMPARECIMENTO)
+				: Optional.empty();
+	}
+
+	@Quando("eu abro o chamado {string} de assunto {string} e tipo {string} sobre o pedido {string} com o texto {string}")
+	public void eu_abro_o_chamado_com_assunto(String identificador, String assunto, String rotulo, String pedido,
+			String texto) {
+		abrirCom(identificador, assunto, tipo(rotulo), motivo(rotulo), pedido, texto);
+	}
+
+	@Quando("eu abro o chamado {string} de assunto {string} e tipo {string} com motivo {string} sobre o pedido {string} com o texto {string}")
+	public void eu_abro_o_chamado_com_motivo(String identificador, String assunto, String rotulo, String motivo,
+			String pedido, String texto) {
+		abrirCom(identificador, assunto, tipo(rotulo), Optional.of(MotivoReembolso.valueOf(motivo)), pedido, texto);
+	}
+
+	@Quando("eu tento abrir o chamado {string} de assunto {string} e tipo {string} com motivo {string} sobre o pedido {string} com o texto {string}")
+	public void eu_tento_abrir_o_chamado_com_motivo(String identificador, String assunto, String rotulo,
+			String motivo, String pedido, String texto) {
+		abrirCom(identificador, assunto, tipo(rotulo), Optional.of(MotivoReembolso.valueOf(motivo)), pedido, texto);
+	}
+
+	private void abrirCom(String identificador, String assunto, TipoChamado tipo, Optional<MotivoReembolso> motivo,
+			String pedido, String texto) {
+		try {
+			resultadoAbertura = servico.abrir(new ChamadoIdentificador(identificador),
+					new PedidoIdentificador(pedido), assunto, tipo, motivo, texto);
+		} catch (RuntimeException excecao) {
+			excecaoCapturada = excecao;
+		}
+	}
+
+	@Entao("o chamado de identificador {string} tem assunto {string}")
+	public void o_chamado_tem_assunto(String identificador, String assunto) {
+		assertEquals(assunto, chamados.get(identificador).getAssunto());
+	}
+
+	@Entao("o chamado de identificador {string} tem motivo {string}")
+	public void o_chamado_tem_motivo(String identificador, String motivo) {
+		assertEquals(MotivoReembolso.valueOf(motivo), chamados.get(identificador).getMotivo().orElseThrow());
+	}
+
+	@Entao("a operação é recusada com a mensagem {string}")
+	public void a_operacao_e_recusada(String mensagem) {
+		assertNotNull(excecaoCapturada);
+		assertEquals(mensagem, excecaoCapturada.getMessage());
 	}
 
 	@Dado("que hoje é {string}")
@@ -243,9 +288,9 @@ public final class ChamadoStepDefinitions {
 	private Chamado criar(String identificador, String rotulo, String pedido, String comprador,
 			SituacaoChamado situacao) {
 		return new Chamado(new ChamadoIdentificador(identificador), new PedidoIdentificador(pedido),
-				new EventoIdentificador(pedidos.get(pedido).evento), comprador, tipo(rotulo), Optional.of(situacao),
-				Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), relogio.instant(),
-				Optional.empty());
+				new EventoIdentificador(pedidos.get(pedido).evento), comprador, "Assunto de " + rotulo, tipo(rotulo),
+				motivo(rotulo), Optional.of(situacao), Optional.empty(), Optional.empty(), Optional.empty(),
+				Optional.empty(), relogio.instant(), Optional.empty());
 	}
 
 	@Dado("que abri o chamado {string} de tipo {string} sobre o pedido {string} com o texto {string}")
@@ -273,7 +318,7 @@ public final class ChamadoStepDefinitions {
 	private void abrir(String identificador, String rotulo, String pedido, String texto) {
 		try {
 			resultadoAbertura = servico.abrir(new ChamadoIdentificador(identificador),
-					new PedidoIdentificador(pedido), tipo(rotulo), texto);
+					new PedidoIdentificador(pedido), "Assunto de " + rotulo, tipo(rotulo), motivo(rotulo), texto);
 		} catch (RuntimeException excecao) {
 			excecaoCapturada = excecao;
 		}

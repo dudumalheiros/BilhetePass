@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, ResolveFn } from '@angular/router';
 import { Observable } from 'rxjs';
-import { ChamadoPesquisaRecurso, ChamadoRecurso, TipoChamado } from './chamado';
+import { ChamadoPesquisaRecurso, ChamadoRecurso, MotivoReembolso, TipoChamado } from './chamado';
 
 const CAMINHO = 'backend/atendimento/chamado';
 
@@ -25,8 +25,15 @@ export class ServicoChamado {
     return this.http.get<ChamadoRecurso>(`${CAMINHO}/${identificador}/visualizacao`);
   }
 
-  abrir(identificador: string, pedido: string, tipo: TipoChamado, texto: string): Observable<void> {
-    return this.http.post<void>(`${CAMINHO}/abrir`, { identificador, pedido, tipo, texto });
+  abrir(
+    identificador: string,
+    pedido: string,
+    assunto: string,
+    tipo: TipoChamado,
+    motivo: MotivoReembolso | null,
+    texto: string,
+  ): Observable<void> {
+    return this.http.post<void>(`${CAMINHO}/abrir`, { identificador, pedido, assunto, tipo, motivo, texto });
   }
 
   responder(identificador: string, texto: string): Observable<void> {

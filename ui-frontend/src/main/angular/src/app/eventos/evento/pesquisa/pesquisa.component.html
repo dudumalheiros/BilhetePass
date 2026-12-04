@@ -30,7 +30,7 @@
         <tr>
           <th>Evento</th>
           <th>Local</th>
-          <th>Data</th>
+          <th>Data anunciada</th>
           <th>Situação</th>
           <th>Ações</th>
         </tr>
@@ -43,7 +43,10 @@
             <div class="bp-ajuda">{{ projecao.identificador }}</div>
           </td>
           <td>{{ projecao.local }}</td>
-          <td>{{ projecao.data }}</td>
+          <td>
+            <div class="bp-tabela-nome">{{ projecao.inicio | date: 'dd/MM/yyyy HH:mm' }}</div>
+            <div class="bp-ajuda">até {{ projecao.termino | date: 'dd/MM/yyyy HH:mm' }}</div>
+          </td>
           <td><span class="bp-selo" [class]="'bp-selo ' + classeSelo(projecao.situacao)">{{ rotulos[projecao.situacao] }}</span></td>
           <td>
             <div class="bp-acoes-linha">
@@ -54,7 +57,7 @@
               }
               @if (projecao.situacao === 'PUBLICADO') {
               <button class="bp-link" type="button"
-                (click)="abrirReagendamento(projecao.identificador, projecao.data)">Reagendar</button>
+                (click)="abrirReagendamento(projecao.identificador, projecao.inicio, projecao.termino)">Reagendar</button>
               <button class="bp-link" type="button" (click)="cancelar(projecao.identificador)">Cancelar</button>
               }
             </div>
@@ -78,16 +81,26 @@
         <p class="bp-texto">Os ingressos já vendidos são preservados quando a nova data é compatível com a vigência
           de todos os lotes.</p>
       </div>
-      <div class="bp-campo" style="margin-top: 1.5rem">
-        <label class="bp-campo-rotulo" for="nova-data">Nova data</label>
-        <input id="nova-data" class="bp-entrada" type="date" name="novaData" [ngModel]="novaData()"
-          (ngModelChange)="novaData.set($event)" />
+      <div class="bp-grade" style="margin-top: 1.5rem">
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="novo-inicio">Novo início</label>
+          <input id="novo-inicio" class="bp-entrada" type="datetime-local" name="novoInicio" [ngModel]="novoInicio()"
+            (ngModelChange)="novoInicio.set($event)" />
+        </div>
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="novo-termino">Novo término</label>
+          <input id="novo-termino" class="bp-entrada" type="datetime-local" name="novoTermino"
+            [ngModel]="novoTermino()" (ngModelChange)="novoTermino.set($event)" />
+          @if (novoInicio() !== '' && novoTermino() !== '' && !reagendamentoValido()) {
+          <span class="bp-ajuda bp-ajuda-erro">O término não pode ser anterior ao início.</span>
+          }
+        </div>
       </div>
     </div>
     <div class="bp-card">
       <h2 class="bp-card-titulo">Ações disponíveis</h2>
       <div class="bp-acoes">
-        <button class="bp-btn bp-btn-primario" type="button" [disabled]="!novaData()"
+        <button class="bp-btn bp-btn-primario" type="button" [disabled]="!reagendamentoValido()"
           (click)="confirmarReagendamento()">Registrar nova data</button>
         <button class="bp-btn" type="button" (click)="reagendando.set(null)">Cancelar</button>
       </div>

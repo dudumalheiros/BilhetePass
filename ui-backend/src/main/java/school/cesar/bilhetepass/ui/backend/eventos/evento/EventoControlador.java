@@ -55,7 +55,7 @@ public class EventoControlador extends
 		Objects.requireNonNull(identificador);
 		Objects.requireNonNull(recurso);
 
-		servico.reagendar(identificador, recurso.novaData());
+		servico.reagendar(identificador, recurso.novoInicio(), recurso.novoTermino());
 	}
 
 	@PostMapping("{identificador}/cancelar")

@@ -50,12 +50,16 @@ Corpo:
 {
   "identificador": "C10",
   "pedido": "1",
+  "assunto": "Não poderei comparecer ao evento",
   "tipo": "REEMBOLSO",
+  "motivo": "IMPOSSIBILIDADE_DE_COMPARECIMENTO",
   "texto": "Tive um imprevisto e não poderei comparecer ao evento."
 }
 ```
 
-`tipo` é `DUVIDA`, `REEMBOLSO` ou `CATEGORIA_ESPECIAL`. Responde 200 sem conteúdo.
+`tipo` é `DUVIDA` ou `REEMBOLSO`. `motivo` é obrigatório quando o tipo é `REEMBOLSO` e precisa ser
+ausente nos demais casos; os valores são `IMPOSSIBILIDADE_DE_COMPARECIMENTO`, `COMPRA_EM_DUPLICIDADE`,
+`DESISTENCIA` e `OUTRO`. Responde 200 sem conteúdo.
 
 Recusa com 403 quando o pedido não é do usuário autenticado (RN001) e com 409, para um chamado de
 reembolso, quando o pedido não está pago, está cancelado ou já possui outro reembolso em análise
@@ -65,7 +69,8 @@ Exemplos de recusa:
 
 ```
 POST /backend/atendimento/chamado/abrir
-{ "identificador": "C9", "pedido": "2", "tipo": "REEMBOLSO", "texto": "Quero reembolso" }
+{ "identificador": "C9", "pedido": "2", "assunto": "Reembolso", "tipo": "REEMBOLSO",
+  "motivo": "DESISTENCIA", "texto": "Quero reembolso" }
 
 409 {"mensagem": "O pedido 2 não está pago"}
 ```

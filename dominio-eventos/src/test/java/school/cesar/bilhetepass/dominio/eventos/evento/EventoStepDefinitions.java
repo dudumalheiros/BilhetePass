@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -171,20 +172,56 @@ public final class EventoStepDefinitions {
 				.map(Map.Entry::getKey).toList();
 	}
 
+	private static LocalDateTime instante(String texto) {
+		return texto.contains(" ") ? LocalDateTime.parse(texto.replace(' ', 'T'))
+				: LocalDate.parse(texto).atTime(20, 0);
+	}
+
 	private static Evento criar(String identificador, String nome, String local, String data) {
-		return new Evento(new EventoIdentificador(identificador), nome, "", new LocalIdentificador(local),
-				LocalDate.parse(data), Optional.empty(), Optional.empty(), Optional.empty());
+		var inicio = instante(data);
+		return new Evento(new EventoIdentificador(identificador), nome, "", CategoriaEvento.SHOW,
+				ClassificacaoEtaria.LIVRE, new LocalIdentificador(local), inicio, inicio.plusHours(3),
+				Optional.empty(), Optional.empty(), Optional.empty());
 	}
 
 	private Evento comLotes(Evento evento, List<Lote> lotes) {
 		return new Evento(evento.getIdentificador().orElseThrow(), evento.getNome(), evento.getDescricao(),
-				evento.getLocal(), evento.getData(), Optional.of(evento.getSituacao()), Optional.of(lotes),
+				evento.getCategoria(), evento.getClassificacaoEtaria(), evento.getLocal(), evento.getInicio(),
+				evento.getTermino(), Optional.of(evento.getSituacao()), Optional.of(lotes),
 				Optional.of(evento.getCupons()));
+	}
+
+	@Quando("eu tento incluir o evento de identificador {string}, nome {string} no local {string} com início {string} e término {string}")
+	public void eu_tento_incluir_o_evento_com_termino(String identificador, String nome, String local, String inicio,
+			String termino) {
+		try {
+			resultadoInclusao = servico.incluir(new Evento(new EventoIdentificador(identificador), nome, "",
+					CategoriaEvento.SHOW, ClassificacaoEtaria.LIVRE, new LocalIdentificador(local), instante(inicio),
+					instante(termino), Optional.empty(), Optional.empty(), Optional.empty()));
+		} catch (RuntimeException excecao) {
+			excecaoCapturada = excecao;
+		}
+	}
+
+	@Quando("eu incluo o evento de identificador {string}, nome {string} no local {string} na data {string} com categoria {string} e classificação etária {string}")
+	public void eu_incluo_o_evento_com_categoria(String identificador, String nome, String local, String data,
+			String categoria, String classificacao) {
+		var inicio = instante(data);
+		incluir(new Evento(new EventoIdentificador(identificador), nome, "", CategoriaEvento.valueOf(categoria),
+				ClassificacaoEtaria.valueOf(classificacao), new LocalIdentificador(local), inicio,
+				inicio.plusHours(3), Optional.empty(), Optional.empty(), Optional.empty()));
+	}
+
+	@Entao("o evento de identificador {string} tem categoria {string} e classificação etária {string}")
+	public void o_evento_tem_categoria(String identificador, String categoria, String classificacao) {
+		var evento = eventos.get(identificador);
+		assertEquals(CategoriaEvento.valueOf(categoria), evento.getCategoria());
+		assertEquals(ClassificacaoEtaria.valueOf(classificacao), evento.getClassificacaoEtaria());
 	}
 
 	@Dado("que hoje é {string}")
 	public void que_hoje_e(String data) {
-		relogio.instante = LocalDate.parse(data).atStartOfDay(ZoneOffset.UTC).toInstant();
+		relogio.instante = instante(data).toInstant(ZoneOffset.UTC);
 	}
 
 	@Dado("que não existe nenhum evento cadastrado")
@@ -216,8 +253,8 @@ public final class EventoStepDefinitions {
 	public void que_existe_o_evento_publicado(String identificador, String nome, String local, String data) {
 		var evento = criar(identificador, nome, local, data);
 		gravar(new Evento(evento.getIdentificador().orElseThrow(), evento.getNome(), evento.getDescricao(),
-				evento.getLocal(), evento.getData(), Optional.of(SituacaoEvento.PUBLICADO), Optional.empty(),
-				Optional.empty()));
+				evento.getCategoria(), evento.getClassificacaoEtaria(), evento.getLocal(), evento.getInicio(),
+				evento.getTermino(), Optional.of(SituacaoEvento.PUBLICADO), Optional.empty(), Optional.empty()));
 	}
 
 	@Dado("que o evento {string} tem o lote {string} de quantidade {string}, preço {string} e vigência de {string} a {string}")
@@ -226,7 +263,7 @@ public final class EventoStepDefinitions {
 		var atual = eventos.get(evento);
 		var lotes = new ArrayList<>(atual.getLotes());
 		lotes.add(new Lote(new LoteIdentificador(lote), lote, Integer.parseInt(quantidade),
-				new Dinheiro(new BigDecimal(preco)), new Periodo(LocalDate.parse(inicio), LocalDate.parse(fim))));
+				new Dinheiro(new BigDecimal(preco)), new Periodo(instante(inicio), instante(fim))));
 		loteDoEvento.put(lote, evento);
 		gravar(comLotes(atual, lotes));
 	}
@@ -265,8 +302,12 @@ public final class EventoStepDefinitions {
 	}
 
 	private void incluir(String identificador, String nome, String local, String data) {
+		incluir(criar(identificador, nome, local, data));
+	}
+
+	private void incluir(Evento evento) {
 		try {
-			resultadoInclusao = servico.incluir(criar(identificador, nome, local, data));
+			resultadoInclusao = servico.incluir(evento);
 		} catch (RuntimeException excecao) {
 			excecaoCapturada = excecao;
 		}
@@ -303,7 +344,7 @@ public final class EventoStepDefinitions {
 	private void alterar(String identificador, String nome) {
 		try {
 			var atual = eventos.get(identificador);
-			var alterado = atual == null ? criar(identificador, nome, "L1", "2027-03-15") : atual.alterar(nome, "");
+			var alterado = atual == null ? criar(identificador, nome, "L1", "2027-03-15") : atual.alterar(nome, "", atual.getCategoria(), atual.getClassificacaoEtaria());
 			servico.alterar(alterado);
 		} catch (RuntimeException excecao) {
 			excecaoCapturada = excecao;
@@ -358,7 +399,8 @@ public final class EventoStepDefinitions {
 
 	private void reagendar(String identificador, String data) {
 		try {
-			servico.reagendar(new EventoIdentificador(identificador), LocalDate.parse(data));
+			var inicio = instante(data);
+			servico.reagendar(new EventoIdentificador(identificador), inicio, inicio.plusHours(3));
 		} catch (RuntimeException excecao) {
 			excecaoCapturada = excecao;
 		}
@@ -445,7 +487,7 @@ public final class EventoStepDefinitions {
 
 	@Entao("o evento de identificador {string} passa a ter data {string}")
 	public void o_evento_passa_a_ter_data(String identificador, String data) {
-		assertEquals(LocalDate.parse(data), eventos.get(identificador).getData());
+		assertEquals(instante(data), eventos.get(identificador).getInicio());
 	}
 
 	@Entao("o evento de identificador {string} continua a ter data {string}")
@@ -456,7 +498,7 @@ public final class EventoStepDefinitions {
 	@Entao("o evento encontrado tem nome {string} e data {string}")
 	public void o_evento_encontrado_tem(String nome, String data) {
 		assertEquals(nome, resultadoBusca.getNome());
-		assertEquals(LocalDate.parse(data), resultadoBusca.getData());
+		assertEquals(instante(data), resultadoBusca.getInicio());
 	}
 
 	@Entao("a inclusão é rejeitada por falta de autorização")
@@ -500,6 +542,12 @@ public final class EventoStepDefinitions {
 		assertInstanceOf(AgregadoInexistenteExcecao.class, excecaoCapturada);
 		assertEquals(String.format(EventoServico.IDENTIFICADOR_INEXISTENTE_MODELO, identificador),
 				excecaoCapturada.getMessage());
+	}
+
+	@Entao("a operação é recusada com a mensagem {string}")
+	public void a_operacao_e_recusada(String mensagem) {
+		assertNotNull(excecaoCapturada);
+		assertEquals(mensagem, excecaoCapturada.getMessage());
 	}
 
 	@Entao("a publicação é rejeitada porque o evento não possui nenhum lote válido")

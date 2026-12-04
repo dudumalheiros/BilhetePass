@@ -8,6 +8,17 @@ Além das operações padrão que o framework D5 fornece para todo agregado
 `POST /backend/eventos/evento/{identificador}/excluir` e
 `GET /backend/eventos/evento/pesquisa`), a funcionalidade F001 utiliza as operações a seguir.
 
+O corpo de inclusão e de alteração de um evento tem `identificador`, `nome`, `descricao`,
+`categoria` (`FESTIVAL`, `SHOW`, `TEATRO`, `ESPORTE` ou `CONGRESSO`), `classificacaoEtaria`
+(`LIVRE`, `DEZ_ANOS`, `DOZE_ANOS`, `QUATORZE_ANOS`, `DEZESSEIS_ANOS` ou `DEZOITO_ANOS`), `local`,
+`inicio`, `termino`, `lotes` e `cupons`. A alteração não modifica `inicio` nem `termino` (RN007):
+para isso existe a operação de reagendamento.
+
+## GET /backend/eventos/evento/locais
+
+Lista os locais disponíveis, com identificador, nome e capacidade, para que o formulário ofereça a
+escolha do local e confira a capacidade antes da publicação.
+
 ## POST /backend/eventos/evento/{identificador}/publicar
 
 Publica um evento em rascunho. Utilizada pela rota `/eventos/evento/pesquisa`.
@@ -34,17 +45,18 @@ Reagenda um evento publicado, preservando os ingressos já vendidos. Utilizada p
 Corpo:
 
 ```json
-{ "novaData": "2027-03-20" }
+{ "novoInicio": "2027-03-20T20:00:00", "novoTermino": "2027-03-21T02:00:00" }
 ```
 
-Responde 200 sem conteúdo. Recusa com 409 quando o evento não está publicado ou quando a nova data é
-anterior ao fim da vigência de algum lote (RN004).
+Responde 200 sem conteúdo. Recusa com 409 quando o evento não está publicado, quando o novo término
+antecede o novo início (RN008) ou quando o novo início é anterior ao fim da vigência de algum lote
+(RN004).
 
 Exemplo de recusa:
 
 ```
 POST /backend/eventos/evento/E1/reagendar
-{ "novaData": "2027-02-01" }
+{ "novoInicio": "2027-02-01T20:00:00", "novoTermino": "2027-02-02T02:00:00" }
 
 409 {"mensagem": "A nova data é incompatível com a vigência do lote L1A"}
 ```

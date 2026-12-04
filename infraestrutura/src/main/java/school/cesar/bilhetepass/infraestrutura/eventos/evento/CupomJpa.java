@@ -1,7 +1,7 @@
 package school.cesar.bilhetepass.infraestrutura.eventos.evento;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.jspecify.annotations.Nullable;
 
@@ -46,18 +46,18 @@ public class CupomJpa {
 
 	@Column(name = "CUP_VIGENCIA_INICIO")
 	@NotNull
-	private LocalDate vigenciaInicio;
+	private LocalDateTime vigenciaInicio;
 
 	@Column(name = "CUP_VIGENCIA_FIM")
 	@NotNull
-	private LocalDate vigenciaFim;
+	private LocalDateTime vigenciaFim;
 
 	protected CupomJpa() {
 	}
 
 	public CupomJpa(String codigo, TipoDesconto tipoDesconto, @Nullable BigDecimal valorDesconto,
-			@Nullable BigDecimal percentualDesconto, int limiteDeUsos, int usos, LocalDate vigenciaInicio,
-			LocalDate vigenciaFim) {
+			@Nullable BigDecimal percentualDesconto, int limiteDeUsos, int usos, LocalDateTime vigenciaInicio,
+			LocalDateTime vigenciaFim) {
 		this.codigo = codigo;
 		this.tipoDesconto = tipoDesconto;
 		this.valorDesconto = valorDesconto;
@@ -92,11 +92,11 @@ public class CupomJpa {
 		return usos;
 	}
 
-	public LocalDate getVigenciaInicio() {
+	public LocalDateTime getVigenciaInicio() {
 		return vigenciaInicio;
 	}
 
-	public LocalDate getVigenciaFim() {
+	public LocalDateTime getVigenciaFim() {
 		return vigenciaFim;
 	}
 }

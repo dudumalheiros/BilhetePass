@@ -22,6 +22,7 @@ import school.cesar.bilhetepass.dominio.atendimento.chamado.ChamadoIdentificador
 import school.cesar.bilhetepass.dominio.atendimento.chamado.DecisaoReembolso;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.Mensagem;
+import school.cesar.bilhetepass.dominio.atendimento.chamado.MotivoReembolso;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.MensagemIdentificador;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.PedidoIdentificador;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.SituacaoChamado;
@@ -47,8 +48,10 @@ class ChamadoRepositorioTest {
 		var mensagem = new Mensagem(new MensagemIdentificador(identificador + "-1"), comprador, "Primeira mensagem",
 				ABERTO_EM);
 		return new Chamado(new ChamadoIdentificador(identificador), new PedidoIdentificador(pedido),
-				new EventoIdentificador("E1"), comprador, tipo, Optional.empty(), Optional.of(List.of(mensagem)),
-				Optional.empty(), Optional.empty(), Optional.empty(), ABERTO_EM, Optional.empty());
+				new EventoIdentificador("E1"), comprador, "Assunto do chamado", tipo,
+				tipo == TipoChamado.REEMBOLSO ? Optional.of(MotivoReembolso.DESISTENCIA) : Optional.empty(),
+				Optional.empty(), Optional.of(List.of(mensagem)), Optional.empty(), Optional.empty(),
+				Optional.empty(), ABERTO_EM, Optional.empty());
 	}
 
 	@Test
@@ -141,19 +144,6 @@ class ChamadoRepositorioTest {
 		assertFalse(repositorio.existeReembolsoEmAnalise(P1));
 	}
 
-	@Test
-	void existeAutorizacaoDeCategoriaEspecialApenasAposEncerramento() {
-		repositorio.incluir(criar("C1", TipoChamado.CATEGORIA_ESPECIAL, "P1", "ana"));
-
-		assertFalse(repositorio.existeAutorizacaoDeCategoriaEspecial("ana", "estudante"));
-
-		var chamado = repositorio.buscarPorIdentificador(C1);
-		repositorio.alterar(chamado.encerrar("Categoria de estudante autorizada"));
-
-		assertTrue(repositorio.existeAutorizacaoDeCategoriaEspecial("ana", "estudante"));
-		assertFalse(repositorio.existeAutorizacaoDeCategoriaEspecial("bruno", "estudante"));
-		assertFalse(repositorio.existeAutorizacaoDeCategoriaEspecial("ana", "idoso"));
-	}
 
 	@Test
 	void exclui() {

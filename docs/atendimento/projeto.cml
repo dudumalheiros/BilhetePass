@@ -16,7 +16,9 @@ BoundedContext atendimento implements atendimento {
 				-PedidoIdentificador pedido
 				-EventoIdentificador evento
 				String comprador
+				String assunto
 				-TipoChamado tipo
+				-MotivoReembolso motivo nullable
 				-SituacaoChamado situacao
 				-List<Mensagem> mensagens
 				String resolucao nullable
@@ -70,7 +72,11 @@ BoundedContext atendimento implements atendimento {
 			}
 
 			enum TipoChamado {
-				DUVIDA, REEMBOLSO, CATEGORIA_ESPECIAL
+				DUVIDA, REEMBOLSO
+			}
+
+			enum MotivoReembolso {
+				IMPOSSIBILIDADE_DE_COMPARECIMENTO, COMPRA_EM_DUPLICIDADE, DESISTENCIA, OUTRO
 			}
 
 			enum SituacaoChamado {

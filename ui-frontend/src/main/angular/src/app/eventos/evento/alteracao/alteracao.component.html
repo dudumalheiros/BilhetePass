@@ -1,7 +1,7 @@
 <div class="bp-pagina">
   <h1 class="bp-titulo">Administrar lotes</h1>
   <p class="bp-subtitulo">
-    {{ evento.nome }} &bull; {{ rotulos[evento.situacao] }} &bull; {{ evento.data }}
+    {{ evento.nome }} &bull; {{ rotulos[evento.situacao] }} &bull; {{ evento.inicio | date: 'dd/MM/yyyy HH:mm' }}
   </p>
 
   <app-evento-formulario [evento]="evento" [locais]="locais" [identificadorEditavel]="false"
