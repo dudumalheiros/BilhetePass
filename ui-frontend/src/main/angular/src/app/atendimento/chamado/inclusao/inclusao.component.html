@@ -1,0 +1,44 @@
+<div class="container py-4">
+  <h1 class="h4 mb-4">Abrir chamado</h1>
+
+  <form (ngSubmit)="abrir()">
+    <div class="row g-3">
+      <div class="col-sm-4">
+        <label class="form-label" for="identificador">Identificador</label>
+        <input id="identificador" class="form-control" name="identificador" required maxlength="40"
+          [ngModel]="identificador()" (ngModelChange)="identificador.set($event)" />
+      </div>
+      <div class="col-sm-4">
+        <label class="form-label" for="pedido">Pedido</label>
+        <input id="pedido" class="form-control" name="pedido" required maxlength="40" [ngModel]="pedido()"
+          (ngModelChange)="pedido.set($event)" />
+        <div class="form-text">Identificador do pedido sobre o qual o chamado é aberto.</div>
+      </div>
+      <div class="col-sm-4">
+        <label class="form-label" for="tipo">Tipo</label>
+        <select id="tipo" class="form-select" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+          @for (t of tipos; track t) {
+          <option [value]="t">{{ rotulosTipo[t] }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="texto">Mensagem</label>
+        <textarea id="texto" class="form-control" name="texto" rows="4" required maxlength="2000"
+          [ngModel]="texto()" (ngModelChange)="texto.set($event)"></textarea>
+      </div>
+    </div>
+
+    @if (tipo() === 'REEMBOLSO') {
+    <div class="alert alert-info mt-3 mb-0">
+      O valor do reembolso depende da antecedência: integral a mais de 7 dias do evento, metade entre 7 e 2 dias e
+      nenhum a menos de 2 dias. Um evento cancelado é sempre reembolsado integralmente.
+    </div>
+    }
+
+    <div class="mt-4">
+      <button class="btn btn-primary me-2" type="submit">Abrir</button>
+      <button class="btn btn-link" type="button" (click)="voltar()">Voltar</button>
+    </div>
+  </form>
+</div>

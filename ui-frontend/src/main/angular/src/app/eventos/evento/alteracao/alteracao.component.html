@@ -1,0 +1,16 @@
+<div class="container py-4">
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <h1 class="h4 mb-0">Alterar evento</h1>
+    <span class="badge text-bg-secondary">{{ evento.situacao }}</span>
+  </div>
+
+  @if (evento.situacao !== 'RASCUNHO') {
+  <div class="alert alert-info">
+    A data e a situação de um evento já publicado não podem ser alteradas aqui: use as ações de reagendar e cancelar
+    na pesquisa.
+  </div>
+  }
+
+  <app-evento-formulario [evento]="evento" [identificadorEditavel]="false" rotuloAcao="Alterar"
+    (salvar)="alterar($event)" (voltar)="voltar()" />
+</div>

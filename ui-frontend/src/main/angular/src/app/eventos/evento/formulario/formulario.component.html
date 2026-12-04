@@ -1,0 +1,83 @@
+<form (ngSubmit)="enviar()">
+  <div class="row g-3">
+    <div class="col-sm-4">
+      <label class="form-label" for="identificador">Identificador</label>
+      <input id="identificador" class="form-control" name="identificador" required maxlength="40"
+        [(ngModel)]="evento().identificador" [disabled]="!identificadorEditavel()" />
+    </div>
+    <div class="col-sm-8">
+      <label class="form-label" for="nome">Nome</label>
+      <input id="nome" class="form-control" name="nome" required maxlength="120" [(ngModel)]="evento().nome" />
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="descricao">Descrição</label>
+      <textarea id="descricao" class="form-control" name="descricao" rows="3" maxlength="500"
+        [(ngModel)]="evento().descricao"></textarea>
+    </div>
+    <div class="col-sm-6">
+      <label class="form-label" for="local">Local</label>
+      <input id="local" class="form-control" name="local" required maxlength="40" [(ngModel)]="evento().local" />
+      <div class="form-text">Identificador do local, por exemplo L1.</div>
+    </div>
+    <div class="col-sm-6">
+      <label class="form-label" for="data">Data</label>
+      <input id="data" class="form-control" type="date" name="data" required [(ngModel)]="evento().data" />
+    </div>
+  </div>
+
+  <hr class="my-4" />
+
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h6 mb-0">Lotes</h2>
+    <button class="btn btn-sm btn-outline-primary" type="button" (click)="acrescentarLote()">Acrescentar lote</button>
+  </div>
+
+  @for (lote of evento().lotes; track $index) {
+  <div class="card mb-2">
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-sm-3">
+          <label class="form-label small" [for]="'lote-id-' + $index">Identificador</label>
+          <input [id]="'lote-id-' + $index" class="form-control form-control-sm" [name]="'loteId' + $index" required
+            maxlength="40" [(ngModel)]="lote.identificador" />
+        </div>
+        <div class="col-sm-3">
+          <label class="form-label small" [for]="'lote-nome-' + $index">Nome</label>
+          <input [id]="'lote-nome-' + $index" class="form-control form-control-sm" [name]="'loteNome' + $index"
+            required maxlength="80" [(ngModel)]="lote.nome" />
+        </div>
+        <div class="col-sm-2">
+          <label class="form-label small" [for]="'lote-qt-' + $index">Quantidade</label>
+          <input [id]="'lote-qt-' + $index" class="form-control form-control-sm" type="number" min="1"
+            [name]="'loteQt' + $index" required [(ngModel)]="lote.quantidade" />
+        </div>
+        <div class="col-sm-2">
+          <label class="form-label small" [for]="'lote-preco-' + $index">Preço</label>
+          <input [id]="'lote-preco-' + $index" class="form-control form-control-sm" type="number" min="0" step="0.01"
+            [name]="'lotePreco' + $index" required [(ngModel)]="lote.preco.valor" />
+        </div>
+        <div class="col-sm-2 d-flex align-items-end">
+          <button class="btn btn-sm btn-outline-danger w-100" type="button" (click)="removerLote($index)">Remover</button>
+        </div>
+        <div class="col-sm-3">
+          <label class="form-label small" [for]="'lote-inicio-' + $index">Vigência: início</label>
+          <input [id]="'lote-inicio-' + $index" class="form-control form-control-sm" type="date"
+            [name]="'loteInicio' + $index" required [(ngModel)]="lote.vigencia.inicio" />
+        </div>
+        <div class="col-sm-3">
+          <label class="form-label small" [for]="'lote-fim-' + $index">Vigência: fim</label>
+          <input [id]="'lote-fim-' + $index" class="form-control form-control-sm" type="date"
+            [name]="'loteFim' + $index" required [(ngModel)]="lote.vigencia.fim" />
+        </div>
+      </div>
+    </div>
+  </div>
+  } @empty {
+  <p class="text-muted small">Nenhum lote. Um evento só pode ser publicado com ao menos um lote vigente.</p>
+  }
+
+  <div class="mt-4">
+    <button class="btn btn-primary me-2" type="submit">{{ rotuloAcao() }}</button>
+    <button class="btn btn-link" type="button" (click)="voltar.emit()">Voltar</button>
+  </div>
+</form>

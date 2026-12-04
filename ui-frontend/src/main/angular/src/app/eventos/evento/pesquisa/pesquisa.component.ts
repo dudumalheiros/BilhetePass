@@ -1,0 +1,85 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ServicoNotificacao } from '../../../../d5';
+import { EventoAutorizacoes, EventoPesquisaRecurso, EventoProjecao, SITUACOES, SituacaoEvento } from '../evento';
+import { ServicoEvento } from '../servico-evento';
+
+@Component({
+  selector: 'app-evento-pesquisa',
+  imports: [FormsModule, RouterLink],
+  templateUrl: './pesquisa.component.html',
+  styleUrl: './pesquisa.component.scss',
+})
+export class PesquisaComponent {
+  private readonly rota = inject(ActivatedRoute);
+  private readonly roteador = inject(Router);
+  private readonly servico = inject(ServicoEvento);
+  private readonly servicoNotificacao = inject(ServicoNotificacao);
+
+  protected readonly situacoes = SITUACOES;
+  protected readonly projecoes = signal<EventoProjecao[]>([]);
+  protected readonly total = signal(0);
+  protected readonly nome = signal('');
+  protected readonly situacao = signal<SituacaoEvento | ''>('');
+  protected readonly reagendando = signal<string | null>(null);
+  protected readonly novaData = signal('');
+  protected readonly autorizacoes = signal<EventoAutorizacoes | null>(null);
+
+  constructor() {
+    const recurso = this.rota.snapshot.data['recurso'] as EventoPesquisaRecurso;
+    this.aplicar(recurso);
+    this.nome.set(recurso.consulta.nome ?? '');
+    this.situacao.set(recurso.consulta.situacao ?? '');
+  }
+
+  protected pesquisar() {
+    this.servico
+      .pesquisa({ nome: this.nome(), situacao: this.situacao() })
+      .subscribe(recurso => this.aplicar(recurso));
+  }
+
+  protected publicar(identificador: string) {
+    this.executar(this.servico.publicar(identificador), `Evento ${identificador} publicado.`);
+  }
+
+  protected cancelar(identificador: string) {
+    this.executar(this.servico.cancelar(identificador), `Evento ${identificador} cancelado.`);
+  }
+
+  protected abrirReagendamento(identificador: string, data: string) {
+    this.reagendando.set(identificador);
+    this.novaData.set(data);
+  }
+
+  protected confirmarReagendamento() {
+    const identificador = this.reagendando();
+    if (!identificador) {
+      return;
+    }
+
+    this.executar(
+      this.servico.reagendar(identificador, this.novaData()),
+      `Evento ${identificador} reagendado.`
+    );
+    this.reagendando.set(null);
+  }
+
+  protected excluir(identificador: string) {
+    this.roteador.navigate(['/eventos/evento', identificador, 'exclusao']);
+  }
+
+  private executar(operacao: ReturnType<ServicoEvento['publicar']>, mensagem: string) {
+    operacao.subscribe({
+      next: () => {
+        this.servicoNotificacao.publicar('sucesso', mensagem);
+        this.pesquisar();
+      },
+    });
+  }
+
+  private aplicar(recurso: EventoPesquisaRecurso) {
+    this.projecoes.set(recurso.resultado.projecoes);
+    this.total.set(recurso.resultado.total);
+  }
+}

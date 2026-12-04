@@ -1,0 +1,5 @@
+<div class="container py-4">
+  <h1 class="h4 mb-4">Novo evento</h1>
+
+  <app-evento-formulario [evento]="evento" rotuloAcao="Incluir" (salvar)="incluir($event)" (voltar)="voltar()" />
+</div>

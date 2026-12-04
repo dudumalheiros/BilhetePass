@@ -1,0 +1,96 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Eventos</h1>
+    <a class="btn btn-primary" routerLink="/eventos/evento/inclusao">Novo evento</a>
+  </div>
+
+  <form class="row g-2 align-items-end mb-3" (ngSubmit)="pesquisar()">
+    <div class="col-sm-5">
+      <label class="form-label" for="filtro-nome">Nome</label>
+      <input id="filtro-nome" class="form-control" [ngModel]="nome()" (ngModelChange)="nome.set($event)"
+        name="nome" placeholder="Parte do nome" />
+    </div>
+    <div class="col-sm-4">
+      <label class="form-label" for="filtro-situacao">Situação</label>
+      <select id="filtro-situacao" class="form-select" [ngModel]="situacao()"
+        (ngModelChange)="situacao.set($event)" name="situacao">
+        <option value="">Todas</option>
+        @for (s of situacoes; track s) {
+        <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-3">
+      <button class="btn btn-outline-secondary w-100" type="submit">Pesquisar</button>
+    </div>
+  </form>
+
+  <p class="text-muted small">{{ total() }} evento(s) encontrado(s).</p>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Identificador</th>
+          <th>Nome</th>
+          <th>Local</th>
+          <th>Data</th>
+          <th>Situação</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (projecao of projecoes(); track projecao.identificador) {
+        <tr>
+          <td><code>{{ projecao.identificador }}</code></td>
+          <td>{{ projecao.nome }}</td>
+          <td>{{ projecao.local }}</td>
+          <td>{{ projecao.data }}</td>
+          <td>
+            <span class="badge" [class.text-bg-secondary]="projecao.situacao === 'RASCUNHO'"
+              [class.text-bg-success]="projecao.situacao === 'PUBLICADO'"
+              [class.text-bg-danger]="projecao.situacao === 'CANCELADO'">{{ projecao.situacao }}</span>
+          </td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm">
+              <a class="btn btn-outline-secondary" [routerLink]="['/eventos/evento', projecao.identificador, 'alteracao']">Alterar</a>
+              @if (projecao.situacao === 'RASCUNHO') {
+              <button class="btn btn-outline-success" type="button" (click)="publicar(projecao.identificador)">Publicar</button>
+              <button class="btn btn-outline-danger" type="button" (click)="excluir(projecao.identificador)">Excluir</button>
+              }
+              @if (projecao.situacao === 'PUBLICADO') {
+              <button class="btn btn-outline-primary" type="button"
+                (click)="abrirReagendamento(projecao.identificador, projecao.data)">Reagendar</button>
+              <button class="btn btn-outline-danger" type="button" (click)="cancelar(projecao.identificador)">Cancelar</button>
+              }
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">Nenhum evento.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (reagendando()) {
+  <div class="card border-primary mt-3">
+    <div class="card-body">
+      <h2 class="h6">Reagendar {{ reagendando() }}</h2>
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-5">
+          <label class="form-label" for="nova-data">Nova data</label>
+          <input id="nova-data" class="form-control" type="date" [ngModel]="novaData()"
+            (ngModelChange)="novaData.set($event)" name="novaData" />
+        </div>
+        <div class="col-sm-7">
+          <button class="btn btn-primary me-2" type="button" (click)="confirmarReagendamento()">Confirmar</button>
+          <button class="btn btn-link" type="button" (click)="reagendando.set(null)">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>

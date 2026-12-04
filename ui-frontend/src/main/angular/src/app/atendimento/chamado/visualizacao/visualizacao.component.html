@@ -1,0 +1,67 @@
+<div class="container py-4">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Chamado {{ chamado().identificador }}</h1>
+    <span class="badge text-bg-light">{{ rotulosTipo[chamado().tipo] }}</span>
+    <span class="badge" [class.text-bg-primary]="chamado().situacao === 'ABERTO'"
+      [class.text-bg-warning]="chamado().situacao === 'EM_ANALISE'"
+      [class.text-bg-secondary]="chamado().situacao === 'ENCERRADO'">{{ rotulosSituacao[chamado().situacao] }}</span>
+  </div>
+
+  <dl class="row small text-muted">
+    <dt class="col-sm-2">Pedido</dt>
+    <dd class="col-sm-4">{{ chamado().pedido }}</dd>
+    <dt class="col-sm-2">Evento</dt>
+    <dd class="col-sm-4">{{ chamado().evento }}</dd>
+    <dt class="col-sm-2">Comprador</dt>
+    <dd class="col-sm-4">{{ chamado().comprador }}</dd>
+    <dt class="col-sm-2">Aberto em</dt>
+    <dd class="col-sm-4">{{ chamado().abertoEm }}</dd>
+  </dl>
+
+  <h2 class="h6 mt-4">Conversa</h2>
+  <ul class="list-unstyled">
+    @for (mensagem of chamado().mensagens; track $index) {
+    <li class="mensagem" [class.mensagem-atendente]="mensagem.autor === 'ATENDENTE'">
+      <div class="d-flex justify-content-between small text-muted">
+        <strong>{{ mensagem.autor === 'ATENDENTE' ? 'Atendente' : 'Comprador' }}</strong>
+        <span>{{ mensagem.enviadaEm }}</span>
+      </div>
+      <p class="mb-0">{{ mensagem.texto }}</p>
+    </li>
+    } @empty {
+    <li class="text-muted small">Nenhuma mensagem.</li>
+    }
+  </ul>
+
+  @if (chamado().situacao !== 'ENCERRADO') {
+  <div class="card mt-4">
+    <div class="card-body">
+      <label class="form-label" for="texto">Mensagem</label>
+      <textarea id="texto" class="form-control mb-3" name="texto" rows="3" maxlength="2000" [ngModel]="texto()"
+        (ngModelChange)="texto.set($event)"></textarea>
+
+      <div class="d-flex flex-wrap gap-2">
+        @if (autorizacoes.responder) {
+        <button class="btn btn-primary" type="button" [disabled]="!texto()" (click)="responder()">Responder</button>
+        }
+        @if (autorizacoes.encerrar) {
+        <button class="btn btn-outline-secondary" type="button" [disabled]="!texto()" (click)="encerrar()">Encerrar</button>
+        }
+        @if (autorizacoes.decidir && chamado().tipo === 'REEMBOLSO') {
+        <button class="btn btn-success" type="button" (click)="aprovar()">Aprovar reembolso</button>
+        <button class="btn btn-outline-danger" type="button" [disabled]="!texto()" (click)="recusar()">Recusar reembolso</button>
+        }
+      </div>
+      @if (autorizacoes.decidir && chamado().tipo === 'REEMBOLSO') {
+      <div class="form-text mt-2">
+        Aprovar estorna o pedido pelo valor proporcional à antecedência e encerra o chamado.
+      </div>
+      }
+    </div>
+  </div>
+  } @else {
+  <div class="alert alert-secondary mt-4 mb-0">Este chamado está encerrado.</div>
+  }
+
+  <button class="btn btn-link mt-3" type="button" (click)="voltar()">Voltar</button>
+</div>

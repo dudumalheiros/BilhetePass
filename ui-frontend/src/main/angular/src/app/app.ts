@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NotificacoesComponent } from '../d5/bootstrap/notificacoes.component';
 import { ServicoAutenticacao } from '../d5';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, NotificacoesComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificacoesComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

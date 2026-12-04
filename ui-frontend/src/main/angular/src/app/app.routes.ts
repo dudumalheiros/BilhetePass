@@ -1,5 +1,14 @@
 import { Routes } from '@angular/router';
 import { guardaAutenticacao } from '../d5';
+import {
+  resolvedorAlteracao as resolvedorAlteracaoEvento,
+  resolvedorExclusao as resolvedorExclusaoEvento,
+  resolvedorPesquisa as resolvedorPesquisaEvento,
+} from './eventos/evento/servico-evento';
+import {
+  resolvedorPesquisa as resolvedorPesquisaChamado,
+  resolvedorVisualizacao as resolvedorVisualizacaoChamado,
+} from './atendimento/chamado/servico-chamado';
 
 export const routes: Routes = [
   {
@@ -11,10 +20,59 @@ export const routes: Routes = [
     redirectTo: 'inicio',
     pathMatch: 'full',
   },
-  // Adicione aqui as rotas de cada agregado, mantendo canActivate: [guardaAutenticacao].
   {
     path: 'inicio',
     canActivate: [guardaAutenticacao],
     loadComponent: () => import('./inicio/inicio.component').then(m => m.InicioComponent),
+  },
+  {
+    path: 'eventos/evento',
+    canActivate: [guardaAutenticacao],
+    children: [
+      { path: '', redirectTo: 'pesquisa', pathMatch: 'full' },
+      {
+        path: 'pesquisa',
+        resolve: { recurso: resolvedorPesquisaEvento },
+        loadComponent: () => import('./eventos/evento/pesquisa/pesquisa.component').then(m => m.PesquisaComponent),
+      },
+      {
+        path: 'inclusao',
+        loadComponent: () => import('./eventos/evento/inclusao/inclusao.component').then(m => m.InclusaoComponent),
+      },
+      {
+        path: ':identificador/alteracao',
+        resolve: { recurso: resolvedorAlteracaoEvento },
+        loadComponent: () => import('./eventos/evento/alteracao/alteracao.component').then(m => m.AlteracaoComponent),
+      },
+      {
+        path: ':identificador/exclusao',
+        resolve: { recurso: resolvedorExclusaoEvento },
+        loadComponent: () => import('./eventos/evento/exclusao/exclusao.component').then(m => m.ExclusaoComponent),
+      },
+    ],
+  },
+  {
+    path: 'atendimento/chamado',
+    canActivate: [guardaAutenticacao],
+    children: [
+      { path: '', redirectTo: 'pesquisa', pathMatch: 'full' },
+      {
+        path: 'pesquisa',
+        resolve: { recurso: resolvedorPesquisaChamado },
+        loadComponent: () =>
+          import('./atendimento/chamado/pesquisa/pesquisa.component').then(m => m.PesquisaComponent),
+      },
+      {
+        path: 'inclusao',
+        loadComponent: () =>
+          import('./atendimento/chamado/inclusao/inclusao.component').then(m => m.InclusaoComponent),
+      },
+      {
+        path: ':identificador/visualizacao',
+        resolve: { recurso: resolvedorVisualizacaoChamado },
+        loadComponent: () =>
+          import('./atendimento/chamado/visualizacao/visualizacao.component').then(m => m.VisualizacaoComponent),
+      },
+    ],
   },
 ];

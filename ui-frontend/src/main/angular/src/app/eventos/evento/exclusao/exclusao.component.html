@@ -1,0 +1,30 @@
+<div class="container py-4">
+  <h1 class="h4 mb-4">Excluir evento</h1>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Identificador</dt>
+        <dd class="col-sm-9"><code>{{ evento.identificador }}</code></dd>
+        <dt class="col-sm-3">Nome</dt>
+        <dd class="col-sm-9">{{ evento.nome }}</dd>
+        <dt class="col-sm-3">Local</dt>
+        <dd class="col-sm-9">{{ evento.local }}</dd>
+        <dt class="col-sm-3">Data</dt>
+        <dd class="col-sm-9">{{ evento.data }}</dd>
+        <dt class="col-sm-3">Situação</dt>
+        <dd class="col-sm-9">{{ evento.situacao }}</dd>
+        <dt class="col-sm-3">Lotes</dt>
+        <dd class="col-sm-9 mb-0">{{ evento.lotes.length }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  @if (evento.situacao === 'RASCUNHO') {
+  <p>Confirma a exclusão deste evento?</p>
+  <button class="btn btn-danger me-2" type="button" (click)="excluir()">Excluir</button>
+  } @else {
+  <div class="alert alert-warning">Somente um evento que nunca foi publicado pode ser excluído.</div>
+  }
+  <button class="btn btn-link" type="button" (click)="voltar()">Voltar</button>
+</div>

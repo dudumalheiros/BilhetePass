@@ -6,7 +6,16 @@
     @if (servicoAutenticacao.autenticado()) {
     <div class="collapse navbar-collapse show" id="navbarNav">
       <ul class="navbar-nav">
-        <!-- Um item de menu por agregado, protegido por servicoAutenticacao.autorizacoesDe('agregado')?.buscar -->
+        @if (servicoAutenticacao.autorizacoesDe('evento')?.buscar) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/eventos/evento/pesquisa" routerLinkActive="active">Eventos</a>
+        </li>
+        }
+        @if (servicoAutenticacao.autorizacoesDe('chamado')?.buscar) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/atendimento/chamado/pesquisa" routerLinkActive="active">Atendimento</a>
+        </li>
+        }
       </ul>
       <ul class="navbar-nav ms-auto">
         <li class="nav-item">
