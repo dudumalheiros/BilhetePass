@@ -33,8 +33,8 @@ completas. A dificuldade é uma estimativa a confirmar com o professor.
 |---|---|---|---|---|
 | 1 | Gestão de eventos | eventos (F001) | Eduardo Malheiros | Concluída |
 | 2 | Central de atendimento | atendimento (F001) | Eduardo Malheiros | Concluída |
-| 3 | Compra de ingressos | vendas (F001) | Caio Fonseca | Especificada, com domínio e testes |
-| 4 | Gestão do ingresso emitido | vendas (F002) | Caio Fonseca | Especificada |
+| 3 | Compra de ingressos | vendas (F001) | Caio Fonseca | Concluída |
+| 4 | Gestão do ingresso emitido | vendas (F002) | Caio Fonseca | Concluída |
 | 5 | Oferta de ingressos | eventos (F002) | A definir | A especificar |
 | 6 | Categoria especial | atendimento (F002) | A definir | A especificar |
 | 7 | Comunidade e moderação | A definir | A definir | A especificar |
