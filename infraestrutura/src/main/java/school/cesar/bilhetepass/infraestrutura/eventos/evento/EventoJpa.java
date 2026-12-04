@@ -1,0 +1,117 @@
+package school.cesar.bilhetepass.infraestrutura.eventos.evento;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import school.cesar.bilhetepass.dominio.eventos.evento.Evento;
+import school.cesar.bilhetepass.dominio.eventos.evento.EventoIdentificador;
+import school.cesar.bilhetepass.dominio.eventos.evento.LocalIdentificador;
+import school.cesar.bilhetepass.dominio.eventos.evento.SituacaoEvento;
+
+import dev.sauloaraujo.d5.framework.infraestrutura.IAgregadoJpa;
+
+@Entity
+@Table(name = "EVE_EVENTO")
+public class EventoJpa implements IAgregadoJpa<Evento> {
+	@Id
+	@Column(name = "EVE_ID", updatable = false)
+	@NotNull
+	@Size(max = EventoIdentificador.TAMANHO)
+	private String identificador;
+
+	@Column(name = "EVE_NM", unique = true)
+	@NotNull
+	@Size(max = 100)
+	private String nome;
+
+	@Column(name = "EVE_DESCRICAO")
+	@NotNull
+	@Size(max = 1000)
+	private String descricao;
+
+	@Column(name = "LOC_ID")
+	@NotNull
+	@Size(max = LocalIdentificador.TAMANHO)
+	private String local;
+
+	@Column(name = "EVE_DT")
+	@NotNull
+	private LocalDate data;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "EVE_SITUACAO", length = 20)
+	@NotNull
+	private SituacaoEvento situacao;
+
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "EVE_ID")
+	@OrderColumn(name = "LOT_IX")
+	private List<LoteJpa> lotes;
+
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "EVE_ID")
+	@OrderColumn(name = "CUP_IX")
+	private List<CupomJpa> cupons;
+
+	protected EventoJpa() {
+		lotes = List.of();
+		cupons = List.of();
+	}
+
+	public EventoJpa(String identificador, String nome, String descricao, String local, LocalDate data,
+			SituacaoEvento situacao, List<LoteJpa> lotes, List<CupomJpa> cupons) {
+		this.identificador = identificador;
+		this.nome = nome;
+		this.descricao = descricao;
+		this.local = local;
+		this.data = data;
+		this.situacao = situacao;
+		this.lotes = lotes;
+		this.cupons = cupons;
+	}
+
+	public String getIdentificador() {
+		return identificador;
+	}
+
+	public String getNome() {
+		return nome;
+	}
+
+	public String getDescricao() {
+		return descricao;
+	}
+
+	public String getLocal() {
+		return local;
+	}
+
+	public LocalDate getData() {
+		return data;
+	}
+
+	public SituacaoEvento getSituacao() {
+		return situacao;
+	}
+
+	public List<LoteJpa> getLotes() {
+		return lotes;
+	}
+
+	public List<CupomJpa> getCupons() {
+		return cupons;
+	}
+}
