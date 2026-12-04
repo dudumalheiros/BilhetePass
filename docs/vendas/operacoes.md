@@ -16,6 +16,23 @@ Prefixo de todas as rotas: `/backend`. Autenticação e CSRF como nas demais fun
 | `GET {id}/visualizacao` | Pedido completo com ingressos, total, vencimento e autorizações | comprador ou administrador |
 | `GET pesquisa` | Lista paginada (filtros `comprador`, `evento`, `situacao`) | comprador vê só os próprios; administrador vê todos |
 
+### Ingresso emitido (F002)
+
+| Método e rota | O que faz | Quem |
+|---|---|---|
+| `GET meus-ingressos` | Ingressos emitidos que o usuário comprou ou dos quais é titular (identificado pelo e-mail) | autenticado |
+| `GET {id}/ingressos/{n}` | Ingresso com código de validação, situação e histórico de check-in | comprador ou titular do ingresso |
+| `POST {id}/ingressos/{n}/corrigir-titular` | Corrige nome e e-mail do titular, preservando o código. Corpo: `{"nome","contato"}` | comprador |
+| `POST {id}/ingressos/{n}/transferir` | Passa o ingresso a novo titular e troca o código. Corpo: `{"nome","contato"}` | comprador |
+| `POST {id}/ingressos/{n}/cancelar` | Cancela o ingresso, devolve a unidade ao lote e oferece a vaga à fila | comprador |
+| `GET evento/{evento}/participantes` | Ingressos do evento, sem código, para conferência | equipe do evento |
+| `POST checkin` | Registra a entrada. Corpo: `{"codigo"}` | equipe do evento |
+| `POST checkin/reverter` | Reverte o check-in, preservando o registro. Corpo: `{"codigo","confirmado"}` | equipe do evento |
+
+Regras de tempo: correção, transferência e cancelamento são recusados depois do início do evento. A portaria abre 2 horas antes do início e fecha no término. A equipe de entrada é a equipe do evento já vinculada no atendimento (`EQU_EQUIPE`).
+
+Titular: nos ambientes de demonstração o e-mail do usuário é derivado do login (`<login>@exemplo.com`, propriedade `bilhetepass.usuarios.dominio-email`).
+
 ## Fila de espera — `/vendas/fila-espera`
 
 | Método e rota | O que faz | Quem |
