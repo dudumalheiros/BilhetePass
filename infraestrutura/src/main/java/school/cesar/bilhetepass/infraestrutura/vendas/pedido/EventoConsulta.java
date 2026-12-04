@@ -14,6 +14,7 @@ import school.cesar.bilhetepass.dominio.vendas.pedido.Dinheiro;
 import school.cesar.bilhetepass.dominio.vendas.pedido.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteVenda;
+import school.cesar.bilhetepass.dominio.vendas.pedido.PeriodoEvento;
 import school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoEvento;
 import school.cesar.bilhetepass.dominio.vendas.pedido.TipoDesconto;
 import school.cesar.bilhetepass.infraestrutura.eventos.evento.IEventoRepositorioJpa;
@@ -58,6 +59,17 @@ public class EventoConsulta implements school.cesar.bilhetepass.dominio.vendas.p
 				new Dinheiro(entidadeJpa.getPreco()),
 				entidadeJpa.getVigenciaInicio().atZone(FUSO).toInstant(),
 				entidadeJpa.getVigenciaFim().atZone(FUSO).toInstant());
+	}
+
+	@Override
+	public PeriodoEvento buscarPeriodo(EventoIdentificador evento) {
+		Objects.requireNonNull(evento);
+
+		var entidadeJpa = repositorioJpa.findById(evento.toString())
+				.orElseThrow(() -> new NoSuchElementException("Não existe evento com o identificador " + evento));
+
+		return new PeriodoEvento(entidadeJpa.getInicio().atZone(FUSO).toInstant(),
+				entidadeJpa.getTermino().atZone(FUSO).toInstant(), FUSO);
 	}
 
 	@Override

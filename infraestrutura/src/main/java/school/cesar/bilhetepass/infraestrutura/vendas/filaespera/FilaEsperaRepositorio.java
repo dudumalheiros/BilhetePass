@@ -1,5 +1,7 @@
 package school.cesar.bilhetepass.infraestrutura.vendas.filaespera;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -104,5 +106,13 @@ public class FilaEsperaRepositorio
 		Objects.requireNonNull(lote);
 
 		return repositorioJpa.contarOfertasAtivasPorLote(lote.toString());
+	}
+
+	@Override
+	public List<FilaEsperaIdentificador> listarOfertasVencidas(Instant agora) {
+		Objects.requireNonNull(agora);
+
+		return repositorioJpa.listarIdentificadoresDeOfertasVencidas(agora).stream()
+				.map(identificador -> new FilaEsperaIdentificador(identificador.toString())).toList();
 	}
 }

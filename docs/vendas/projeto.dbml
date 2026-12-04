@@ -1,0 +1,86 @@
+Table PED_PEDIDO {
+  PED_ID bigint [pk, increment]
+  PED_COMPRADOR varchar(100) [not null, note: 'Usuário que criou o pedido']
+  EVE_ID varchar(40) [not null, note: 'Evento do subdomínio eventos']
+  CUP_CD varchar(40) [null, note: 'Cupom aplicado, do subdomínio eventos']
+  PED_DESCONTO decimal(10,2) [not null, note: 'Zero quando não há cupom']
+  PED_CRIADO_EM timestamp [not null, note: 'Início da reserva; ela vence quinze minutos depois']
+  PED_SITUACAO varchar(30) [not null, note: 'AGUARDANDO_PAGAMENTO, AGUARDANDO_APROVACAO, APROVADO ou EXPIRADO']
+  PED_FORMA_PAGAMENTO varchar(20) [null, note: 'CARTAO ou PIX']
+  PED_COBRANCA_PIX_GERADA boolean [not null]
+
+  indexes {
+    PED_COMPRADOR
+    EVE_ID
+    PED_SITUACAO
+  }
+}
+
+Table ING_INGRESSO {
+  ING_ID bigint [pk, increment]
+  PED_ID bigint [not null]
+  ING_IX integer [not null, note: 'Índice do ingresso na lista de ingressos do pedido']
+  LOT_ID varchar(40) [not null, note: 'Lote do subdomínio eventos']
+  ING_CATEGORIA varchar(40) [null, note: 'Categoria especial, como a meia-entrada']
+  ING_PRECO decimal(10,2) [not null, note: 'Preço do lote vigente na reserva, já com o desconto de categoria']
+  ING_TITULAR_NM varchar(100) [null]
+  ING_TITULAR_EMAIL varchar(200) [null]
+  ING_CODIGO_VALIDACAO varchar(40) [null, note: 'Preenchido na emissão']
+  ING_INVALIDO boolean [not null, note: 'Verdadeiro quando o ingresso foi cancelado ou invalidado e a unidade voltou ao lote']
+  ING_SITUACAO varchar(20) [not null, default: 'VALIDO', note: 'VALIDO, UTILIZADO, CANCELADO ou INVALIDADO']
+
+  indexes {
+    (PED_ID, ING_IX) [unique]
+    LOT_ID
+  }
+}
+
+Table CHK_CHECKIN {
+  ING_ID bigint [not null]
+  CHK_IX integer [not null, note: 'Ordem do registro no histórico do ingresso']
+  CHK_REGISTRADO_EM timestamp [not null]
+  CHK_OPERADOR varchar(100) [not null, note: 'Integrante da equipe de entrada que leu o código']
+  CHK_REVERTIDO_EM timestamp [null, note: 'Preenchido quando o check-in é revertido; o registro é preservado']
+  CHK_REVERTIDO_POR varchar(100) [null]
+
+  indexes {
+    (ING_ID, CHK_IX) [pk]
+  }
+}
+
+Table COS_CODIGO_SUBSTITUIDO {
+  ING_ID bigint [not null]
+  COS_IX integer [not null]
+  COS_CODIGO varchar(40) [not null, note: 'Código anterior à transferência, negado na portaria']
+
+  indexes {
+    (ING_ID, COS_IX) [pk]
+    COS_CODIGO
+  }
+}
+
+Table EST_ESTORNO {
+  EST_ID bigint [pk, increment]
+  PED_ID bigint [not null]
+  EST_VALOR decimal(10,2) [not null]
+  EST_REGISTRADO_EM timestamp [not null]
+}
+
+Table FIL_FILA_ESPERA {
+  FIL_ID bigint [pk, increment]
+  FIL_COMPRADOR varchar(100) [not null]
+  LOT_ID varchar(40) [not null, note: 'Lote esgotado do subdomínio eventos']
+  FIL_ENTRADA_EM timestamp [not null, note: 'Define a ordem da fila']
+  FIL_SITUACAO varchar(20) [not null, note: 'AGUARDANDO, OFERTADA, ACEITA ou ENCERRADA']
+  FIL_OFERTA_VENCE_EM timestamp [null, note: 'Preenchido apenas enquanto a situação é OFERTADA']
+
+  indexes {
+    (LOT_ID, FIL_SITUACAO, FIL_ENTRADA_EM)
+    (FIL_COMPRADOR, LOT_ID)
+  }
+}
+
+Ref: ING_INGRESSO.PED_ID > PED_PEDIDO.PED_ID
+Ref: CHK_CHECKIN.ING_ID > ING_INGRESSO.ING_ID
+Ref: COS_CODIGO_SUBSTITUIDO.ING_ID > ING_INGRESSO.ING_ID
+Ref: EST_ESTORNO.PED_ID > PED_PEDIDO.PED_ID

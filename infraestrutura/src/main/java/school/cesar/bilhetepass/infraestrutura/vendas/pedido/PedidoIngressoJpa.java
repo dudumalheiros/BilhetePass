@@ -1,17 +1,29 @@
 package school.cesar.bilhetepass.infraestrutura.vendas.pedido;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import org.hibernate.annotations.ColumnDefault;
+
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoIngresso;
 
 @Entity
 @Table(name = "ING_INGRESSO")
@@ -50,12 +62,30 @@ public class PedidoIngressoJpa {
 	@NotNull
 	private boolean invalido;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "ING_SITUACAO", length = 20)
+	@ColumnDefault("'VALIDO'")
+	@NotNull
+	private SituacaoIngresso situacao = SituacaoIngresso.VALIDO;
+
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "COS_CODIGO_SUBSTITUIDO", joinColumns = @JoinColumn(name = "ING_ID"))
+	@OrderColumn(name = "COS_IX")
+	@Column(name = "COS_CODIGO")
+	private List<String> codigosSubstituidos = new ArrayList<>();
+
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "CHK_CHECKIN", joinColumns = @JoinColumn(name = "ING_ID"))
+	@OrderColumn(name = "CHK_IX")
+	private List<CheckinJpa> checkins = new ArrayList<>();
+
 	protected PedidoIngressoJpa() {
 	}
 
 	public PedidoIngressoJpa(@Nullable Long identificador, String lote, @Nullable String categoria, BigDecimal preco,
 			@Nullable String titularNome, @Nullable String titularContato, @Nullable String codigoValidacao,
-			boolean invalido) {
+			boolean invalido, SituacaoIngresso situacao, List<String> codigosSubstituidos,
+			List<CheckinJpa> checkins) {
 		this.identificador = identificador;
 		this.lote = lote;
 		this.categoria = categoria;
@@ -64,6 +94,9 @@ public class PedidoIngressoJpa {
 		this.titularContato = titularContato;
 		this.codigoValidacao = codigoValidacao;
 		this.invalido = invalido;
+		this.situacao = situacao;
+		this.codigosSubstituidos = new ArrayList<>(codigosSubstituidos);
+		this.checkins = new ArrayList<>(checkins);
 	}
 
 	public @Nullable Long getIdentificador() {
@@ -98,7 +131,23 @@ public class PedidoIngressoJpa {
 		return invalido;
 	}
 
+	public SituacaoIngresso getSituacao() {
+		return situacao;
+	}
+
+	public List<String> getCodigosSubstituidos() {
+		return codigosSubstituidos;
+	}
+
+	public List<CheckinJpa> getCheckins() {
+		return checkins;
+	}
+
+	/** Invalida o ingresso, por exemplo, pelo cancelamento do evento ou por reembolso do pedido. */
 	public void invalidar() {
 		invalido = true;
+		if (situacao == SituacaoIngresso.VALIDO || situacao == SituacaoIngresso.UTILIZADO) {
+			situacao = SituacaoIngresso.INVALIDADO;
+		}
 	}
 }

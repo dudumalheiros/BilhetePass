@@ -1,6 +1,7 @@
 package school.cesar.bilhetepass.infraestrutura.vendas.pedido;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,6 +18,8 @@ import school.cesar.bilhetepass.dominio.vendas.pedido.Pedido;
 import school.cesar.bilhetepass.dominio.vendas.pedido.PedidoIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.PedidoIngresso;
 import school.cesar.bilhetepass.dominio.vendas.pedido.PedidoServico;
+import school.cesar.bilhetepass.dominio.vendas.pedido.RegistroCheckin;
+import school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoIngresso;
 import school.cesar.bilhetepass.dominio.vendas.pedido.Titular;
 import school.cesar.bilhetepass.dominio.vendas.pedido.spi.IPedidoRepositorio;
 
@@ -47,7 +50,14 @@ public class PedidoRepositorio extends AgregadoRepositorioAbstrato<PedidoIdentif
 		return new PedidoIngressoJpa(null, ingresso.getLote().toString(), ingresso.getCategoria().orElse(null),
 				ingresso.getPreco().getValor(), ingresso.getTitular().map(Titular::getNome).orElse(null),
 				ingresso.getTitular().map(titular -> titular.getContato().toString()).orElse(null),
-				ingresso.getCodigoValidacao().map(CodigoValidacao::toString).orElse(null), false);
+				ingresso.getCodigoValidacao().map(CodigoValidacao::toString).orElse(null), !ingresso.isComprometido(),
+				ingresso.getSituacao(), ingresso.getCodigosSubstituidos().stream().map(CodigoValidacao::toString).toList(),
+				ingresso.getCheckins().stream().map(PedidoRepositorio::paraJpa).toList());
+	}
+
+	private static CheckinJpa paraJpa(RegistroCheckin registro) {
+		return new CheckinJpa(registro.getRegistradoEm(), registro.getOperador(),
+				registro.getRevertidoEm().orElse(null), registro.getRevertidoPor().orElse(null));
 	}
 
 	@Override
@@ -72,9 +82,22 @@ public class PedidoRepositorio extends AgregadoRepositorioAbstrato<PedidoIdentif
 		var titular = nome == null || contato == null ? Optional.<Titular>empty()
 				: Optional.of(new Titular(nome, new Email(contato)));
 
+		// Invalidações feitas diretamente na entidade JPA, como no reembolso, só marcam o indicador.
+		var situacao = entidadeJpa.isInvalido() && entidadeJpa.getSituacao() == SituacaoIngresso.VALIDO
+				? SituacaoIngresso.INVALIDADO
+				: entidadeJpa.getSituacao();
+		var checkins = entidadeJpa.getCheckins().stream().map(PedidoRepositorio::paraAgregado).toList();
+
 		return new PedidoIngresso(new LoteIdentificador(entidadeJpa.getLote()),
 				Optional.ofNullable(entidadeJpa.getCategoria()), new Dinheiro(entidadeJpa.getPreco()), titular,
-				Optional.ofNullable(entidadeJpa.getCodigoValidacao()).map(CodigoValidacao::new));
+				Optional.ofNullable(entidadeJpa.getCodigoValidacao()).map(CodigoValidacao::new),
+				entidadeJpa.getCodigosSubstituidos().stream().map(CodigoValidacao::new).toList(), situacao, checkins);
+	}
+
+	private static RegistroCheckin paraAgregado(CheckinJpa entidadeJpa) {
+		return new RegistroCheckin(entidadeJpa.getRegistradoEm(), entidadeJpa.getOperador(),
+				Optional.ofNullable(entidadeJpa.getRevertidoEm()),
+				Optional.ofNullable(entidadeJpa.getRevertidoPor()));
 	}
 
 	@Override
@@ -107,6 +130,21 @@ public class PedidoRepositorio extends AgregadoRepositorioAbstrato<PedidoIdentif
 		Objects.requireNonNull(lote);
 
 		return repositorioJpa.contarUnidadesComprometidas(lote.toString());
+	}
+
+	@Override
+	public List<PedidoIdentificador> listarReservasVencidas(Instant agora) {
+		Objects.requireNonNull(agora);
+
+		return repositorioJpa.listarIdentificadoresDeReservasCriadasAte(agora.minus(Pedido.RESERVA_PRAZO)).stream()
+				.map(identificador -> new PedidoIdentificador(identificador.toString())).toList();
+	}
+
+	@Override
+	public Optional<Pedido> buscarPorCodigoValidacao(CodigoValidacao codigo) {
+		Objects.requireNonNull(codigo);
+
+		return repositorioJpa.buscarPorCodigoValidacao(codigo.toString()).map(this::paraAgregado);
 	}
 
 	static BigDecimal valor(Dinheiro dinheiro) {
