@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 import org.apache.commons.lang3.Validate;
 
@@ -26,6 +27,18 @@ public final class Pedido implements IAgregado<PedidoIdentificador> {
 	public static final String CUPOM_INATIVO_MODELO = "O cupom %s não está ativo";
 	public static final String CUPOM_FORA_VALIDADE_MODELO = "O cupom %s está fora da validade";
 	public static final String CUPOM_SEM_USOS_MODELO = "O cupom %s não possui usos disponíveis";
+	public static final String NAO_APROVADO = "O pedido não está aprovado";
+	public static final String INGRESSO_INVALIDO_MODELO = "O ingresso %d não está válido";
+	public static final String INGRESSO_INTRANSFERIVEL_MODELO = "O ingresso %d não pode ser transferido";
+	public static final String EVENTO_JA_COMECOU = "O evento já começou";
+	public static final String CODIGO_INEXISTENTE = "O código de validação não existe";
+	public static final String CODIGO_SUBSTITUIDO = "O código foi substituído por uma transferência";
+	public static final String INGRESSO_CANCELADO = "O ingresso foi cancelado";
+	public static final String INGRESSO_INVALIDADO = "O ingresso foi invalidado";
+	public static final String INGRESSO_UTILIZADO_MODELO = "O ingresso já foi utilizado às %s";
+	public static final String PORTARIA_FECHADA_MODELO = "A portaria abre às %s";
+	public static final String PORTARIA_ENCERRADA = "A portaria já foi encerrada";
+	public static final String INGRESSO_NAO_UTILIZADO_MODELO = "O ingresso %d não está utilizado";
 
 	private final Optional<PedidoIdentificador> identificador;
 	private final String comprador;
@@ -90,7 +103,8 @@ public final class Pedido implements IAgregado<PedidoIdentificador> {
 		if (situacao == SituacaoPedido.EXPIRADO) {
 			return 0;
 		}
-		return (int) ingressos.stream().filter(ingresso -> ingresso.getLote().equals(lote)).count();
+		return (int) ingressos.stream()
+				.filter(ingresso -> ingresso.getLote().equals(lote) && ingresso.isComprometido()).count();
 	}
 
 	public Pedido informarTitular(int numeroIngresso, Titular titular) {
@@ -193,6 +207,112 @@ public final class Pedido implements IAgregado<PedidoIdentificador> {
 			Optional<FormaPagamento> novaFormaPagamento, boolean novaCobrancaPixGerada) {
 		return new Pedido(novoIdentificador, comprador, evento, novosIngressos, novoCupom, novoDesconto, criadoEm,
 				novaSituacao, novaFormaPagamento, novaCobrancaPixGerada);
+	}
+
+	/**
+	 * Corrige o nome e o e-mail do titular de um ingresso válido. O código de
+	 * validação é preservado.
+	 */
+	public Pedido corrigirTitular(int numeroIngresso, Titular novoTitular, PeriodoEvento periodo, Instant agora) {
+		Objects.requireNonNull(novoTitular);
+		validarGerenciavel(numeroIngresso, periodo, agora);
+
+		return alterarIngresso(numeroIngresso, ingresso -> ingresso.comTitular(novoTitular));
+	}
+
+	/**
+	 * Passa um ingresso válido e comum a um novo titular, substituindo o código de
+	 * validação.
+	 */
+	public Pedido transferirIngresso(int numeroIngresso, Titular novoTitular, PeriodoEvento periodo, Instant agora) {
+		Objects.requireNonNull(novoTitular);
+		validarGerenciavel(numeroIngresso, periodo, agora);
+		Validate.validState(ingressos.get(numeroIngresso - 1).isTransferivel(), INGRESSO_INTRANSFERIVEL_MODELO,
+				numeroIngresso);
+
+		return alterarIngresso(numeroIngresso, ingresso -> ingresso.transferir(novoTitular));
+	}
+
+	/**
+	 * Cancela um ingresso válido, devolvendo sua unidade ao lote, sem estorno e sem
+	 * alterar os demais ingressos do pedido.
+	 */
+	public Pedido cancelarIngresso(int numeroIngresso, PeriodoEvento periodo, Instant agora) {
+		validarGerenciavel(numeroIngresso, periodo, agora);
+
+		return alterarIngresso(numeroIngresso, PedidoIngresso::cancelar);
+	}
+
+	/** Localiza o ingresso pelo código atual ou por um código substituído em transferência. */
+	public Optional<Integer> buscarNumeroPorCodigo(CodigoValidacao codigo) {
+		Objects.requireNonNull(codigo);
+
+		for (var i = 0; i < ingressos.size(); i++) {
+			var ingresso = ingressos.get(i);
+			if (ingresso.possuiCodigoAtual(codigo) || ingresso.possuiCodigoSubstituido(codigo)) {
+				return Optional.of(i + 1);
+			}
+		}
+		return Optional.empty();
+	}
+
+	/**
+	 * Registra a entrada do ingresso na portaria. A leitura é negada, informando o
+	 * motivo, se o código foi substituído, se o ingresso foi cancelado, invalidado
+	 * ou já utilizado ou se a portaria está fechada.
+	 */
+	public Pedido registrarCheckin(CodigoValidacao codigo, String operador, PeriodoEvento periodo, Instant agora) {
+		Objects.requireNonNull(codigo);
+		Objects.requireNonNull(periodo);
+		Objects.requireNonNull(agora);
+
+		var numero = buscarNumeroPorCodigo(codigo)
+				.orElseThrow(() -> new IllegalStateException(CODIGO_INEXISTENTE));
+		var ingresso = ingressos.get(numero - 1);
+
+		Validate.validState(ingresso.possuiCodigoAtual(codigo), CODIGO_SUBSTITUIDO);
+		switch (ingresso.getSituacao()) {
+		case CANCELADO -> throw new IllegalStateException(INGRESSO_CANCELADO);
+		case INVALIDADO -> throw new IllegalStateException(INGRESSO_INVALIDADO);
+		case UTILIZADO -> throw new IllegalStateException(String.format(INGRESSO_UTILIZADO_MODELO,
+				periodo.formatarHorario(ingresso.getCheckinAtivo().orElseThrow().getRegistradoEm())));
+		case VALIDO -> {
+		}
+		}
+		Validate.validState(!agora.isBefore(periodo.getAberturaPortaria()), PORTARIA_FECHADA_MODELO,
+				periodo.formatarHorario(periodo.getAberturaPortaria()));
+		Validate.validState(!agora.isAfter(periodo.getTermino()), PORTARIA_ENCERRADA);
+
+		return alterarIngresso(numero, atual -> atual.utilizar(agora, operador));
+	}
+
+	/** Reverte o check-in do ingresso, devolvendo-o ao estado válido sem apagar o registro. */
+	public Pedido reverterCheckin(CodigoValidacao codigo, String operador, Instant agora) {
+		Objects.requireNonNull(codigo);
+		Objects.requireNonNull(agora);
+
+		var numero = buscarNumeroPorCodigo(codigo)
+				.orElseThrow(() -> new IllegalStateException(CODIGO_INEXISTENTE));
+		Validate.validState(ingressos.get(numero - 1).getSituacao() == SituacaoIngresso.UTILIZADO,
+				INGRESSO_NAO_UTILIZADO_MODELO, numero);
+
+		return alterarIngresso(numero, ingresso -> ingresso.reverterUtilizacao(agora, operador));
+	}
+
+	private void validarGerenciavel(int numeroIngresso, PeriodoEvento periodo, Instant agora) {
+		Objects.requireNonNull(periodo);
+		Objects.requireNonNull(agora);
+		Validate.isTrue(numeroIngresso >= 1 && numeroIngresso <= ingressos.size(), INGRESSO_INEXISTENTE_MODELO,
+				numeroIngresso);
+		Validate.validState(situacao == SituacaoPedido.APROVADO, NAO_APROVADO);
+		Validate.validState(ingressos.get(numeroIngresso - 1).isValido(), INGRESSO_INVALIDO_MODELO, numeroIngresso);
+		Validate.validState(!periodo.jaComecou(agora), EVENTO_JA_COMECOU);
+	}
+
+	private Pedido alterarIngresso(int numeroIngresso, UnaryOperator<PedidoIngresso> acao) {
+		var alterados = new ArrayList<>(ingressos);
+		alterados.set(numeroIngresso - 1, acao.apply(ingressos.get(numeroIngresso - 1)));
+		return copiar(identificador, alterados, cupom, desconto, situacao, formaPagamento, cobrancaPixGerada);
 	}
 
 	@Override

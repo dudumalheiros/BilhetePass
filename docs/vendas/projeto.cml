@@ -30,6 +30,8 @@ BoundedContext vendas implements vendas {
 					void alterar(@Pedido agregado);
 					void excluir(@PedidoIdentificador identificador);
 					int contarUnidadesComprometidas(@LoteIdentificador lote);
+					List<@PedidoIdentificador> listarReservasVencidas(DateTime agora);
+					@Pedido buscarPorCodigoValidacao(@CodigoValidacao codigo);
 				}
 			}
 
@@ -74,6 +76,29 @@ BoundedContext vendas implements vendas {
 				-Dinheiro preco
 				-Titular titular nullable
 				-CodigoValidacao codigoValidacao nullable
+				-List<CodigoValidacao> codigosSubstituidos
+				-SituacaoIngresso situacao
+				-List<RegistroCheckin> checkins
+			}
+
+			ValueObject RegistroCheckin {
+				DateTime registradoEm
+				String operador
+				DateTime revertidoEm nullable
+				String revertidoPor nullable
+			}
+
+			ValueObject PeriodoEvento {
+				DateTime inicio
+				DateTime termino
+			}
+
+			ValueObject LeituraIngresso {
+				-PedidoIdentificador pedido
+				int ingresso
+				-Titular titular
+				-LoteIdentificador lote
+				DateTime registradoEm
 			}
 
 			ValueObject SelecaoIngresso {
@@ -90,6 +115,10 @@ BoundedContext vendas implements vendas {
 				CARTAO, PIX
 			}
 
+			enum SituacaoIngresso {
+				VALIDO, UTILIZADO, CANCELADO, INVALIDADO
+			}
+
 			Service PedidoServico {
 				@Pedido incluir(@Pedido agregado);
 				@Pedido buscar(@PedidoIdentificador identificador);
@@ -104,6 +133,12 @@ BoundedContext vendas implements vendas {
 				@Pedido gerarCobrancaPix(@PedidoIdentificador identificador);
 				@Pedido confirmarPix(@PedidoIdentificador identificador);
 				@Pedido expirar(@PedidoIdentificador identificador);
+				@PedidoIngresso consultarIngresso(@PedidoIdentificador identificador, int ingresso);
+				@Pedido corrigirTitular(@PedidoIdentificador identificador, int ingresso, @Titular titular);
+				@Pedido transferirIngresso(@PedidoIdentificador identificador, int ingresso, @Titular novoTitular);
+				@Pedido cancelarIngresso(@PedidoIdentificador identificador, int ingresso);
+				@LeituraIngresso registrarCheckin(@CodigoValidacao codigo);
+				@Pedido reverterCheckin(@CodigoValidacao codigo, boolean confirmado);
 			}
 		}
 
@@ -129,6 +164,7 @@ BoundedContext vendas implements vendas {
 					@FilaEspera buscarPrimeiraAguardandoPorLote(@LoteIdentificador lote);
 					int contarAtivasAnteriores(@FilaEspera agregado);
 					int contarOfertasAtivasPorLote(@LoteIdentificador lote);
+					List<@FilaEsperaIdentificador> listarOfertasVencidas(DateTime agora);
 				}
 			}
 

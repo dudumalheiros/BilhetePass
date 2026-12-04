@@ -15,6 +15,9 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -28,14 +31,19 @@ import school.cesar.bilhetepass.dominio.vendas.filaespera.SituacaoFilaEspera;
 import school.cesar.bilhetepass.dominio.vendas.filaespera.spi.IFilaEsperaRepositorio;
 import school.cesar.bilhetepass.dominio.vendas.pedido.CupomCodigo;
 import school.cesar.bilhetepass.dominio.vendas.pedido.CupomVenda;
+import school.cesar.bilhetepass.dominio.vendas.pedido.CodigoValidacao;
 import school.cesar.bilhetepass.dominio.vendas.pedido.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteVenda;
 import school.cesar.bilhetepass.dominio.vendas.pedido.Pedido;
 import school.cesar.bilhetepass.dominio.vendas.pedido.PedidoIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.PedidoServico;
+import school.cesar.bilhetepass.dominio.vendas.pedido.PeriodoEvento;
+import school.cesar.bilhetepass.dominio.vendas.pedido.Email;
 import school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoEvento;
 import school.cesar.bilhetepass.dominio.vendas.pedido.spi.ICategoriaEspecialConsulta;
+import school.cesar.bilhetepass.dominio.vendas.pedido.spi.IContatoUsuarioConsulta;
+import school.cesar.bilhetepass.dominio.vendas.pedido.spi.IEquipeEntradaConsulta;
 import school.cesar.bilhetepass.dominio.vendas.pedido.spi.IEventoConsulta;
 import school.cesar.bilhetepass.dominio.vendas.pedido.spi.IOfertaFilaConsulta;
 import school.cesar.bilhetepass.dominio.vendas.pedido.spi.IPedidoRepositorio;
@@ -58,6 +66,9 @@ public final class Mundo {
 	public final Set<String> categoriasAutorizadas = new HashSet<>();
 	public final Set<String> papeis = new HashSet<>(Set.of(Autorizacao.USUARIO.name()));
 	public final Map<String, FilaEsperaIdentificador> entradasPorComprador = new LinkedHashMap<>();
+	public final Set<String> equipe = new HashSet<>();
+	public final Map<String, String> emails = new LinkedHashMap<>();
+	public final List<CodigoValidacao> codigosOriginais = new ArrayList<>();
 
 	public EventoIdentificador evento = new EventoIdentificador("Festival de Verão");
 	public SituacaoEvento situacaoEvento = SituacaoEvento.PUBLICADO;
@@ -65,6 +76,12 @@ public final class Mundo {
 	public PedidoIdentificador pedidoAtual;
 	public Pedido resultadoPedido;
 	public RuntimeException excecao;
+	public String comprador = "Lucas";
+	public PeriodoEvento periodo = new PeriodoEvento(DIA.plusSeconds(20 * 3600L), DIA.plusSeconds(23 * 3600L),
+			ZoneOffset.UTC);
+	public school.cesar.bilhetepass.dominio.vendas.pedido.PedidoIngresso ingressoConsultado;
+	public CodigoValidacao codigoAnterior;
+	public school.cesar.bilhetepass.dominio.vendas.pedido.LeituraIngresso leitura;
 
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final IPedidoRepositorio pedidoRepositorio = mock(IPedidoRepositorio.class);
@@ -72,6 +89,8 @@ public final class Mundo {
 	private final IEventoConsulta eventoConsulta = mock(IEventoConsulta.class);
 	private final ICategoriaEspecialConsulta categoriaConsulta = mock(ICategoriaEspecialConsulta.class);
 	private final IOfertaFilaConsulta ofertaConsulta = mock(IOfertaFilaConsulta.class);
+	private final IEquipeEntradaConsulta equipeConsulta = mock(IEquipeEntradaConsulta.class);
+	private final IContatoUsuarioConsulta contatoConsulta = mock(IContatoUsuarioConsulta.class);
 
 	public final PedidoServico pedidoServico;
 	public final FilaEsperaServico filaServico;
@@ -89,7 +108,7 @@ public final class Mundo {
 		configurarFila();
 
 		pedidoServico = new PedidoServico(segurancaServico, pedidoRepositorio, eventoConsulta, categoriaConsulta,
-				ofertaConsulta, relogio);
+				ofertaConsulta, equipeConsulta, contatoConsulta, relogio);
 		filaServico = new FilaEsperaServico(segurancaServico, filaRepositorio, pedidoRepositorio, eventoConsulta,
 				pedidoServico, relogio);
 	}
@@ -117,6 +136,13 @@ public final class Mundo {
 		when(eventoConsulta.buscarCupom(any())).thenAnswer(chamada -> cupons.get(chamada.getArgument(0).toString()));
 		when(categoriaConsulta.possuiAutorizacao(anyString(), anyString()))
 				.thenAnswer(chamada -> categoriasAutorizadas.contains((String) chamada.getArgument(1)));
+		when(eventoConsulta.buscarPeriodo(any())).thenAnswer(chamada -> periodo);
+		when(equipeConsulta.integraEquipe(anyString(), any()))
+				.thenAnswer(chamada -> equipe.contains((String) chamada.getArgument(0)));
+		when(equipeConsulta.integraAlgumaEquipe(anyString()))
+				.thenAnswer(chamada -> equipe.contains((String) chamada.getArgument(0)));
+		when(contatoConsulta.buscarEmail(anyString())).thenAnswer(chamada -> Optional
+				.ofNullable(emails.get((String) chamada.getArgument(0))).map(Email::new));
 		when(ofertaConsulta.contarUnidadesOfertadas(any()))
 				.thenAnswer(chamada -> contarOfertas(chamada.getArgument(0)));
 	}
@@ -129,6 +155,9 @@ public final class Mundo {
 			pedidos.put(identificador, incluido);
 			return incluido;
 		});
+		when(pedidoRepositorio.buscarPorCodigoValidacao(any()))
+				.thenAnswer(chamada -> pedidos.values().stream()
+						.filter(p -> p.buscarNumeroPorCodigo(chamada.getArgument(0)).isPresent()).findFirst());
 		when(pedidoRepositorio.existePorIdentificador(any()))
 				.thenAnswer(chamada -> pedidos.containsKey(chamada.getArgument(0)));
 		when(pedidoRepositorio.buscarPorIdentificador(any())).thenAnswer(chamada -> {

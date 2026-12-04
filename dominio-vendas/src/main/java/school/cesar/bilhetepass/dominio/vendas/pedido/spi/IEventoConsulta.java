@@ -7,6 +7,7 @@ import school.cesar.bilhetepass.dominio.vendas.pedido.CupomVenda;
 import school.cesar.bilhetepass.dominio.vendas.pedido.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteVenda;
+import school.cesar.bilhetepass.dominio.vendas.pedido.PeriodoEvento;
 import school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoEvento;
 
 /**
@@ -16,6 +17,8 @@ public interface IEventoConsulta {
 	SituacaoEvento buscarSituacao(EventoIdentificador evento) throws NoSuchElementException;
 
 	LoteVenda buscarLote(LoteIdentificador lote) throws NoSuchElementException;
+
+	PeriodoEvento buscarPeriodo(EventoIdentificador evento) throws NoSuchElementException;
 
 	boolean existeCupom(CupomCodigo cupom);
 

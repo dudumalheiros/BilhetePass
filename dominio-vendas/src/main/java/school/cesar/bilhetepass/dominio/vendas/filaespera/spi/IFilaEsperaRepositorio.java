@@ -1,5 +1,8 @@
 package school.cesar.bilhetepass.dominio.vendas.filaespera.spi;
 
+import java.time.Instant;
+import java.util.List;
+
 import dev.sauloaraujo.d5.framework.dominio.spi.IAgregadoRepositorio;
 import school.cesar.bilhetepass.dominio.vendas.filaespera.FilaEspera;
 import school.cesar.bilhetepass.dominio.vendas.filaespera.FilaEsperaIdentificador;
@@ -24,4 +27,10 @@ public interface IFilaEsperaRepositorio extends IAgregadoRepositorio<FilaEsperaI
 	 * Conta as ofertas ofertadas e ainda não aceitas, recusadas ou expiradas.
 	 */
 	int contarOfertasAtivasPorLote(LoteIdentificador lote);
+
+	/**
+	 * Lista as entradas ofertadas cuja oferta já venceu em {@code agora}, para
+	 * que sejam expiradas.
+	 */
+	List<FilaEsperaIdentificador> listarOfertasVencidas(Instant agora);
 }
