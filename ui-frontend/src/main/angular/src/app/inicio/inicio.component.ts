@@ -25,6 +25,9 @@ export class InicioComponent {
   protected readonly podeComprar = computed(
     () => this.servicoAutenticacao.autorizacoesDe<PedidoAutorizacoes>('pedido')?.reservar === true,
   );
+  protected readonly podeValidar = computed(
+    () => this.servicoAutenticacao.autorizacoesDe<PedidoAutorizacoes>('pedido')?.registrarCheckin === true,
+  );
   protected readonly ehOrganizador = computed(() => this.evento()?.incluir === true);
   protected readonly ehEquipe = computed(() => this.chamado()?.decidir === true);
   protected readonly ehComprador = computed(() => this.chamado()?.incluir === true);

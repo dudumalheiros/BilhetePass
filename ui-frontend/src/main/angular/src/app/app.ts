@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { NotificacoesComponent } from '../d5/bootstrap/notificacoes.component';
 import { ServicoAutenticacao } from '../d5';
+import { PedidoAutorizacoes } from './vendas/pedido/pedido';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,14 @@ export class App {
       .subscribe(evento => this.trilha.set(this.nomeDaTrilha(evento.urlAfterRedirects)));
   }
 
+  protected podeConsultarIngresso(): boolean {
+    return this.servicoAutenticacao.autorizacoesDe<PedidoAutorizacoes>('pedido')?.consultarIngresso === true;
+  }
+
+  protected podeValidarIngressos(): boolean {
+    return this.servicoAutenticacao.autorizacoesDe<PedidoAutorizacoes>('pedido')?.registrarCheckin === true;
+  }
+
   protected sair() {
     this.servicoAutenticacao.sair().subscribe(() => this.router.navigateByUrl('/login'));
   }
@@ -28,6 +37,10 @@ export class App {
   private nomeDaTrilha(url: string): string {
     if (url.startsWith('/eventos/evento')) {
       return 'Organizador';
+    }
+
+    if (url.startsWith('/vendas/ingresso/portaria')) {
+      return 'Equipe de entrada';
     }
 
     if (url.startsWith('/vendas')) {

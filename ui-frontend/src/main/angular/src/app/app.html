@@ -19,6 +19,13 @@
       @if (servicoAutenticacao.autorizacoesDe('pedido')?.buscar) {
       <a class="bp-link" routerLink="/vendas/pedido/pesquisa" routerLinkActive="text-decoration-underline">Pedidos</a>
       }
+      @if (podeConsultarIngresso()) {
+      <a class="bp-link" routerLink="/vendas/ingresso" [routerLinkActiveOptions]="{ exact: true }"
+        routerLinkActive="text-decoration-underline">Meus ingressos</a>
+      }
+      @if (podeValidarIngressos()) {
+      <a class="bp-link" routerLink="/vendas/ingresso/portaria" routerLinkActive="text-decoration-underline">Portaria</a>
+      }
       @if (servicoAutenticacao.autorizacoesDe('filaEspera')?.buscar) {
       <a class="bp-link" routerLink="/vendas/fila-espera/pesquisa" routerLinkActive="text-decoration-underline">Fila de espera</a>
       }

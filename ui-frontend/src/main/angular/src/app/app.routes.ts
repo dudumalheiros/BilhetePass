@@ -16,6 +16,7 @@ import {
   resolvedorPesquisa as resolvedorPesquisaPedido,
   resolvedorVisualizacao as resolvedorVisualizacaoPedido,
 } from './vendas/pedido/servico-pedido';
+import { resolvedorIngresso, resolvedorMeusIngressos } from './vendas/ingresso/servico-ingresso';
 import { resolvedorPesquisa as resolvedorPesquisaFila } from './vendas/fila-espera/servico-fila-espera';
 
 export const routes: Routes = [
@@ -103,6 +104,30 @@ export const routes: Routes = [
         path: ':identificador/checkout',
         resolve: { recurso: resolvedorVisualizacaoPedido },
         loadComponent: () => import('./vendas/pedido/checkout/checkout.component').then(m => m.CheckoutComponent),
+      },
+    ],
+  },
+  {
+    path: 'vendas/ingresso',
+    canActivate: [guardaAutenticacao],
+    children: [
+      {
+        path: '',
+        resolve: { ingressos: resolvedorMeusIngressos },
+        loadComponent: () =>
+          import('./vendas/ingresso/meus-ingressos/meus-ingressos.component').then(m => m.MeusIngressosComponent),
+      },
+      {
+        path: 'portaria',
+        resolve: { eventos: resolvedorEventosCompra },
+        loadComponent: () =>
+          import('./vendas/ingresso/portaria/portaria.component').then(m => m.PortariaComponent),
+      },
+      {
+        path: ':pedido/:ingresso',
+        resolve: { ingresso: resolvedorIngresso, ingressos: resolvedorMeusIngressos },
+        loadComponent: () =>
+          import('./vendas/ingresso/detalhe/detalhe.component').then(m => m.DetalheComponent),
       },
     ],
   },

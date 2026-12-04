@@ -1,0 +1,53 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Meus ingressos</h1>
+  <p class="bp-subtitulo">Ingressos que você comprou ou que foram emitidos em seu nome.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <table class="bp-tabela">
+      <thead>
+        <tr>
+          <th>Evento</th>
+          <th>Lote</th>
+          <th>Titular</th>
+          <th>Situação</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ingresso of ingressos; track ingresso.pedido + '-' + ingresso.ingresso) {
+        <tr>
+          <td>
+            <div class="bp-tabela-nome">{{ ingresso.eventoNome }}</div>
+            <div class="bp-ajuda">{{ ingresso.eventoInicio | date: 'dd/MM/yyyy HH:mm' }}</div>
+          </td>
+          <td>
+            {{ ingresso.loteNome }}
+            @if (ingresso.categoria) {
+            <div class="bp-ajuda">{{ ingresso.categoria }}</div>
+            }
+          </td>
+          <td>
+            {{ ingresso.titularNome }}
+            <div class="bp-ajuda">{{ ingresso.titularContato }}</div>
+          </td>
+          <td>
+            <span [class]="'bp-selo ' + classeSelo(ingresso.situacao)">{{ rotulos[ingresso.situacao] }}</span>
+          </td>
+          <td>
+            <div class="bp-acoes-linha">
+              <a class="bp-link" [routerLink]="['/vendas/ingresso', ingresso.pedido, ingresso.ingresso]">Abrir</a>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td class="bp-vazio" colspan="5">Você ainda não possui ingressos emitidos.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <div class="bp-acoes" style="margin-top: 1.5rem">
+      <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/vendas/pedido/comprar">Comprar ingressos</a>
+    </div>
+  </div>
+</div>

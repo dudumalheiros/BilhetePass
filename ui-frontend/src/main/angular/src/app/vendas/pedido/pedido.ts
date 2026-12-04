@@ -48,6 +48,12 @@ export interface PedidoAutorizacoes {
   aprovarPagamento: boolean;
   confirmarPix: boolean;
   expirar: boolean;
+  consultarIngresso: boolean;
+  corrigirTitular: boolean;
+  transferirIngresso: boolean;
+  cancelarIngresso: boolean;
+  registrarCheckin: boolean;
+  reverterCheckin: boolean;
 }
 
 export interface PedidoRecurso {

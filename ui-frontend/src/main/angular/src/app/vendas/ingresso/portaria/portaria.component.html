@@ -1,0 +1,91 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Portaria</h1>
+  <p class="bp-subtitulo">Valide os ingressos na entrada. A portaria abre 2 horas antes do início do evento.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <div class="bp-campo">
+      <label class="bp-campo-rotulo" for="evento">Evento</label>
+      <select id="evento" class="bp-entrada" name="evento" [ngModel]="evento()"
+        (ngModelChange)="selecionarEvento($event)">
+        <option value="">Selecione o evento</option>
+        @for (e of eventos(); track e.identificador) {
+        <option [value]="e.identificador">{{ e.nome }} &bull; {{ e.inicio | date: 'dd/MM/yyyy HH:mm' }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (evento()) {
+  <div class="bp-colunas" style="margin-top: 1.5rem">
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Registrar entrada</h2>
+      <form class="bp-filtros" (ngSubmit)="registrar()">
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="codigo">Código do ingresso</label>
+          <input id="codigo" class="bp-entrada" name="codigo" autocomplete="off" placeholder="Leia ou digite o código"
+            [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+        </div>
+        <button class="bp-btn bp-btn-primario bp-btn-linha" type="submit" [disabled]="!codigo().trim()">
+          Registrar entrada
+        </button>
+      </form>
+
+      @if (ultimaLeitura(); as leitura) {
+      <div class="bp-bloco" style="margin-top: 1.25rem">
+        <p class="bp-rotulo"><span class="bp-selo bp-selo-verde">Liberado</span> {{ leitura.titular }}</p>
+        <p class="bp-ajuda">
+          Pedido {{ leitura.pedido }} &bull; ingresso {{ leitura.ingresso }} &bull; lote {{ leitura.lote }} &bull;
+          {{ leitura.registradoEm | date: 'HH:mm:ss' }}
+        </p>
+      </div>
+      }
+
+      <div class="bp-bloco" style="margin-top: 1.25rem">
+        <p class="bp-rotulo">Reverter um check-in feito por engano</p>
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="codigo-reversao">Código do ingresso</label>
+          <input id="codigo-reversao" class="bp-entrada" name="codigoReversao" autocomplete="off"
+            [ngModel]="codigoReversao()" (ngModelChange)="codigoReversao.set($event)" />
+        </div>
+        <label class="bp-ajuda" style="display: block; margin: 0.75rem 0">
+          <input type="checkbox" name="confirmado" [ngModel]="confirmado()" (ngModelChange)="confirmado.set($event)" />
+          Confirmo a reversão. O registro continuará no histórico do ingresso.
+        </label>
+        <button class="bp-btn bp-btn-perigo" type="button" [disabled]="!codigoReversao().trim()" (click)="reverter()">
+          Reverter check-in
+        </button>
+      </div>
+    </div>
+
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Participantes</h2>
+      <p class="bp-contagem">{{ utilizados() }} dentro &bull; {{ validos() }} aguardando</p>
+      <table class="bp-tabela">
+        <thead>
+          <tr>
+            <th>Titular</th>
+            <th>Lote</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of participantes(); track p.pedido + '-' + p.ingresso) {
+          <tr>
+            <td>
+              <div class="bp-tabela-nome">{{ p.titularNome }}</div>
+              <div class="bp-ajuda">Pedido {{ p.pedido }} &bull; ingresso {{ p.ingresso }}</div>
+            </td>
+            <td>{{ p.loteNome }}</td>
+            <td><span [class]="'bp-selo ' + classeSelo(p.situacao)">{{ rotulos[p.situacao] }}</span></td>
+          </tr>
+          } @empty {
+          <tr>
+            <td class="bp-vazio" colspan="3">Nenhum ingresso emitido.</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+</div>
