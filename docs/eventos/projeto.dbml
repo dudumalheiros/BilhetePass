@@ -7,7 +7,22 @@ Table EVE_EVENTO {
   EVE_CLASSIFICACAO_ETARIA varchar(20) [not null, note: 'LIVRE, DEZ_ANOS, DOZE_ANOS, QUATORZE_ANOS, DEZESSEIS_ANOS ou DEZOITO_ANOS']
   EVE_INICIO timestamp [not null, note: 'Data e hora anunciadas de início']
   EVE_TERMINO timestamp [not null, note: 'Nunca anterior a EVE_INICIO']
+  EVE_ORGANIZADOR varchar(100) [not null, default: 'a', note: 'Eventos existentes pertencem ao administrador de demonstração']
+  EVE_COTA_CORTESIAS integer [not null, default: 0]
+  EVE_CORTESIAS_EMITIDAS integer [not null, default: 0, note: 'Atualizado na mesma transação que emite o ingresso gratuito nominal em vendas']
+  checks {
+    `"EVE_CORTESIAS_EMITIDAS" >= 0 AND "EVE_COTA_CORTESIAS" >= "EVE_CORTESIAS_EMITIDAS"`
+  }
   EVE_SITUACAO varchar(20) [not null, note: 'RASCUNHO, PUBLICADO ou CANCELADO']
+}
+
+Table TIP_TIPO_INGRESSO {
+  EVE_ID varchar(40) [not null]
+  TIP_CD varchar(100) [not null]
+  TIP_NM varchar(100) [not null]
+  indexes {
+    (EVE_ID, TIP_CD) [pk]
+  }
 }
 
 Table LOT_LOTE {
@@ -15,6 +30,8 @@ Table LOT_LOTE {
   EVE_ID varchar(40) [not null]
   LOT_IX integer [not null, note: 'Índice do lote na lista de lotes do evento']
   LOT_NM varchar(100) [not null]
+  TIP_CD varchar(100) [not null, note: 'Lotes anteriores à gestão de tipos pertencem ao tipo GERAL do próprio evento']
+  LOT_ENCERRADO boolean [not null, default: false]
   LOT_QT integer [not null]
   LOT_PRECO decimal(10,2) [not null]
   LOT_VIGENCIA_INICIO timestamp [not null]
@@ -26,7 +43,7 @@ Table LOT_LOTE {
 }
 
 Table CUP_CUPOM {
-  CUP_CD varchar(40) [pk]
+  CUP_CD varchar(40) [not null]
   EVE_ID varchar(40) [not null]
   CUP_IX integer [not null, note: 'Índice do cupom na lista de cupons do evento']
   CUP_TIPO_DESCONTO varchar(20) [not null, note: 'VALOR ou PERCENTUAL']
@@ -34,13 +51,19 @@ Table CUP_CUPOM {
   CUP_PERCENTUAL_DESCONTO decimal(5,2) [null, note: 'Preenchido quando o tipo é PERCENTUAL']
   CUP_LIMITE_USOS integer [not null]
   CUP_USOS integer [not null]
+  CUP_ATIVO boolean [not null, default: true]
   CUP_VIGENCIA_INICIO timestamp [not null]
   CUP_VIGENCIA_FIM timestamp [not null]
 
   indexes {
     (EVE_ID, CUP_IX) [unique]
+    (EVE_ID, CUP_CD) [pk]
+  }
+  checks {
+    `"CUP_LIMITE_USOS" > 0 AND "CUP_USOS" BETWEEN 0 AND "CUP_LIMITE_USOS"`
   }
 }
 
-Ref: LOT_LOTE.EVE_ID > EVE_EVENTO.EVE_ID
+Ref: TIP_TIPO_INGRESSO.EVE_ID > EVE_EVENTO.EVE_ID
+Ref: LOT_LOTE.(EVE_ID, TIP_CD) > TIP_TIPO_INGRESSO.(EVE_ID, TIP_CD)
 Ref: CUP_CUPOM.EVE_ID > EVE_EVENTO.EVE_ID

@@ -19,12 +19,19 @@ public final class LoteVenda implements IObjetoValor {
 	private final Dinheiro preco;
 	private final Instant inicio;
 	private final Instant fim;
+	private final boolean encerrado;
 
 	public LoteVenda(LoteIdentificador identificador, EventoIdentificador evento, int quantidade, Dinheiro preco,
 			Instant inicio, Instant fim) {
+		this(identificador, evento, quantidade, preco, inicio, fim, false);
+	}
+
+	public LoteVenda(LoteIdentificador identificador, EventoIdentificador evento, int quantidade, Dinheiro preco,
+			Instant inicio, Instant fim, boolean encerrado) {
+		this.encerrado = encerrado;
 		this.identificador = Objects.requireNonNull(identificador);
 		this.evento = Objects.requireNonNull(evento);
-		Validate.isTrue(quantidade >= 1, "A quantidade do lote deve ser maior que zero");
+		Validate.isTrue(quantidade >= 0, "A quantidade do lote não pode ser negativa");
 		this.quantidade = quantidade;
 		this.preco = Objects.requireNonNull(preco);
 		this.inicio = Objects.requireNonNull(inicio);
@@ -35,7 +42,7 @@ public final class LoteVenda implements IObjetoValor {
 	public boolean isVigente(Instant agora) {
 		Objects.requireNonNull(agora);
 
-		return !agora.isBefore(inicio) && agora.isBefore(fim);
+		return !encerrado && !agora.isBefore(inicio) && agora.isBefore(fim);
 	}
 
 	public int livres(int unidadesEmPedidos, int unidadesOfertadas) {
@@ -77,11 +84,11 @@ public final class LoteVenda implements IObjetoValor {
 		var outro = (LoteVenda) objeto;
 		return identificador.equals(outro.identificador) && evento.equals(outro.evento)
 				&& quantidade == outro.quantidade && preco.equals(outro.preco) && inicio.equals(outro.inicio)
-				&& fim.equals(outro.fim);
+				&& fim.equals(outro.fim) && encerrado == outro.encerrado;
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(identificador, evento, quantidade, preco, inicio, fim);
+		return Objects.hash(identificador, evento, quantidade, preco, inicio, fim, encerrado);
 	}
 }

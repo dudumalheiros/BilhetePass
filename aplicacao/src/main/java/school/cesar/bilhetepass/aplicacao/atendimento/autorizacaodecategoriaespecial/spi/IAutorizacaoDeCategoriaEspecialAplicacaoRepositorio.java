@@ -1,0 +1,7 @@
+package school.cesar.bilhetepass.aplicacao.atendimento.autorizacaodecategoriaespecial.spi;
+
+import dev.sauloaraujo.d5.framework.aplicacao.spi.IAgregadoAplicacaoRepositorio;
+import school.cesar.bilhetepass.aplicacao.atendimento.autorizacaodecategoriaespecial.*;
+
+public interface IAutorizacaoDeCategoriaEspecialAplicacaoRepositorio extends IAgregadoAplicacaoRepositorio<AutorizacaoDeCategoriaEspecialProjecao, AutorizacaoDeCategoriaEspecialConsulta> {
+}

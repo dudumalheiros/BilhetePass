@@ -119,6 +119,11 @@ BoundedContext vendas implements vendas {
 				VALIDO, UTILIZADO, CANCELADO, INVALIDADO
 			}
 
+			// Na reserva, consultar atendimento para o comprador e o evento do lote.
+			Service ICategoriaEspecialConsulta {
+				boolean possuiAutorizacao(String comprador, @EventoIdentificador evento, String categoria, DateTime instante);
+			}
+
 			Service PedidoServico {
 				@Pedido incluir(@Pedido agregado);
 				@Pedido buscar(@PedidoIdentificador identificador);

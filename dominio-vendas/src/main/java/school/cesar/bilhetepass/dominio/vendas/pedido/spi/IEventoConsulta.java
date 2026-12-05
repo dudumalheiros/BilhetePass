@@ -20,7 +20,7 @@ public interface IEventoConsulta {
 
 	PeriodoEvento buscarPeriodo(EventoIdentificador evento) throws NoSuchElementException;
 
-	boolean existeCupom(CupomCodigo cupom);
+	boolean existeCupom(CupomCodigo cupom, EventoIdentificador evento);
 
-	CupomVenda buscarCupom(CupomCodigo cupom) throws NoSuchElementException;
+	CupomVenda buscarCupom(CupomCodigo cupom, EventoIdentificador evento) throws NoSuchElementException;
 }

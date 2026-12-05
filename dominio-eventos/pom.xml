@@ -14,6 +14,13 @@
 	<dependencies>
 		<dependency>
 			<groupId>${project.groupId}</groupId>
+			<artifactId>bilhetepass-dominio-vendas</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>${project.groupId}</groupId>
 			<artifactId>bilhetepass-dominio-compartilhado</artifactId>
 			<version>${project.version}</version>
 		</dependency>

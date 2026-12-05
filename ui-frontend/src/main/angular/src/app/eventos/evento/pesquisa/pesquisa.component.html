@@ -53,7 +53,8 @@
           <td>
             <div class="bp-acoes-linha">
               @if (autorizacoes()?.alterar) {
-              <a class="bp-link" [routerLink]="['/eventos/evento', projecao.identificador, 'alteracao']">Administrar lotes</a>
+              <a class="bp-link" [routerLink]="['/eventos/evento', projecao.identificador, 'oferta']">Gerenciar oferta</a>
+              <a class="bp-link" [routerLink]="['/eventos/evento', projecao.identificador, 'alteracao']">Editar evento</a>
               }
               @if (projecao.situacao === 'RASCUNHO') {
                 @if (autorizacoes()?.publicar) {
@@ -64,6 +65,7 @@
                 }
               }
               @if (projecao.situacao === 'PUBLICADO') {
+                <a class="bp-link" routerLink="/comunidade/publicacao/pesquisa" [queryParams]="{evento:projecao.identificador}">Comunidade</a>
                 @if (autorizacoes()?.reagendar) {
                 <button class="bp-link" type="button"
                   (click)="abrirReagendamento(projecao.identificador, projecao.inicio, projecao.termino)">Reagendar</button>

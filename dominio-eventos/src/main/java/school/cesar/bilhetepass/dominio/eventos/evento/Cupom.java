@@ -1,6 +1,7 @@
 package school.cesar.bilhetepass.dominio.eventos.evento;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -18,10 +19,22 @@ public final class Cupom implements IEntidade<CupomCodigo> {
 	private final Optional<BigDecimal> percentualDesconto;
 	private final int limiteDeUsos;
 	private final int usos;
+	private final boolean ativo;
 	private final Periodo vigencia;
 
 	public Cupom(CupomCodigo codigo, TipoDesconto tipoDesconto, Optional<Dinheiro> valorDesconto,
 			Optional<BigDecimal> percentualDesconto, int limiteDeUsos, Optional<Integer> usos, Periodo vigencia) {
+		this(codigo, tipoDesconto, valorDesconto, percentualDesconto, limiteDeUsos, usos, vigencia, true);
+	}
+
+	public static Cupom reconstituir(CupomCodigo codigo, TipoDesconto tipoDesconto, Optional<Dinheiro> valorDesconto,
+			Optional<BigDecimal> percentualDesconto, int limiteDeUsos, Optional<Integer> usos, Periodo vigencia, boolean ativo) {
+		return new Cupom(codigo, tipoDesconto, valorDesconto, percentualDesconto, limiteDeUsos, usos, vigencia, ativo);
+	}
+
+	private Cupom(CupomCodigo codigo, TipoDesconto tipoDesconto, Optional<Dinheiro> valorDesconto,
+			Optional<BigDecimal> percentualDesconto, int limiteDeUsos, Optional<Integer> usos, Periodo vigencia, boolean ativo) {
+		this.ativo = ativo;
 		this.codigo = Objects.requireNonNull(codigo);
 		this.tipoDesconto = Objects.requireNonNull(tipoDesconto);
 		this.valorDesconto = Objects.requireNonNull(valorDesconto);
@@ -50,12 +63,30 @@ public final class Cupom implements IEntidade<CupomCodigo> {
 	}
 
 	public boolean disponivel() {
-		return usos < limiteDeUsos;
+		return ativo && usos < limiteDeUsos;
+	}
+
+	public Cupom registrarUso(LocalDateTime instante) {
+		Objects.requireNonNull(instante);
+		Validate.validState(!instante.isBefore(vigencia.getInicio()) && instante.isBefore(vigencia.getFim()),
+				"Cupom fora da vigência");
+		Validate.validState(ativo, "Campanha desativada");
+		Validate.validState(usos < limiteDeUsos, LIMITE_ESGOTADO_MODELO, codigo);
+		return comHistorico(usos + 1, true);
 	}
 
 	@Override
 	public Optional<CupomCodigo> getIdentificador() {
 		return Optional.of(codigo);
+	}
+
+	Cupom comHistorico(int utilizados, boolean habilitado) {
+		return new Cupom(codigo, tipoDesconto, valorDesconto, percentualDesconto, limiteDeUsos,
+				Optional.of(utilizados), vigencia, habilitado);
+	}
+
+	public boolean isAtivo() {
+		return ativo;
 	}
 
 	public TipoDesconto getTipoDesconto() {

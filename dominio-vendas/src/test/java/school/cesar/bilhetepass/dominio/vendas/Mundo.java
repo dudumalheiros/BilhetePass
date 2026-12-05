@@ -132,9 +132,9 @@ public final class Mundo {
 			}
 			return encontrado;
 		});
-		when(eventoConsulta.existeCupom(any())).thenAnswer(chamada -> cupons.containsKey(chamada.getArgument(0).toString()));
-		when(eventoConsulta.buscarCupom(any())).thenAnswer(chamada -> cupons.get(chamada.getArgument(0).toString()));
-		when(categoriaConsulta.possuiAutorizacao(anyString(), anyString()))
+		when(eventoConsulta.existeCupom(any(), any())).thenAnswer(chamada -> cupons.containsKey(chamada.getArgument(0).toString()));
+		when(eventoConsulta.buscarCupom(any(), any())).thenAnswer(chamada -> cupons.get(chamada.getArgument(0).toString()));
+		when(categoriaConsulta.possuiAutorizacao(anyString(), anyString(), any(), any()))
 				.thenAnswer(chamada -> categoriasAutorizadas.contains((String) chamada.getArgument(1)));
 		when(eventoConsulta.buscarPeriodo(any())).thenAnswer(chamada -> periodo);
 		when(equipeConsulta.integraEquipe(anyString(), any()))

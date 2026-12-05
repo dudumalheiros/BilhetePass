@@ -21,9 +21,25 @@ BoundedContext eventos implements eventos {
 				Date inicio
 				Date termino
 				-SituacaoEvento situacao
+				-Collection<TipoIngresso> tipos
+				int cotaCortesias
+				int cortesiasEmitidas
 				-List<Lote> lotes
 				-List<Cupom> cupons
 
+				def void cadastrarTipo(TipoIngresso tipo);
+				def void alterarTipo(TipoIngresso tipo);
+				def void excluirTipo(String codigoTipo);
+				def void cadastrarLote(Lote lote, int capacidade);
+				def void alterarLote(Lote lote, int comprometidas, int capacidade);
+				def void encerrarLote(LoteIdentificador lote);
+				// Qualquer movimentação histórica impede a exclusão, inclusive reserva expirada.
+				def void excluirLote(LoteIdentificador lote, boolean possuiHistorico);
+				def void redistribuir(LoteIdentificador origem, LoteIdentificador destino, int quantidade, int comprometidas);
+				def void cadastrarCampanha(Cupom campanha);
+				def void alterarCampanha(Cupom campanha);
+				def void desativarCampanha(CupomCodigo codigo);
+				def void consumirCotaDeCortesia(int vagasDisponiveis);
 				def void publicar();
 				def void reagendar(Date novoInicio, Date novoTermino);
 				def void cancelar();
@@ -36,16 +52,23 @@ BoundedContext eventos implements eventos {
 					boolean existePorIdentificador(@EventoIdentificador identificador);
 					@Evento buscarPorIdentificador(@EventoIdentificador identificador);
 					@Lote buscarLotePorIdentificador(@LoteIdentificador identificador);
-					@Cupom buscarCupomPorCodigo(@CupomCodigo codigo);
+					@Cupom buscarCupomPorCodigo(@EventoIdentificador evento, @CupomCodigo codigo);
 					void alterar(@Evento agregado);
 					void excluir(@EventoIdentificador identificador);
 				}
 
 			}
 
+			ValueObject TipoIngresso {
+				String codigo
+				String nome
+			}
+
 			Entity Lote {
 				-LoteIdentificador identificador key
 				String nome
+				String codigoTipo
+				boolean encerrado
 				int quantidade
 				-Dinheiro preco
 				-Periodo vigencia
@@ -58,6 +81,7 @@ BoundedContext eventos implements eventos {
 				-TipoDesconto tipoDesconto
 				-Dinheiro valorDesconto
 				int percentualDesconto
+				boolean ativo
 				int limiteDeUsos
 				int usos
 				-Periodo vigencia
@@ -98,6 +122,33 @@ BoundedContext eventos implements eventos {
 
 			enum TipoDesconto {
 				VALOR, PERCENTUAL
+			}
+
+			// Estoque e histórico de vendas acessados por contrato, sem dependência cíclica.
+			Service IMovimentacaoOferta {
+				int contarComprometidas(@LoteIdentificador lote);
+				boolean possuiHistorico(@LoteIdentificador lote);
+				int vagasDisponiveis(@EventoIdentificador evento);
+				void emitirIngressoGratuito(@EventoIdentificador evento, String titular);
+			}
+
+			// A oferta integra Evento para que publicação e gestão usem os mesmos lotes.
+			// Comandos exigem organizador vinculado ao evento. Redistribuição e emissão
+			// de cortesia persistem todos os efeitos de cada operação atomicamente.
+			Service OfertaDeIngressosServico {
+				@Evento consultar(@EventoIdentificador evento);
+				void cadastrarTipo(@EventoIdentificador evento, @TipoIngresso tipo);
+				void alterarTipo(@EventoIdentificador evento, @TipoIngresso tipo);
+				void excluirTipo(@EventoIdentificador evento, String codigoTipo);
+				void cadastrarLote(@EventoIdentificador evento, @Lote lote);
+				void alterarLote(@EventoIdentificador evento, @Lote lote);
+				void excluirLote(@EventoIdentificador evento, @LoteIdentificador lote);
+				void encerrarLote(@EventoIdentificador evento, @LoteIdentificador lote);
+				void redistribuir(@EventoIdentificador evento, @LoteIdentificador origem, @LoteIdentificador destino, int quantidade);
+				void cadastrarCampanha(@EventoIdentificador evento, @Cupom campanha);
+				void alterarCampanha(@EventoIdentificador evento, @Cupom campanha);
+				void desativarCampanha(@EventoIdentificador evento, @CupomCodigo codigo);
+				void emitirCortesia(@EventoIdentificador evento, String titular);
 			}
 
 			Service EventoServico {

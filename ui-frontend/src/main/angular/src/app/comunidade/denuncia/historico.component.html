@@ -1,0 +1,50 @@
+<main class="bp-pagina">
+  @let d = dados().detalhe.agregado;
+  <a routerLink="/comunidade/denuncia/pesquisa">Voltar às denúncias</a>
+  <h1 class="bp-titulo">Denúncia #{{ d.identificador }}</h1>
+  <section class="bp-card">
+    <h2>Publicação denunciada</h2>
+    <p>{{ dados().publicacao.texto }}</p>
+    <p>{{ d.denunciante }} · {{ d.motivo }}</p>
+    <strong>{{ d.decisao || 'Aguardando análise' }}</strong>
+  </section>
+  @if (!d.decisao || (d.decisao === 'OCULTAR' && !dados().publicacao.presencaRevertida)) {
+    <section class="bp-card">
+      <h2>{{ d.decisao ? 'Restaurar publicação' : 'Analisar denúncia' }}</h2>
+      <form #f="ngForm" (ngSubmit)="decidir()">
+        @if (!d.decisao) {
+          <label
+            >Decisão<select class="bp-entrada" name="acao" [(ngModel)]="acao" required>
+              <option value="MANTER">Manter publicação</option>
+              <option value="OCULTAR">Ocultar publicação</option>
+            </select></label
+          >
+        }
+        <label
+          >Justificativa<input
+            class="bp-entrada"
+            name="motivo"
+            type="text"
+            [(ngModel)]="motivo"
+            required /></label
+        ><button class="bp-btn bp-btn-primario" [disabled]="f.invalid || ocupado()">
+          Registrar decisão
+        </button>
+      </form>
+    </section>
+  }
+  <section class="bp-card">
+    <h2>Histórico da publicação</h2>
+    @for (h of dados().publicacao.historico; track $index) {
+      <article>
+        <strong>{{ h.acao }}</strong> · {{ h.responsavel }} · {{ h.instante | date: 'short' }}
+        <p>{{ h.motivo }}</p>
+      </article>
+    } @empty {
+      <p>Nenhuma decisão registrada.</p>
+    }
+  </section>
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+</main>

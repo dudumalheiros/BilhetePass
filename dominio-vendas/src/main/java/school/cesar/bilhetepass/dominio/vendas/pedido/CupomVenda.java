@@ -18,11 +18,19 @@ public final class CupomVenda implements IObjetoValor {
 	private final TipoDesconto tipo;
 	private final BigDecimal valor;
 	private final boolean ativo;
+	private final Instant inicio;
 	private final Instant validade;
 	private final int usosDisponiveis;
 
 	public CupomVenda(CupomCodigo codigo, TipoDesconto tipo, BigDecimal valor, boolean ativo, Instant validade,
 			int usosDisponiveis) {
+		this(codigo, tipo, valor, ativo, Instant.MIN, validade, usosDisponiveis);
+	}
+
+	public CupomVenda(CupomCodigo codigo, TipoDesconto tipo, BigDecimal valor, boolean ativo, Instant inicio,
+			Instant validade, int usosDisponiveis) {
+		this.inicio = Objects.requireNonNull(inicio);
+		Validate.isTrue(inicio.isBefore(validade), "Período de campanha inválido");
 		this.codigo = Objects.requireNonNull(codigo);
 		this.tipo = Objects.requireNonNull(tipo);
 		this.valor = Objects.requireNonNull(valor);
@@ -45,7 +53,7 @@ public final class CupomVenda implements IObjetoValor {
 	public boolean isVigente(Instant agora) {
 		Objects.requireNonNull(agora);
 
-		return agora.isBefore(validade);
+		return !agora.isBefore(inicio) && agora.isBefore(validade);
 	}
 
 	public CupomCodigo getCodigo() {
@@ -82,12 +90,12 @@ public final class CupomVenda implements IObjetoValor {
 		}
 		var outro = (CupomVenda) objeto;
 		return codigo.equals(outro.codigo) && tipo == outro.tipo && valor.compareTo(outro.valor) == 0
-				&& ativo == outro.ativo && validade.equals(outro.validade)
+				&& ativo == outro.ativo && inicio.equals(outro.inicio) && validade.equals(outro.validade)
 				&& usosDisponiveis == outro.usosDisponiveis;
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(codigo, tipo, valor.stripTrailingZeros(), ativo, validade, usosDisponiveis);
+		return Objects.hash(codigo, tipo, valor.stripTrailingZeros(), ativo, inicio, validade, usosDisponiveis);
 	}
 }

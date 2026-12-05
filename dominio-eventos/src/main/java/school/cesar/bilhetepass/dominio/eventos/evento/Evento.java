@@ -1,7 +1,9 @@
 package school.cesar.bilhetepass.dominio.eventos.evento;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -29,11 +31,33 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 	private final SituacaoEvento situacao;
 	private final List<Lote> lotes;
 	private final List<Cupom> cupons;
+	private final List<TipoIngresso> tipos;
+	private final int cotaCortesias;
+	private final int cortesiasEmitidas;
 
 	public Evento(EventoIdentificador identificador, String nome, String descricao, CategoriaEvento categoria,
 			ClassificacaoEtaria classificacaoEtaria, LocalIdentificador local, LocalDateTime inicio,
 			LocalDateTime termino, Optional<SituacaoEvento> situacao, Optional<List<Lote>> lotes,
 			Optional<List<Cupom>> cupons) {
+		this(identificador, nome, descricao, categoria, classificacaoEtaria, local, inicio, termino, situacao, lotes,
+				cupons, lotes.orElse(List.of()).stream().map(Lote::getCodigoTipo).distinct()
+						.map(codigo -> new TipoIngresso(codigo, codigo)).toList(), 0, 0);
+	}
+
+	public static Evento reconstituir(EventoIdentificador identificador, String nome, String descricao, CategoriaEvento categoria,
+			ClassificacaoEtaria classificacaoEtaria, LocalIdentificador local, LocalDateTime inicio,
+			LocalDateTime termino, Optional<SituacaoEvento> situacao, Optional<List<Lote>> lotes,
+			Optional<List<Cupom>> cupons, List<TipoIngresso> tipos, int cotaCortesias, int cortesiasEmitidas) {
+		return new Evento(identificador, nome, descricao, categoria, classificacaoEtaria, local, inicio, termino, situacao, lotes, cupons, tipos, cotaCortesias, cortesiasEmitidas);
+	}
+
+	private Evento(EventoIdentificador identificador, String nome, String descricao, CategoriaEvento categoria,
+			ClassificacaoEtaria classificacaoEtaria, LocalIdentificador local, LocalDateTime inicio,
+			LocalDateTime termino, Optional<SituacaoEvento> situacao, Optional<List<Lote>> lotes,
+			Optional<List<Cupom>> cupons, List<TipoIngresso> tipos, int cotaCortesias, int cortesiasEmitidas) {
+		this.tipos = List.copyOf(tipos);
+		this.cotaCortesias = cotaCortesias;
+		this.cortesiasEmitidas = cortesiasEmitidas;
 		this.identificador = Objects.requireNonNull(identificador);
 		this.nome = Validate.notBlank(nome, "Nome do evento em branco");
 		this.descricao = Objects.requireNonNull(descricao);
@@ -52,7 +76,7 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 	public Evento alterar(String nome, String descricao, CategoriaEvento categoria,
 			ClassificacaoEtaria classificacaoEtaria) {
 		return new Evento(identificador, nome, descricao, categoria, classificacaoEtaria, local, inicio, termino,
-				Optional.of(situacao), Optional.of(lotes), Optional.of(cupons));
+				Optional.of(situacao), Optional.of(lotes), Optional.of(cupons), tipos, cotaCortesias, cortesiasEmitidas);
 	}
 
 	public Evento publicar(LocalDateTime agora, int capacidadeDoLocal) {
@@ -79,7 +103,7 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 		}
 
 		return new Evento(identificador, nome, descricao, categoria, classificacaoEtaria, local, novoInicio,
-				novoTermino, Optional.of(situacao), Optional.of(lotes), Optional.of(cupons));
+				novoTermino, Optional.of(situacao), Optional.of(lotes), Optional.of(cupons), tipos, cotaCortesias, cortesiasEmitidas);
 	}
 
 	public Evento cancelar() {
@@ -109,7 +133,7 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 
 	private Evento comSituacao(SituacaoEvento novaSituacao) {
 		return new Evento(identificador, nome, descricao, categoria, classificacaoEtaria, local, inicio, termino,
-				Optional.of(novaSituacao), Optional.of(lotes), Optional.of(cupons));
+				Optional.of(novaSituacao), Optional.of(lotes), Optional.of(cupons), tipos, cotaCortesias, cortesiasEmitidas);
 	}
 
 	@Override
@@ -147,6 +171,107 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 
 	public SituacaoEvento getSituacao() {
 		return situacao;
+	}
+
+	public List<TipoIngresso> getTipos() {
+		return tipos;
+	}
+
+	public int getCotaCortesias() {
+		return cotaCortesias;
+	}
+
+	public int getCortesiasEmitidas() {
+		return cortesiasEmitidas;
+	}
+
+	private Evento oferta(List<TipoIngresso> novosTipos, List<Lote> novosLotes, List<Cupom> campanhas, int cota, int emitidas) {
+		return new Evento(identificador, nome, descricao, categoria, classificacaoEtaria, local, inicio, termino,
+				Optional.of(situacao), Optional.of(novosLotes), Optional.of(campanhas), novosTipos, cota, emitidas);
+	}
+
+	Evento comTipo(TipoIngresso tipo, boolean alterar) {
+		var lista = new ArrayList<>(tipos);
+		boolean existe = lista.removeIf(t -> t.codigo().equals(tipo.codigo()));
+		Validate.validState(existe == alterar, "Cadastro de tipo incompatível com a operação");
+		lista.add(tipo);
+		return oferta(lista, lotes, cupons, cotaCortesias, cortesiasEmitidas);
+	}
+
+	Evento semTipo(String codigo) {
+		Validate.validState(lotes.stream().noneMatch(l -> l.getCodigoTipo().equals(codigo)), "O tipo ainda possui lotes");
+		var lista = new ArrayList<>(tipos);
+		if (!lista.removeIf(t -> t.codigo().equals(codigo))) throw new NoSuchElementException("Tipo inexistente");
+		return oferta(lista, lotes, cupons, cotaCortesias, cortesiasEmitidas);
+	}
+
+	Evento comLote(Lote novo, boolean alterar, int comprometidas, int capacidade) {
+		Validate.isTrue(novo.getVigencia().getInicio().isBefore(novo.getVigencia().getFim()), "Período vazio");
+		Validate.validState(tipos.stream().anyMatch(t -> t.codigo().equals(novo.getCodigoTipo())), "Tipo inexistente");
+		Validate.validState(novo.getQuantidade() >= comprometidas, "Há unidades comprometidas");
+		var lista = new ArrayList<>(lotes);
+		var anterior = lista.stream().filter(l -> l.getIdentificador().equals(novo.getIdentificador())).findFirst();
+		Validate.validState(anterior.isPresent() == alterar, "Cadastro de lote incompatível com a operação");
+		anterior.ifPresent(lista::remove);
+		lista.add(anterior.filter(Lote::isEncerrado).isPresent() ? novo.encerrar() : novo);
+		Validate.validState(lista.stream().mapToLong(Lote::getQuantidade).sum() <= capacidade, "Capacidade excedida");
+		return oferta(tipos, lista, cupons, cotaCortesias, cortesiasEmitidas);
+	}
+
+	private Lote lote(LoteIdentificador id) {
+		return lotes.stream().filter(l -> l.getIdentificador().orElseThrow().equals(id)).findFirst().orElseThrow();
+	}
+
+	Evento encerrarLote(LoteIdentificador id) {
+		var atual = lote(id);
+		var lista = new ArrayList<>(lotes);
+		lista.set(lista.indexOf(atual), atual.encerrar());
+		return oferta(tipos, lista, cupons, cotaCortesias, cortesiasEmitidas);
+	}
+
+	Evento excluirLote(LoteIdentificador id, boolean possuiHistorico) {
+		var atual = lote(id);
+		Validate.validState(!possuiHistorico, "Lote com histórico só pode ser encerrado");
+		var lista = new ArrayList<>(lotes);
+		lista.remove(atual);
+		return oferta(tipos, lista, cupons, cotaCortesias, cortesiasEmitidas);
+	}
+
+	Evento redistribuir(LoteIdentificador origem, LoteIdentificador destino, int quantidade, int comprometidas) {
+		Validate.isTrue(quantidade > 0 && !origem.equals(destino), "Informe lotes distintos e quantidade positiva");
+		var de = lote(origem);
+		var para = lote(destino);
+		Validate.validState(quantidade <= de.getQuantidade() - comprometidas, "Saldo livre insuficiente");
+		var lista = new ArrayList<>(lotes);
+		lista.set(lista.indexOf(de), de.comQuantidade(de.getQuantidade() - quantidade));
+		lista.set(lista.indexOf(para), para.comQuantidade(Math.addExact(para.getQuantidade(), quantidade)));
+		return oferta(tipos, lista, cupons, cotaCortesias, cortesiasEmitidas);
+	}
+
+	Evento comCampanha(Cupom nova, boolean alterar) {
+		var anterior = cupons.stream().filter(c -> c.getIdentificador().equals(nova.getIdentificador())).findFirst();
+		Validate.validState(anterior.isPresent() == alterar, "Código de campanha incompatível com a operação");
+		var lista = new ArrayList<>(cupons);
+		anterior.ifPresent(lista::remove);
+		lista.add(nova.comHistorico(anterior.map(Cupom::getUsos).orElse(0), anterior.map(Cupom::isAtivo).orElse(true)));
+		return oferta(tipos, lotes, lista, cotaCortesias, cortesiasEmitidas);
+	}
+
+	Evento desativarCampanha(CupomCodigo codigo) {
+		var cupom = cupons.stream().filter(c -> c.getIdentificador().orElseThrow().equals(codigo)).findFirst().orElseThrow();
+		var lista = new ArrayList<>(cupons);
+		lista.set(lista.indexOf(cupom), cupom.comHistorico(cupom.getUsos(), false));
+		return oferta(tipos, lotes, lista, cotaCortesias, cortesiasEmitidas);
+	}
+
+	Evento comCota(int cota) {
+		Validate.isTrue(cota >= cortesiasEmitidas, "Cota inferior às cortesias já emitidas");
+		return oferta(tipos, lotes, cupons, cota, cortesiasEmitidas);
+	}
+
+	Evento consumirCortesia(int vagasDisponiveis) {
+		Validate.validState(vagasDisponiveis > 0 && cotaCortesias > cortesiasEmitidas, "Sem vaga ou cota para cortesia");
+		return oferta(tipos, lotes, cupons, cotaCortesias, cortesiasEmitidas + 1);
 	}
 
 	public List<Lote> getLotes() {

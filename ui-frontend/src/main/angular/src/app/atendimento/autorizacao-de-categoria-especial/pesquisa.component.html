@@ -1,0 +1,89 @@
+<main class="bp-pagina">
+  <h1 class="bp-titulo">Categoria especial</h1>
+  <fieldset [disabled]="ocupado()">
+    <section class="bp-card">
+      <h2>Solicitar autorização</h2>
+      <form #f="ngForm" (ngSubmit)="solicitar()">
+        <label>Evento (código)
+          <select class="bp-entrada" name="evento" [(ngModel)]="evento" required>
+            <option value="" disabled>Selecione um evento</option>
+            @for (e of eventos; track e.identificador) {
+              <option [value]="e.identificador">{{ e.identificador }}</option>
+            }
+          </select>
+        </label>
+        @if (!eventos.length) { <p>Nenhum evento publicado disponível.</p> }
+        <label
+          >Categoria do ingresso<input
+            class="bp-entrada"
+            name="categoria"
+            type="text"
+            [(ngModel)]="categoria"
+            required /></label
+        ><label
+          >Referência do comprovante<input
+            class="bp-entrada"
+            name="comprovante"
+            type="text"
+            [(ngModel)]="comprovante"
+            required
+            placeholder="Número de protocolo ou referência do documento" /></label
+        ><button class="bp-btn bp-btn-primario" [disabled]="f.invalid || ocupado()">
+          Enviar para análise
+        </button>
+      </form>
+    </section>
+  </fieldset>
+  <section class="bp-card">
+    <h2>Solicitações</h2>
+    @for (s of dados().resultado.projecoes; track s.identificador) {
+      <article>
+        <a
+          [routerLink]="[
+            '/atendimento/autorizacao-de-categoria-especial',
+            s.identificador,
+            'alteracao',
+          ]"
+          >{{ s.categoria }} · {{ s.evento }}</a
+        >
+        <p>
+          {{ s.comprador }} ·
+          {{
+            s.situacao === 'EM_ANALISE'
+              ? 'Em análise'
+              : s.situacao === 'APROVADA'
+                ? 'Aprovada'
+                : 'Recusada'
+          }}
+        </p>
+        @if (s.vencimento) {
+          <p>Validade até {{ s.vencimento | date: 'short' }}</p>
+        }
+      </article>
+    } @empty {
+      <p>Nenhuma solicitação encontrada.</p>
+    }
+    <nav class="paginas" aria-label="Paginação">
+      <button
+        class="bp-btn"
+        [disabled]="dados().consulta.indicePagina === 0"
+        (click)="pagina(dados().consulta.indicePagina - 1)"
+      >
+        Anterior</button
+      ><span>Página {{ dados().consulta.indicePagina + 1 }}</span
+      ><button
+        class="bp-btn"
+        [disabled]="
+          (dados().consulta.indicePagina + 1) * dados().consulta.tamanhoPagina >=
+          dados().resultado.total
+        "
+        (click)="pagina(dados().consulta.indicePagina + 1)"
+      >
+        Próxima
+      </button>
+    </nav>
+  </section>
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+</main>

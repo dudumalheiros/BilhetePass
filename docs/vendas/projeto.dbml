@@ -20,7 +20,8 @@ Table ING_INGRESSO {
   ING_ID bigint [pk, increment]
   PED_ID bigint [not null]
   ING_IX integer [not null, note: 'Índice do ingresso na lista de ingressos do pedido']
-  LOT_ID varchar(40) [not null, note: 'Lote do subdomínio eventos']
+  LOT_ID varchar(40) [note: 'Obrigatório para ingresso de venda. A cortesia ocupa uma vaga do evento do pedido.']
+  ING_CORTESIA boolean [not null, default: false]
   ING_CATEGORIA varchar(40) [null, note: 'Categoria especial, como a meia-entrada']
   ING_PRECO decimal(10,2) [not null, note: 'Preço do lote vigente na reserva, já com o desconto de categoria']
   ING_TITULAR_NM varchar(100) [null]
@@ -28,6 +29,10 @@ Table ING_INGRESSO {
   ING_CODIGO_VALIDACAO varchar(40) [null, note: 'Preenchido na emissão']
   ING_INVALIDO boolean [not null, note: 'Verdadeiro quando o ingresso foi cancelado ou invalidado e a unidade voltou ao lote']
   ING_SITUACAO varchar(20) [not null, default: 'VALIDO', note: 'VALIDO, UTILIZADO, CANCELADO ou INVALIDADO']
+
+  checks {
+    `("ING_CORTESIA" AND "ING_PRECO" = 0 AND "ING_TITULAR_NM" IS NOT NULL) OR (NOT "ING_CORTESIA" AND "LOT_ID" IS NOT NULL)`
+  }
 
   indexes {
     (PED_ID, ING_IX) [unique]

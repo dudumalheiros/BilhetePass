@@ -1,5 +1,9 @@
 package school.cesar.bilhetepass.ui.backend.seguranca;
 
+import school.cesar.bilhetepass.dominio.atendimento.autorizacaodecategoriaespecial.AutorizacaoDeCategoriaEspecialServico;
+import school.cesar.bilhetepass.dominio.comunidade.publicacao.PublicacaoServico;
+import school.cesar.bilhetepass.dominio.comunidade.denuncia.DenunciaServico;
+
 import java.util.Objects;
 import java.util.Optional;
 
@@ -17,15 +21,24 @@ import school.cesar.bilhetepass.dominio.vendas.pedido.PedidoServico;
 @RestController
 @RequestMapping(Backend.PREFIXO + "autenticacao")
 public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
+	private final AutorizacaoDeCategoriaEspecialServico autorizacaoDeCategoriaEspecial;
+	private final PublicacaoServico publicacao;
+	private final DenunciaServico denuncia;
 	private final EventoServico eventoServico;
 	private final ChamadoServico chamadoServico;
 	private final PedidoServico pedidoServico;
 	private final FilaEsperaServico filaEsperaServico;
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, EventoServico eventoServico,
-			ChamadoServico chamadoServico, PedidoServico pedidoServico, FilaEsperaServico filaEsperaServico) {
+			ChamadoServico chamadoServico, PedidoServico pedidoServico, FilaEsperaServico filaEsperaServico,
+			AutorizacaoDeCategoriaEspecialServico autorizacaoDeCategoriaEspecial,
+			PublicacaoServico publicacao,
+			DenunciaServico denuncia) {
 		super(segurancaServico);
 
+		this.autorizacaoDeCategoriaEspecial = Objects.requireNonNull(autorizacaoDeCategoriaEspecial);
+		this.publicacao = Objects.requireNonNull(publicacao);
+		this.denuncia = Objects.requireNonNull(denuncia);
 		this.eventoServico = Objects.requireNonNull(eventoServico);
 		this.chamadoServico = Objects.requireNonNull(chamadoServico);
 		this.pedidoServico = Objects.requireNonNull(pedidoServico);
@@ -40,6 +53,9 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		var pedido = pedidoServico.criarAutorizacoes(Optional.empty());
 		var filaEspera = filaEsperaServico.criarAutorizacoes(Optional.empty());
 
-		return new AutenticacaoRecurso(segurancaServico.getUsuario(), evento, chamado, pedido, filaEspera);
+		return new AutenticacaoRecurso(segurancaServico.getUsuario(), evento, chamado, pedido, filaEspera,
+				autorizacaoDeCategoriaEspecial.criarAutorizacoes(Optional.empty()),
+				publicacao.criarAutorizacoes(Optional.empty()),
+				denuncia.criarAutorizacoes(Optional.empty()));
 	}
 }

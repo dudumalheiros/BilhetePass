@@ -28,6 +28,7 @@ Plataforma de venda de ingressos para eventos
 - D5 1.0.0-SNAPSHOT
 
 ## Subdomínios
+- comunidade: Perguntas, respostas, avaliações e moderação por evento
 - atendimento (subdomínio de suporte): Chamados, reembolsos e autorizações de categoria especial
 - eventos (subdomínio principal): Publicação de eventos, tipos de ingresso, lotes, cupons e cortesias
 - vendas (subdomínio principal): Reserva, pedido, pagamento e emissão de ingressos

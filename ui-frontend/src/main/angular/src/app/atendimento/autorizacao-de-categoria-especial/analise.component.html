@@ -1,0 +1,56 @@
+<main class="bp-pagina">
+  @let s = dados().detalhe.agregado;
+  <a routerLink="/atendimento/autorizacao-de-categoria-especial/pesquisa"
+    >Voltar às solicitações</a
+  >
+  <h1 class="bp-titulo">Solicitação {{ s.identificador }}</h1>
+  <section class="bp-card">
+    <h2>{{ s.categoria }} · {{ s.evento }}</h2>
+    <p>Comprador: {{ s.comprador }}</p>
+    <p>Comprovante: {{ s.referenciaComprovante }}</p>
+    @if (s.decisao; as d) {
+      @if (d.vigencia; as v) {
+        <strong>Aprovada</strong>
+        <p>Válida de {{ v.inicio | date: 'short' }} até {{ v.vencimento | date: 'short' }}.</p>
+        <a
+          routerLink="/vendas/pedido/comprar"
+          [queryParams]="{ evento: s.evento, categoria: s.categoria }"
+          >Reservar com esta categoria</a
+        >
+      } @else {
+        <strong>Recusada</strong>
+        <p>{{ d.motivoRecusa }}</p>
+      }
+      <p>Decisão de {{ d.responsavel }}</p>
+    } @else {
+      <strong>Em análise</strong>
+    }
+  </section>
+  @if (!s.decisao && dados().permissoes.equipe) {
+    <fieldset [disabled]="ocupado()">
+      <section class="bp-card">
+        <h2>Aprovar autorização</h2>
+        <p>A autorização vale a partir da aprovação até o término do evento.</p>
+        <button type="button" class="bp-btn bp-btn-primario" (click)="aprovar()" [disabled]="ocupado()">Aprovar</button>
+      </section>
+      <section class="bp-card">
+        <h2>Recusar solicitação</h2>
+        <form #rec="ngForm" (ngSubmit)="recusar()">
+          <label
+            >Motivo da recusa<input
+              class="bp-entrada"
+              name="motivo"
+              type="text"
+              [(ngModel)]="motivo"
+              required /></label
+          ><button class="bp-btn bp-btn-primario" [disabled]="rec.invalid || ocupado()">
+            Recusar
+          </button>
+        </form>
+      </section>
+    </fieldset>
+  }
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+</main>

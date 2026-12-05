@@ -59,6 +59,10 @@
       </tbody>
     </table>
 
+    <label class="bp-campo">Categoria especial da reserva (opcional)
+      <input class="bp-entrada" name="categoria" [ngModel]="categoria()" (ngModelChange)="categoria.set($event)" placeholder="Categoria aprovada para este evento">
+    </label>
+    <a class="bp-link" routerLink="/atendimento/autorizacao-de-categoria-especial/pesquisa" [queryParams]="{evento:evento()}">Consultar ou solicitar autorização</a>
     <div class="bp-acoes" style="margin-top: 1.5rem">
       <button class="bp-btn bp-btn-primario" type="button" [disabled]="totalIngressos() === 0 || enviando()"
         (click)="reservar()">

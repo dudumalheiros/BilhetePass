@@ -1,0 +1,13 @@
+package school.cesar.bilhetepass.aplicacao.atendimento.autorizacaodecategoriaespecial;
+
+import dev.sauloaraujo.d5.framework.aplicacao.impl.AgregadoAplicacaoServicoAbstrato;
+import school.cesar.bilhetepass.dominio.atendimento.autorizacaodecategoriaespecial.*;
+import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
+import school.cesar.bilhetepass.aplicacao.atendimento.autorizacaodecategoriaespecial.spi.IAutorizacaoDeCategoriaEspecialAplicacaoRepositorio;
+
+public final class AutorizacaoDeCategoriaEspecialAplicacaoServico extends AgregadoAplicacaoServicoAbstrato<
+		AutorizacaoIdentificador, AutorizacaoDeCategoriaEspecial, AgregadoAutorizacoes<AutorizacaoDeCategoriaEspecial>, AutorizacaoDeCategoriaEspecialProjecao, AutorizacaoDeCategoriaEspecialConsulta> {
+	public AutorizacaoDeCategoriaEspecialAplicacaoServico(IAutorizacaoDeCategoriaEspecialAplicacaoRepositorio repositorio, AutorizacaoDeCategoriaEspecialServico servico) {
+		super(repositorio, servico);
+	}
+}

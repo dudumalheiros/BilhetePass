@@ -1,6 +1,8 @@
 package school.cesar.bilhetepass.ui.backend.eventos.evento;
 
 import java.util.List;
+import school.cesar.bilhetepass.dominio.eventos.evento.*;
+import school.cesar.bilhetepass.dominio.Dinheiro;
 import java.util.Objects;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,12 +29,14 @@ import school.cesar.bilhetepass.dominio.eventos.evento.EventoServico;
 public class EventoControlador extends
 		AgregadoControladorAbstrato<EventoIdentificador, Evento, EventoAutorizacoes, EventoProjecao, EventoConsulta> {
 	private final EventoServico servico;
+	private final OfertaDeIngressosServico oferta;
 	private final ILocalAplicacaoRepositorio locais;
 
 	public EventoControlador(EventoServico servico, EventoAplicacaoServico servicoAplicacao,
-			ILocalAplicacaoRepositorio locais) {
+			ILocalAplicacaoRepositorio locais, OfertaDeIngressosServico oferta) {
 		super(servico, servicoAplicacao);
 
+		this.oferta = Objects.requireNonNull(oferta);
 		this.servico = Objects.requireNonNull(servico);
 		this.locais = Objects.requireNonNull(locais);
 	}
@@ -63,5 +67,107 @@ public class EventoControlador extends
 		Objects.requireNonNull(identificador);
 
 		servico.cancelar(identificador);
+	}
+
+	@Override
+	public void alterar(@PathVariable EventoIdentificador identificador, @RequestBody Evento recebido) {
+		org.apache.commons.lang3.Validate.isTrue(recebido.getIdentificador().orElseThrow().equals(identificador),
+				"O identificador do caminho difere do identificador do evento");
+		var atual = servico.buscar(identificador);
+		var metadados = Evento.reconstituir(identificador, recebido.getNome(), recebido.getDescricao(),
+				recebido.getCategoria(), recebido.getClassificacaoEtaria(), recebido.getLocal(),
+				recebido.getInicio(), recebido.getTermino(), java.util.Optional.of(recebido.getSituacao()),
+				java.util.Optional.of(atual.getLotes()), java.util.Optional.of(atual.getCupons()), atual.getTipos(),
+				atual.getCotaCortesias(), atual.getCortesiasEmitidas());
+		super.alterar(identificador, metadados);
+	}
+
+	public record LoteRecurso(String codigoTipo, LoteIdentificador identificador, String nome,
+			int quantidade, Dinheiro preco, Periodo vigencia) {
+		Lote lote() {
+			return Lote.doTipo(codigoTipo, identificador, nome, quantidade, preco, vigencia);
+		}
+	}
+	public record Campanha(CupomCodigo codigo, TipoDesconto tipoDesconto,
+			java.util.Optional<Dinheiro> valorDesconto, java.util.Optional<java.math.BigDecimal> percentualDesconto,
+			int limiteDeUsos, Periodo vigencia) {
+		Cupom cupom() {
+			return new Cupom(codigo, tipoDesconto, valorDesconto, percentualDesconto, limiteDeUsos,
+					java.util.Optional.empty(), vigencia);
+		}
+	}
+
+	public record Redistribuicao(LoteIdentificador origem, LoteIdentificador destino, int quantidade) {}
+	public record Cota(int quantidade) {}
+	public record Cortesia(String titular) {}
+
+	@GetMapping("{id}/oferta")
+	public Evento consultarOferta(@PathVariable EventoIdentificador id) {
+		return oferta.consultar(id);
+	}
+
+	@PostMapping("{id}/oferta/tipos/cadastrar")
+	public void cadastrarTipo(@PathVariable EventoIdentificador id, @RequestBody TipoIngresso r) {
+		oferta.cadastrarTipo(id, r);
+	}
+
+	@PostMapping("{id}/oferta/tipos/alterar")
+	public void alterarTipo(@PathVariable EventoIdentificador id, @RequestBody TipoIngresso r) {
+		oferta.alterarTipo(id, r);
+	}
+
+	@PostMapping("{id}/oferta/tipos/{codigo}/excluir")
+	public void excluirTipo(@PathVariable EventoIdentificador id, @PathVariable String codigo) {
+		oferta.excluirTipo(id, codigo);
+	}
+
+	@PostMapping("{id}/oferta/lotes/cadastrar")
+	public void cadastrarLote(@PathVariable EventoIdentificador id, @RequestBody LoteRecurso r) {
+		oferta.cadastrarLote(id, r.lote());
+	}
+
+	@PostMapping("{id}/oferta/lotes/alterar")
+	public void alterarLote(@PathVariable EventoIdentificador id, @RequestBody LoteRecurso r) {
+		oferta.alterarLote(id, r.lote());
+	}
+
+	@PostMapping("{id}/oferta/lotes/{lote}/encerrar")
+	public void encerrarLote(@PathVariable EventoIdentificador id, @PathVariable LoteIdentificador lote) {
+		oferta.encerrarLote(id, lote);
+	}
+
+	@PostMapping("{id}/oferta/lotes/{lote}/excluir")
+	public void excluirLote(@PathVariable EventoIdentificador id, @PathVariable LoteIdentificador lote) {
+		oferta.excluirLote(id, lote);
+	}
+
+	@PostMapping("{id}/oferta/lotes/redistribuir")
+	public void redistribuir(@PathVariable EventoIdentificador id, @RequestBody Redistribuicao r) {
+		oferta.redistribuir(id, r.origem(), r.destino(), r.quantidade());
+	}
+
+	@PostMapping("{id}/oferta/campanhas/cadastrar")
+	public void cadastrarCampanha(@PathVariable EventoIdentificador id, @RequestBody Campanha r) {
+		oferta.cadastrarCampanha(id, r.cupom());
+	}
+
+	@PostMapping("{id}/oferta/campanhas/alterar")
+	public void alterarCampanha(@PathVariable EventoIdentificador id, @RequestBody Campanha r) {
+		oferta.alterarCampanha(id, r.cupom());
+	}
+
+	@PostMapping("{id}/oferta/campanhas/{codigo}/desativar")
+	public void desativarCampanha(@PathVariable EventoIdentificador id, @PathVariable CupomCodigo codigo) {
+		oferta.desativarCampanha(id, codigo);
+	}
+
+	@PostMapping("{id}/oferta/cortesias/cota")
+	public void definirCota(@PathVariable EventoIdentificador id, @RequestBody Cota r) {
+		oferta.definirCota(id, r.quantidade());
+	}
+
+	@PostMapping("{id}/oferta/cortesias/emitir")
+	public void emitirCortesia(@PathVariable EventoIdentificador id, @RequestBody Cortesia r) {
+		oferta.emitirCortesia(id, r.titular());
 	}
 }

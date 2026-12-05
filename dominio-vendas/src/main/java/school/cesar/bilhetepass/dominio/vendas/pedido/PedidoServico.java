@@ -131,7 +131,7 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 		var ingressos = new ArrayList<PedidoIngresso>();
 		for (var selecao : selecoes) {
 			selecao.getCategoria().ifPresent(categoria -> Validate.validState(
-					categoriaEspecialConsulta.possuiAutorizacao(comprador, categoria),
+					categoriaEspecialConsulta.possuiAutorizacao(comprador, categoria, eventos.getFirst(), agora),
 					CATEGORIA_NAO_AUTORIZADA_MODELO, categoria));
 			var lote = Objects.requireNonNull(lotes.get(selecao.getLote()));
 			for (var i = 0; i < selecao.getQuantidade(); i++) {
@@ -165,10 +165,13 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 
 		validarAutorizacao(Optional.of(identificador), PedidoAutorizacoes::getAplicarCupom);
 		validarExistencia(identificador);
-		validarExistencia(eventoConsulta::existeCupom, cupom, CUPOM_INEXISTENTE_MODELO);
+		var pedido = repositorio.buscarPorIdentificador(identificador);
+		validarExistencia(c -> eventoConsulta.existeCupom(c, pedido.getEvento()), cupom, CUPOM_INEXISTENTE_MODELO);
 
-		var cupomVenda = eventoConsulta.buscarCupom(cupom);
-		return gravar(identificador, pedido -> pedido.aplicarCupom(cupomVenda, relogio.instant()));
+		var cupomVenda = eventoConsulta.buscarCupom(cupom, pedido.getEvento());
+		var atualizado = pedido.aplicarCupom(cupomVenda, relogio.instant());
+		repositorio.alterar(atualizado);
+		return atualizado;
 	}
 
 	public Pedido pagarComCartao(PedidoIdentificador identificador) {

@@ -33,6 +33,7 @@
 		<module>dominio-atendimento</module>
 		<module>dominio-eventos</module>
 		<module>dominio-vendas</module>
+		<module>dominio-comunidade</module>
 		<module>aplicacao</module>
 		<module>infraestrutura</module>
 		<module>ui-backend</module>

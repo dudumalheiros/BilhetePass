@@ -15,6 +15,15 @@ public interface IPedidoRepositorioJpa extends JpaRepository<PedidoJpa, Long> {
 			""")
 	int contarUnidadesComprometidas(String lote);
 
+	@Query("select count(i) > 0 from PedidoJpa p join p.ingressos i join i.checkins c where p.evento=:evento and lower(i.titularContato)=lower(:email) and c.revertidoEm is null")
+	boolean compareceu(String evento, String email);
+
+	@Query("select count(i) > 0 from PedidoJpa p join p.ingressos i where i.lote=:lote")
+	boolean temHistorico(String lote);
+
+	@Query("select count(i) from PedidoJpa p join p.ingressos i where p.evento=:evento and i.invalido=false and p.situacao <> school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoPedido.EXPIRADO")
+	int comprometidasNoEvento(String evento);
+
 	@Query(value = """
 			select new school.cesar.bilhetepass.aplicacao.vendas.pedido.PedidoProjecao(
 			       cast(p.identificador as string), p.comprador, p.evento, e.nome, p.situacao, p.formaPagamento,
@@ -41,12 +50,12 @@ public interface IPedidoRepositorioJpa extends JpaRepository<PedidoJpa, Long> {
 
 	@Query("""
 			select new school.cesar.bilhetepass.aplicacao.vendas.pedido.IngressoProjecao(
-			       cast(p.identificador as string), index(i) + 1, p.comprador, p.evento, e.nome, e.inicio, i.lote,
-			       l.nome, i.categoria, i.titularNome, i.titularContato, i.situacao, i.codigoValidacao)
+			       cast(p.identificador as string), index(i) + 1, p.comprador, p.evento, e.nome, e.inicio, coalesce(i.lote, 'CORTESIA'),
+			       coalesce(l.nome, 'Cortesia'), i.categoria, i.titularNome, i.titularContato, i.situacao, i.codigoValidacao)
 			  from PedidoJpa p
 			  join p.ingressos i
 			  join school.cesar.bilhetepass.infraestrutura.eventos.evento.EventoJpa e on e.identificador = p.evento
-			  join school.cesar.bilhetepass.infraestrutura.eventos.evento.LoteJpa l on l.identificador = i.lote
+			  left join school.cesar.bilhetepass.infraestrutura.eventos.evento.LoteJpa l on l.identificador = i.lote
 			 where p.situacao = school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoPedido.APROVADO
 			   and (p.comprador = :usuario or (:email is not null and i.titularContato = :email))
 			 order by p.criadoEm desc, p.identificador desc, index(i)
@@ -56,12 +65,12 @@ public interface IPedidoRepositorioJpa extends JpaRepository<PedidoJpa, Long> {
 
 	@Query("""
 			select new school.cesar.bilhetepass.aplicacao.vendas.pedido.IngressoProjecao(
-			       cast(p.identificador as string), index(i) + 1, p.comprador, p.evento, e.nome, e.inicio, i.lote,
-			       l.nome, i.categoria, i.titularNome, i.titularContato, i.situacao, i.codigoValidacao)
+			       cast(p.identificador as string), index(i) + 1, p.comprador, p.evento, e.nome, e.inicio, coalesce(i.lote, 'CORTESIA'),
+			       coalesce(l.nome, 'Cortesia'), i.categoria, i.titularNome, i.titularContato, i.situacao, i.codigoValidacao)
 			  from PedidoJpa p
 			  join p.ingressos i
 			  join school.cesar.bilhetepass.infraestrutura.eventos.evento.EventoJpa e on e.identificador = p.evento
-			  join school.cesar.bilhetepass.infraestrutura.eventos.evento.LoteJpa l on l.identificador = i.lote
+			  left join school.cesar.bilhetepass.infraestrutura.eventos.evento.LoteJpa l on l.identificador = i.lote
 			 where p.situacao = school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoPedido.APROVADO
 			   and p.evento = :evento
 			 order by i.titularNome, p.identificador, index(i)

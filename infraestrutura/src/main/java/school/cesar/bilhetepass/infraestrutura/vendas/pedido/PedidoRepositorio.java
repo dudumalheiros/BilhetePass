@@ -23,9 +23,28 @@ import school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoIngresso;
 import school.cesar.bilhetepass.dominio.vendas.pedido.Titular;
 import school.cesar.bilhetepass.dominio.vendas.pedido.spi.IPedidoRepositorio;
 
+@org.springframework.transaction.annotation.Transactional
 public class PedidoRepositorio extends AgregadoRepositorioAbstrato<PedidoIdentificador, Pedido, Long, PedidoJpa>
 		implements IPedidoRepositorio {
 	private final IPedidoRepositorioJpa repositorioJpa;
+
+	@org.springframework.beans.factory.annotation.Autowired
+	private @org.jspecify.annotations.Nullable IntegracaoPedido integracao;
+
+	@Override
+	public Pedido incluir(Pedido pedido) {
+		if (integracao != null) integracao.validarReserva(pedido);
+		return super.incluir(pedido);
+	}
+
+	@Override
+	public void alterar(Pedido pedido) {
+		if (integracao != null) {
+			var anterior = buscarPorIdentificador(pedido.getIdentificador().orElseThrow());
+			integracao.registrarAlteracao(anterior, pedido);
+		}
+		super.alterar(pedido);
+	}
 
 	public PedidoRepositorio(IPedidoRepositorioJpa repositorioJpa) {
 		super(repositorioJpa, PedidoServico.IDENTIFICADOR_INEXISTENTE_MODELO);

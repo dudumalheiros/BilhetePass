@@ -58,7 +58,7 @@ public class EventoConsulta implements school.cesar.bilhetepass.dominio.vendas.p
 		return new LoteVenda(lote, new EventoIdentificador(evento.getIdentificador()), entidadeJpa.getQuantidade(),
 				new Dinheiro(entidadeJpa.getPreco()),
 				entidadeJpa.getVigenciaInicio().atZone(FUSO).toInstant(),
-				entidadeJpa.getVigenciaFim().atZone(FUSO).toInstant());
+				entidadeJpa.getVigenciaFim().atZone(FUSO).toInstant(), entidadeJpa.isEncerrado());
 	}
 
 	@Override
@@ -73,17 +73,17 @@ public class EventoConsulta implements school.cesar.bilhetepass.dominio.vendas.p
 	}
 
 	@Override
-	public boolean existeCupom(CupomCodigo cupom) {
+	public boolean existeCupom(CupomCodigo cupom, EventoIdentificador evento) {
 		Objects.requireNonNull(cupom);
 
-		return repositorioJpa.buscarCupomPorCodigo(cupom.toString()).isPresent();
+		return repositorioJpa.buscarCupomDoEvento(cupom.toString(), evento.toString()).isPresent();
 	}
 
 	@Override
-	public CupomVenda buscarCupom(CupomCodigo cupom) {
+	public CupomVenda buscarCupom(CupomCodigo cupom, EventoIdentificador evento) {
 		Objects.requireNonNull(cupom);
 
-		var entidadeJpa = repositorioJpa.buscarCupomPorCodigo(cupom.toString())
+		var entidadeJpa = repositorioJpa.buscarCupomDoEvento(cupom.toString(), evento.toString())
 				.orElseThrow(() -> new NoSuchElementException("Não existe cupom com o código " + cupom));
 
 		var tipo = switch (entidadeJpa.getTipoDesconto()) {
@@ -94,7 +94,7 @@ public class EventoConsulta implements school.cesar.bilhetepass.dominio.vendas.p
 				: entidadeJpa.getPercentualDesconto();
 		var disponiveis = entidadeJpa.getLimiteDeUsos() - entidadeJpa.getUsos();
 
-		return new CupomVenda(cupom, tipo, Objects.requireNonNullElse(valor, BigDecimal.ZERO), disponiveis > 0,
-				entidadeJpa.getVigenciaFim().atZone(FUSO).toInstant(), disponiveis);
+		return new CupomVenda(cupom, tipo, Objects.requireNonNullElse(valor, BigDecimal.ZERO), entidadeJpa.isAtivo(),
+				entidadeJpa.getVigenciaInicio().atZone(FUSO).toInstant(), entidadeJpa.getVigenciaFim().atZone(FUSO).toInstant(), disponiveis);
 	}
 }

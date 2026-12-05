@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ServicoNotificacao } from '../../../../d5';
 import { EventoPesquisaRecurso, EventoProjecao } from '../../../eventos/evento/evento';
 import { ServicoFilaEspera } from '../../fila-espera/servico-fila-espera';
@@ -12,7 +12,7 @@ const MAXIMO_POR_LOTE = 10;
 
 @Component({
   selector: 'app-pedido-comprar',
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './comprar.component.html',
   styleUrl: './comprar.component.scss',
 })
@@ -29,12 +29,13 @@ export class ComprarComponent {
   protected readonly evento = signal('');
   protected readonly lotes = signal<LoteDisponivel[]>([]);
   protected readonly quantidades = signal<Record<string, number>>({});
+  protected readonly categoria = signal('');
   protected readonly enviando = signal(false);
 
   protected readonly selecoes = computed<Selecao[]>(() =>
     Object.entries(this.quantidades())
       .filter(([, quantidade]) => quantidade > 0)
-      .map(([lote, quantidade]) => ({ lote, quantidade, categoria: null })),
+      .map(([lote, quantidade]) => ({ lote, quantidade, categoria: this.categoria().trim() || null })),
   );
   protected readonly totalIngressos = computed(() =>
     this.selecoes().reduce((soma, selecao) => soma + selecao.quantidade, 0),
@@ -49,11 +50,13 @@ export class ComprarComponent {
     const inicial = this.rota.snapshot.queryParamMap.get('evento');
     if (inicial) {
       this.selecionarEvento(inicial);
+      this.categoria.set(this.rota.snapshot.queryParamMap.get('categoria') ?? '');
     }
   }
 
   protected selecionarEvento(evento: string) {
     this.evento.set(evento);
+    this.categoria.set('');
     this.lotes.set([]);
     this.quantidades.set({});
     if (evento) {

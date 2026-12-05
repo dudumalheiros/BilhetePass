@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ServicoNotificacao } from '../../../../d5';
 import { Evento, EventoRecurso, LocalProjecao, ROTULOS_SITUACAO } from '../evento';
 import { FormularioComponent } from '../formulario/formulario.component';
@@ -8,7 +8,7 @@ import { ServicoEvento } from '../servico-evento';
 
 @Component({
   selector: 'app-evento-alteracao',
-  imports: [DatePipe, FormularioComponent],
+  imports: [DatePipe, FormularioComponent, RouterLink],
   templateUrl: './alteracao.component.html',
   styleUrl: './alteracao.component.scss',
 })

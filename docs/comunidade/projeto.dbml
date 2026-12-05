@@ -1,0 +1,58 @@
+Table PUB_PUBLICACAO {
+  PUB_ID bigint [pk, increment]
+  EVE_ID varchar(40) [not null]
+  PUB_AUTOR varchar(100) [not null]
+  PUB_TIPO varchar(12) [not null]
+  PUB_TEXTO text [not null]
+  PUB_RESPOSTA_A bigint [note: 'Publicação de origem da resposta, no mesmo evento']
+  PUB_OFICIAL boolean [not null, default: false]
+  PUB_NOTA integer
+  PUB_AUTOR_AVALIACAO varchar(100) [note: 'Recebe o autor somente nas avaliações para garantir unicidade por evento']
+  PUB_PRESENCA_REVERTIDA boolean [not null, default: false]
+  indexes {
+    (EVE_ID, PUB_ID) [unique]
+    (EVE_ID, PUB_AUTOR_AVALIACAO) [unique]
+  }
+  checks {
+    `"PUB_TIPO" IN ('PERGUNTA','COMENTARIO','RESPOSTA','AVALIACAO')`
+    `("PUB_TIPO" = 'RESPOSTA') = ("PUB_RESPOSTA_A" IS NOT NULL)`
+    `NOT "PUB_OFICIAL" OR "PUB_TIPO" = 'RESPOSTA'`
+    `("PUB_TIPO" = 'AVALIACAO' AND "PUB_NOTA" IS NOT NULL AND "PUB_AUTOR_AVALIACAO" IS NOT NULL AND "PUB_AUTOR_AVALIACAO" = "PUB_AUTOR") OR ("PUB_TIPO" <> 'AVALIACAO' AND "PUB_NOTA" IS NULL AND "PUB_AUTOR_AVALIACAO" IS NULL AND NOT "PUB_PRESENCA_REVERTIDA")`
+  }
+  Note: 'A página e a média excluem publicações com presença revertida ou ocultas pela última decisão de ocultação/restauração. Nota e texto são preservados.'
+}
+
+Table DEN_DENUNCIA {
+  DEN_ID bigint [pk, increment]
+  PUB_ID bigint [not null]
+  DEN_DENUNCIANTE varchar(100) [not null]
+  DEN_MOTIVO text [not null]
+  DEN_RECEBIDA_EM timestamptz [not null]
+  DEN_DECISAO varchar(10) [note: 'Nula enquanto aguarda análise']
+  checks {
+    `"DEN_DECISAO" IN ('MANTER','OCULTAR','RESTAURAR')`
+  }
+  indexes {
+    (PUB_ID, DEN_ID) [unique]
+  }
+}
+
+Table MOD_DECISAO_MODERACAO {
+  PUB_ID bigint [not null]
+  MOD_IX integer [not null]
+  DEN_ID bigint [not null]
+  MOD_ACAO varchar(10) [not null]
+  MOD_RESPONSAVEL varchar(100) [not null]
+  MOD_MOTIVO text [not null]
+  MOD_DECIDIDA_EM timestamptz [not null]
+  checks {
+    `"MOD_ACAO" IN ('MANTER','OCULTAR','RESTAURAR')`
+  }
+  indexes {
+    (PUB_ID, MOD_IX) [pk]
+  }
+}
+
+Ref: PUB_PUBLICACAO.(EVE_ID, PUB_RESPOSTA_A) > PUB_PUBLICACAO.(EVE_ID, PUB_ID)
+Ref: DEN_DENUNCIA.PUB_ID > PUB_PUBLICACAO.PUB_ID
+Ref: MOD_DECISAO_MODERACAO.(PUB_ID, DEN_ID) > DEN_DENUNCIA.(PUB_ID, DEN_ID)

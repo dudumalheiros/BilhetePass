@@ -7,9 +7,19 @@
 // CUP  eventos      CUP_CUPOM
 // CHA  atendimento  CHA_CHAMADO
 // MSG  atendimento  MSG_MENSAGEM
+// TIP  eventos      TIP_TIPO_INGRESSO
+// AUT  atendimento  AUT_AUTORIZACAO_CATEGORIA
+// PUB  comunidade   PUB_PUBLICACAO
+// DEN  comunidade   DEN_DENUNCIA
+// MOD  comunidade   MOD_DECISAO_MODERACAO
 //
 // Referências entre subdomínios, que atravessam os modelos e por isso ficam aqui:
 //
 // CHA_CHAMADO.PED_ID  > PED_PEDIDO.PED_ID   (atendimento > vendas)
 // CHA_CHAMADO.EVE_ID  > EVE_EVENTO.EVE_ID   (atendimento > eventos)
 // EVE_EVENTO.LOC_ID   > LOC_LOCAL.LOC_ID    (eventos > cadastro de locais)
+
+// Referências das funcionalidades 5 a 7. Interpretar junto aos modelos dos subdomínios.
+Ref: AUT_AUTORIZACAO_CATEGORIA.EVE_ID > EVE_EVENTO.EVE_ID
+Ref: PUB_PUBLICACAO.EVE_ID > EVE_EVENTO.EVE_ID
+Ref: PED_PEDIDO.(EVE_ID, CUP_CD) > CUP_CUPOM.(EVE_ID, CUP_CD)

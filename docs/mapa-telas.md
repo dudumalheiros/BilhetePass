@@ -23,9 +23,9 @@ Os códigos entre colchetes são os nomes dos frames no Figma, como aparecem em
 | F05 Emitir cortesias | 5 Oferta de ingressos | eventos F002 | a definir |
 | F08 Gerenciar descontos por cupom | 5 Oferta de ingressos | eventos F002 | a definir |
 | F12 Conceder acesso a categoria especial | 6 Categoria especial | atendimento F002 | a definir |
-| F13 Perguntas e comentários públicos | 7 Comunidade e moderação | a definir | a definir |
-| F14 Avaliar o evento | 7 Comunidade e moderação | a definir | a definir |
-| F15 Moderar comentários e avaliações | 7 Comunidade e moderação | a definir | a definir |
+| F13 Perguntas e comentários públicos | 7 Comunidade e moderação | comunidade F001 | a definir |
+| F14 Avaliar o evento | 7 Comunidade e moderação | comunidade F001 | a definir |
+| F15 Moderar comentários e avaliações | 7 Comunidade e moderação | comunidade F001 | a definir |
 | F16 Publicar comunicados aos titulares | 8 Comunicação | a definir | a definir |
 | F17 Seguir organizadores | 8 Comunicação | a definir | a definir |
 | F19 Realizar enquetes com titulares | 8 Comunicação | a definir | a definir |
@@ -92,10 +92,5 @@ Em aberto:
   próprios (`RE-243` e `AT-018`) e papéis diferentes: F10 é do organizador e F18
   é da equipe autorizada. O modelo atual os unifica no agregado `Chamado`, com um
   atributo de tipo.
-- O tipo de chamado `CATEGORIA_ESPECIAL` foi removido da funcionalidade 2, por
-  pertencer à funcionalidade 6. Enquanto ela não existir, a consulta de
-  autorização que a funcionalidade 3 usa responde que nenhum comprador possui
-  autorização, de modo que a meia-entrada nunca é liberada.
-- A etapa 2 do passo a passo de publicação pertence à funcionalidade 5. Enquanto
-  ela não existir, a funcionalidade 1 mantém uma edição simples de lotes, apenas
-  para viabilizar as regras de publicação.
+- A funcionalidade 6 possui uma solicitação própria de categoria especial. A reserva consulta a autorização do comprador para o evento e a categoria informados.
+- A criação do evento aceita lotes iniciais. Depois de salvar, a gestão de tipos, lotes, campanhas e cortesias fica em **Eventos → Gerenciar oferta**.

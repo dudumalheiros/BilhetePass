@@ -1,7 +1,7 @@
 <div class="bp-pagina">
   @if (ehOrganizador()) {
   <section class="bp-painel">
-    <p class="bp-papel">Bilhetepass / Organizador</p>
+    <p class="bp-papel">BilhetePass / Organizador</p>
     <h1 class="bp-titulo">Painel do organizador</h1>
     <p class="bp-subtitulo">Gestão comercial e relacionamento.</p>
 
@@ -11,7 +11,7 @@
         <div class="bp-bloco">
           <p class="bp-rotulo">Ambiente de demonstração</p>
           <p class="bp-texto">
-            Novos cadastros começam sem vendas. As operações abaixo usam os eventos já cadastrados.
+            Selecione um evento e abra “Gerenciar oferta” para administrar tipos de ingresso, lotes, cupons e cortesias.
           </p>
         </div>
       </div>
@@ -20,18 +20,12 @@
         <h2 class="bp-card-titulo">Ações disponíveis</h2>
         <div class="bp-acoes">
           <a class="bp-btn bp-btn-primario" routerLink="/eventos/evento/inclusao">Preparar e publicar evento</a>
-          <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Reagendar ou cancelar evento</a>
+          @if (podeVerEventos()) {
+          <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Gerenciar eventos e oferta de ingressos</a>
+          }
           @if (podeVerChamados()) {
           <a class="bp-btn" routerLink="/atendimento/chamado/pesquisa">Solicitações e atendimento</a>
           }
-        </div>
-
-        <p class="bp-rotulo" style="margin-top: 1.75rem">Em outras funcionalidades</p>
-        <div class="bp-pendente-acao">
-          <span>Administrar lotes, cortesias e cupons</span><span class="bp-selo bp-selo-neutro">Func. 5</span>
-        </div>
-        <div class="bp-pendente-acao">
-          <span>Comunicação e enquetes</span><span class="bp-selo bp-selo-neutro">Func. 8</span>
         </div>
       </div>
     </div>
@@ -40,7 +34,7 @@
 
   @if (ehEquipe()) {
   <section class="bp-painel">
-    <p class="bp-papel">Bilhetepass / Equipe autorizada</p>
+    <p class="bp-papel">BilhetePass / Equipe autorizada</p>
     <h1 class="bp-titulo">Central de solicitações</h1>
     <p class="bp-subtitulo">Fila de trabalho &bull; atendimento privado e decisões registradas.</p>
 
@@ -59,6 +53,15 @@
       <div class="bp-card">
         <h2 class="bp-card-titulo">Ações disponíveis</h2>
         <div class="bp-acoes">
+          @if (podeVerCategorias()) {
+          <a class="bp-btn" routerLink="/atendimento/autorizacao-de-categoria-especial/pesquisa">Analisar categoria especial</a>
+          }
+          @if (podeVerDenuncias()) {
+          <a class="bp-btn" routerLink="/comunidade/denuncia/pesquisa">Moderar publicações</a>
+          }
+          @if (podeVerComunidade()) {
+          <a class="bp-btn" routerLink="/comunidade/publicacao/pesquisa">Responder na comunidade</a>
+          }
           @if (podeValidar()) {
           <a class="bp-btn" routerLink="/vendas/ingresso/portaria">Validar ingressos na portaria</a>
           }
@@ -67,14 +70,6 @@
           <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Painel do organizador</a>
           }
         </div>
-
-        <p class="bp-rotulo" style="margin-top: 1.75rem">Em outras funcionalidades</p>
-        <div class="bp-pendente-acao">
-          <span>Analisar categoria especial</span><span class="bp-selo bp-selo-neutro">Func. 6</span>
-        </div>
-        <div class="bp-pendente-acao">
-          <span>Moderar conteúdo e responder perguntas</span><span class="bp-selo bp-selo-neutro">Func. 7</span>
-        </div>
       </div>
     </div>
   </section>
@@ -82,9 +77,9 @@
 
   @if (ehComprador()) {
   <section class="bp-painel">
-    <p class="bp-papel">Bilhetepass / Comprador</p>
+    <p class="bp-papel">BilhetePass / Comprador</p>
     <h1 class="bp-titulo">Área do comprador</h1>
-    <p class="bp-subtitulo">Seus pedidos, dúvidas e solicitações de reembolso.</p>
+    <p class="bp-subtitulo">Ingressos, categorias especiais, avaliações e atendimento.</p>
 
     <div class="bp-colunas">
       <div class="bp-card">
@@ -106,16 +101,17 @@
           <a class="bp-btn" routerLink="/vendas/ingresso">Meus ingressos</a>
           <a class="bp-btn" routerLink="/vendas/fila-espera/pesquisa">Fila de espera</a>
           }
+          @if (podeVerCategorias()) {
+          <a class="bp-btn" routerLink="/atendimento/autorizacao-de-categoria-especial/pesquisa">Solicitar categoria especial</a>
+          }
+          @if (podeVerComunidade()) {
+          <a class="bp-btn" routerLink="/comunidade/publicacao/pesquisa">Comunidade e avaliações</a>
+          }
           <a class="bp-btn" routerLink="/atendimento/chamado/inclusao">Abrir chamado ou pedir reembolso</a>
           <a class="bp-btn" routerLink="/atendimento/chamado/pesquisa">Meus chamados</a>
           @if (podeVerEventos()) {
           <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Ver eventos</a>
           }
-        </div>
-
-        <p class="bp-rotulo" style="margin-top: 1.75rem">Em outras funcionalidades</p>
-        <div class="bp-pendente-acao">
-          <span>Comunicados e avaliações do evento</span><span class="bp-selo bp-selo-neutro">Func. 7 e 8</span>
         </div>
       </div>
     </div>

@@ -1,0 +1,119 @@
+import "../compartilhado/projeto.cml"
+import "../eventos/projeto.cml"
+
+ContextMap {
+	contains comunidade, eventos, compartilhado
+	comunidade Downstream-Upstream compartilhado
+	comunidade Downstream-Upstream eventos
+}
+
+BoundedContext comunidade implements comunidade {
+	Module comunidade {
+		Aggregate Publicacao {
+			Entity Publicacao {
+				aggregateRoot
+				-PublicacaoIdentificador identificador key
+				-EventoIdentificador evento
+				-PublicacaoIdentificador respostaA nullable
+				String autor
+				String texto
+				-TipoPublicacao tipo
+				int nota nullable
+				boolean oficial
+				boolean visivel
+				-List<DecisaoModeracao> historico
+
+				def void editar(String autor, String novoTexto);
+				def void revisarAvaliacao(String titular, int nota, String comentario);
+				// Retira a avaliação da página e da média, preservando o registro original.
+				def void retirarPorReversaoDeCheckin();
+				def void moderar(DecisaoModeracao decisao);
+
+				Repository PublicacaoRepository {
+					@Publicacao incluir(@Publicacao agregado);
+					@Publicacao buscarPorIdentificador(@PublicacaoIdentificador identificador);
+					void alterar(@Publicacao agregado);
+					// A chave (evento, titular) é única para avaliações, inclusive ocultadas.
+					boolean existeAvaliacao(@EventoIdentificador evento, String titular);
+					@Publicacao buscarAvaliacao(@EventoIdentificador evento, String titular);
+				}
+			}
+
+			ValueObject PublicacaoIdentificador {
+				String valor
+			}
+
+			enum TipoPublicacao {
+				PERGUNTA, COMENTARIO, RESPOSTA, AVALIACAO
+			}
+
+			ValueObject DecisaoModeracao {
+				-DenunciaIdentificador denuncia
+				-AcaoModeracao acao
+				String responsavel
+				String motivo
+				DateTime decididaEm
+			}
+
+			enum AcaoModeracao {
+				MANTER, OCULTAR, RESTAURAR
+			}
+
+			// A identidade do autor vem da sessão. Somente a equipe vinculada ao evento
+			// marca uma resposta como oficial. A resposta pertence ao evento da pergunta.
+			Service PublicacaoServico {
+				@Publicacao perguntar(@EventoIdentificador evento, String texto);
+				@Publicacao comentar(@EventoIdentificador evento, String texto);
+				@Publicacao responder(@PublicacaoIdentificador pergunta, String texto, boolean oficial);
+				void editar(@PublicacaoIdentificador identificador, String texto);
+				@Publicacao avaliar(@EventoIdentificador evento, int nota, String comentario);
+				void revisarAvaliacao(@PublicacaoIdentificador identificador, int nota, String comentario);
+				// Acionada pela reversão na portaria se houver avaliação do titular no evento.
+				void registrarReversaoDeCheckin(@EventoIdentificador evento, String titular);
+			}
+
+			// Vendas confirma a presença pelo titular com check-in não revertido no evento.
+			Service IPresencaConsulta {
+				boolean compareceu(@EventoIdentificador evento, String titular);
+			}
+
+			Service IEquipeComunidadeConsulta {
+				boolean integraEquipe(String usuario, @EventoIdentificador evento);
+			}
+			// A média pública é a projeção das notas atuais das avaliações visíveis do evento.
+		}
+
+		Aggregate Denuncia {
+			Entity Denuncia {
+				aggregateRoot
+				-DenunciaIdentificador identificador key
+				-PublicacaoIdentificador publicacao
+				String denunciante
+				String motivo
+				DateTime recebidaEm
+				boolean analisada
+
+				def void concluirAnalise();
+
+				Repository DenunciaRepository {
+					@Denuncia incluir(@Denuncia agregado);
+					@Denuncia buscarPorIdentificador(@DenunciaIdentificador identificador);
+					void alterar(@Denuncia agregado);
+				}
+			}
+
+			ValueObject DenunciaIdentificador {
+				String valor
+			}
+
+			// Receber a denúncia conserva a visibilidade. A decisão vincula a equipe ao
+			// evento da publicação e registra ação, autor e motivo junto à mudança de estado.
+			Service DenunciaServico {
+				@Denuncia denunciar(@PublicacaoIdentificador publicacao, String motivo);
+				void manter(@DenunciaIdentificador denuncia, String motivo);
+				void ocultar(@DenunciaIdentificador denuncia, String motivo);
+				void restaurar(@DenunciaIdentificador denuncia, String motivo);
+			}
+		}
+	}
+}

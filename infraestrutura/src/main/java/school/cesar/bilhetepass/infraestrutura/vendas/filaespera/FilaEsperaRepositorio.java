@@ -13,10 +13,27 @@ import school.cesar.bilhetepass.dominio.vendas.filaespera.FilaEsperaServico;
 import school.cesar.bilhetepass.dominio.vendas.filaespera.spi.IFilaEsperaRepositorio;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteIdentificador;
 
+@org.springframework.transaction.annotation.Transactional
 public class FilaEsperaRepositorio
 		extends AgregadoRepositorioAbstrato<FilaEsperaIdentificador, FilaEspera, Long, FilaEsperaJpa>
 		implements IFilaEsperaRepositorio {
 	private final IFilaEsperaRepositorioJpa repositorioJpa;
+
+	@org.springframework.beans.factory.annotation.Autowired
+	private school.cesar.bilhetepass.infraestrutura.eventos.evento.@org.jspecify.annotations.Nullable MovimentacaoOferta oferta;
+
+	@Override
+	public FilaEspera incluir(FilaEspera entrada) {
+		if (oferta != null) oferta.validarFila(entrada.getLote().toString(), false);
+		return super.incluir(entrada);
+	}
+
+	@Override
+	public void alterar(FilaEspera entrada) {
+		if (oferta != null && entrada.getSituacao() == school.cesar.bilhetepass.dominio.vendas.filaespera.SituacaoFilaEspera.OFERTADA)
+			oferta.validarFila(entrada.getLote().toString(), true);
+		super.alterar(entrada);
+	}
 
 	public FilaEsperaRepositorio(IFilaEsperaRepositorioJpa repositorioJpa) {
 		super(repositorioJpa, FilaEsperaServico.IDENTIFICADOR_INEXISTENTE_MODELO);

@@ -38,7 +38,6 @@ BoundedContext atendimento implements atendimento {
 					boolean existePorIdentificador(@ChamadoIdentificador identificador);
 					@Chamado buscarPorIdentificador(@ChamadoIdentificador identificador);
 					boolean existeReembolsoEmAnalise(@PedidoIdentificador pedido);
-					boolean existeAutorizacaoDeCategoriaEspecial(String comprador, String categoria);
 					void alterar(@Chamado agregado);
 					void excluir(@ChamadoIdentificador identificador);
 				}
@@ -125,6 +124,51 @@ BoundedContext atendimento implements atendimento {
 			// Vínculo do atendente com o evento, mantido fora deste subdomínio
 			Service IEquipeConsulta {
 				boolean atendeEvento(String usuario, @EventoIdentificador evento);
+			}
+		}
+		Aggregate AutorizacaoDeCategoriaEspecial {
+			Entity AutorizacaoDeCategoriaEspecial {
+				aggregateRoot
+				-AutorizacaoIdentificador identificador key
+				-EventoIdentificador evento
+				String comprador
+				String categoria
+				String referenciaComprovante
+				-SituacaoComprovacao situacao
+				String responsavel nullable
+				String motivoRecusa nullable
+				DateTime decididaEm nullable
+				DateTime inicio nullable
+				DateTime vencimento nullable
+
+				def void aprovar(String responsavel, DateTime decisao, DateTime inicio, DateTime vencimento);
+				def void recusar(String responsavel, DateTime decisao, String motivo);
+				// Início inclusivo e vencimento exclusivo.
+				def boolean vigente(DateTime instante);
+
+				Repository AutorizacaoDeCategoriaEspecialRepository {
+					@AutorizacaoDeCategoriaEspecial incluir(@AutorizacaoDeCategoriaEspecial agregado);
+					@AutorizacaoDeCategoriaEspecial buscarPorIdentificador(@AutorizacaoIdentificador identificador);
+					void alterar(@AutorizacaoDeCategoriaEspecial agregado);
+					boolean possuiAutorizacaoVigente(String comprador, @EventoIdentificador evento, String categoria, DateTime instante);
+				}
+			}
+
+			ValueObject AutorizacaoIdentificador {
+				String valor
+			}
+
+			enum SituacaoComprovacao {
+				EM_ANALISE, APROVADA, RECUSADA
+			}
+
+			// Cada envio cria uma solicitação. Consulta e decisão usam o comprador autenticado
+			// ou o vínculo da equipe com o evento, consultado em IEquipeConsulta.
+			Service AutorizacaoDeCategoriaEspecialServico {
+				@AutorizacaoDeCategoriaEspecial solicitar(@EventoIdentificador evento, String categoria, String referenciaComprovante);
+				@AutorizacaoDeCategoriaEspecial consultar(@AutorizacaoIdentificador identificador);
+				void aprovar(@AutorizacaoIdentificador identificador, DateTime inicio, DateTime vencimento);
+				void recusar(@AutorizacaoIdentificador identificador, String motivo);
 			}
 		}
 	}

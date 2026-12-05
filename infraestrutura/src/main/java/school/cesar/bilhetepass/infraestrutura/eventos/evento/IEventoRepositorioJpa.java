@@ -28,13 +28,9 @@ public interface IEventoRepositorioJpa extends JpaRepository<EventoJpa, String> 
 			""")
 	Optional<LoteJpa> buscarLotePorIdentificador(String identificador);
 
-	@Query("""
-			select c
-			  from EventoJpa e
-			  join e.cupons c
-			 where c.codigo = :codigo
-			""")
-	Optional<CupomJpa> buscarCupomPorCodigo(String codigo);
+
+	@Query("select c from EventoJpa e join e.cupons c where e.identificador = :evento and c.codigo = :codigo")
+	Optional<CupomJpa> buscarCupomDoEvento(String codigo, String evento);
 
 	@Query("""
 			select new school.cesar.bilhetepass.aplicacao.eventos.evento.EventoProjecao(e.identificador, e.nome, e.categoria, e.local, e.inicio, e.termino, e.situacao)

@@ -1,0 +1,307 @@
+<main class="bp-pagina">
+  <h1 class="bp-titulo">Oferta de ingressos</h1>
+  <p class="bp-subtitulo">{{ dados().nome }}</p>
+  <a routerLink="/eventos/evento/pesquisa">Voltar aos eventos</a>
+  <nav class="abas" aria-label="Seções da oferta">
+    @for (s of secoes; track s) {
+      <button class="bp-btn" [class.bp-btn-primario]="secao === s" (click)="secao = s">
+        {{ s }}
+      </button>
+    }
+  </nav>
+  <fieldset [disabled]="ocupado()">
+    <section class="bp-card">
+      @switch (secao) {
+        @case ('Tipos') {
+          <h2>Tipos</h2>
+          @for (t of dados().tipos; track t.codigo) {
+            <article>
+              <strong>{{ t.nome }}</strong> · {{ t.codigo }}
+              <button type="button" class="bp-link" (click)="editarTipo(t)">Editar</button>
+              <button type="button" class="bp-link" (click)="remover('tipos', t.codigo)">
+                Excluir
+              </button>
+            </article>
+          }
+          <form #tipoForm="ngForm" (ngSubmit)="salvarTipo()">
+            <label
+              >Código<input
+                class="bp-entrada"
+                name="tipo_codigo"
+                type="text"
+                [(ngModel)]="tipo.codigo"
+                required
+                [readonly]="editandoTipo" /></label
+            ><label
+              >Nome<input
+                class="bp-entrada"
+                name="tipo_nome"
+                type="text"
+                [(ngModel)]="tipo.nome"
+                required /></label
+            ><button class="bp-btn bp-btn-primario" [disabled]="tipoForm.invalid || ocupado()">
+              Salvar tipo
+            </button>
+          </form>
+          <button type="button" class="bp-link" (click)="novoTipo()">Novo tipo</button>
+        }
+        @case ('Lotes') {
+          <h2>Lotes</h2>
+          @for (l of dados().lotes; track l.identificador) {
+            <article>
+              <strong>{{ l.nome }}</strong> · {{ l.codigoTipo }} · {{ l.quantidade }} vagas ·
+              {{ l.preco.valor | currency: 'BRL' }}
+              <p>
+                {{ l.vigencia.inicio | date: 'short' }} – {{ l.vigencia.fim | date: 'short' }} ·
+                {{ l.encerrado ? 'Encerrado' : 'Aberto' }}
+              </p>
+              <button type="button" class="bp-link" (click)="editarLote(l)">Editar</button>
+              @if (!l.encerrado) {
+                <button type="button" class="bp-link" (click)="encerrar(l.identificador)">
+                  Encerrar vendas
+                </button>
+              }
+              <button type="button" class="bp-link" (click)="remover('lotes', l.identificador)">
+                Excluir
+              </button>
+            </article>
+          }
+          <form #loteForm="ngForm" (ngSubmit)="salvarLote()">
+            <label
+              >Código<input
+                class="bp-entrada"
+                name="lote_identificador"
+                type="text"
+                [(ngModel)]="lote.identificador"
+                required
+                [readonly]="editandoLote" /></label
+            ><label
+              >Nome<input
+                class="bp-entrada"
+                name="lote_nome"
+                type="text"
+                [(ngModel)]="lote.nome"
+                required /></label
+            ><label
+              >Tipo<select
+                class="bp-entrada"
+                name="lote_codigoTipo"
+                [(ngModel)]="lote.codigoTipo"
+                required
+              >
+                @for (t of dados().tipos; track t.codigo) {
+                  <option [value]="t.codigo">{{ t.nome }}</option>
+                }
+              </select></label
+            ><label
+              >Quantidade<input
+                class="bp-entrada"
+                name="lote_quantidade"
+                type="number"
+                [(ngModel)]="lote.quantidade"
+                required
+                min="0"
+                step="1" /></label
+            ><label
+              >Preço (R$)<input
+                class="bp-entrada"
+                name="lote_preco_valor"
+                type="number"
+                [(ngModel)]="lote.preco.valor"
+                required
+                min="0"
+                step="0.01" /></label
+            ><label
+              >Início das vendas<input
+                class="bp-entrada"
+                name="lote_vigencia_inicio"
+                type="datetime-local"
+                [(ngModel)]="lote.vigencia.inicio"
+                required /></label
+            ><label
+              >Fim das vendas<input
+                class="bp-entrada"
+                name="lote_vigencia_fim"
+                type="datetime-local"
+                [(ngModel)]="lote.vigencia.fim"
+                required /></label
+            ><button
+              class="bp-btn bp-btn-primario"
+              [disabled]="
+                loteForm.invalid || ocupado() || lote.vigencia.fim <= lote.vigencia.inicio
+              "
+            >
+              Salvar lote
+            </button>
+          </form>
+          <button type="button" class="bp-link" (click)="novoLote()">Novo lote</button>
+          @if (dados().lotes.length >= 2) {
+            <h3>Redistribuir vagas</h3>
+            <form #redis="ngForm" (ngSubmit)="redistribuir()">
+              <label
+                >Lote de origem<select
+                  class="bp-entrada"
+                  name="origem"
+                  [(ngModel)]="origem"
+                  required
+                >
+                  @for (l of dados().lotes; track l.identificador) {
+                    <option [value]="l.identificador">{{ l.nome }} · {{ l.identificador }}</option>
+                  }
+                </select></label
+              ><label
+                >Lote de destino<select
+                  class="bp-entrada"
+                  name="destino"
+                  [(ngModel)]="destino"
+                  required
+                >
+                  @for (l of dados().lotes; track l.identificador) {
+                    <option [value]="l.identificador">{{ l.nome }} · {{ l.identificador }}</option>
+                  }
+                </select></label
+              ><label
+                >Vagas a transferir<input
+                  class="bp-entrada"
+                  name="vagas"
+                  type="number"
+                  [(ngModel)]="vagas"
+                  required
+                  min="1"
+                  step="1" /></label
+              ><button
+                class="bp-btn bp-btn-primario"
+                [disabled]="redis.invalid || ocupado() || origem === destino"
+              >
+                Transferir vagas
+              </button>
+            </form>
+          }
+        }
+        @case ('Campanhas') {
+          <h2>Campanhas</h2>
+          @for (c of dados().cupons; track c.identificador) {
+            <article>
+              <strong>{{ c.identificador }}</strong> · {{ c.usos }} de {{ c.limiteDeUsos }} usos ·
+              {{ c.ativo ? 'Ativa' : 'Desativada' }}
+              <p>
+                {{
+                  c.tipoDesconto === 'VALOR'
+                    ? (c.valorDesconto?.valor | currency: 'BRL')
+                    : c.percentualDesconto + '%'
+                }}
+              </p>
+              <button type="button" class="bp-link" (click)="editarCampanha(c)">Editar</button>
+              @if (c.ativo) {
+                <button type="button" class="bp-link" (click)="desativar(c.identificador)">
+                  Desativar
+                </button>
+              }
+            </article>
+          }
+          <form #cupomForm="ngForm" (ngSubmit)="salvarCampanha()">
+            <label
+              >Código<input
+                class="bp-entrada"
+                name="campanha_codigo"
+                type="text"
+                [(ngModel)]="campanha.codigo"
+                required
+                [readonly]="editandoCampanha" /></label
+            ><label
+              >Desconto<select
+                class="bp-entrada"
+                name="campanha_tipo"
+                [(ngModel)]="campanha.tipo"
+                required
+              >
+                <option value="VALOR">Valor fixo (R$)</option>
+                <option value="PERCENTUAL">Percentual (%)</option>
+              </select></label
+            ><label
+              >Valor do desconto<input
+                class="bp-entrada"
+                name="campanha_valor"
+                type="number"
+                [(ngModel)]="campanha.valor"
+                required
+                min="0.01"
+                step="0.01"
+                [max]="campanha.tipo === 'PERCENTUAL' ? 100 : null" /></label
+            ><label
+              >Limite de usos<input
+                class="bp-entrada"
+                name="campanha_limite"
+                type="number"
+                [(ngModel)]="campanha.limite"
+                required
+                min="1" /></label
+            ><label
+              >Início<input
+                class="bp-entrada"
+                name="campanha_inicio"
+                type="datetime-local"
+                [(ngModel)]="campanha.inicio"
+                required /></label
+            ><label
+              >Fim<input
+                class="bp-entrada"
+                name="campanha_fim"
+                type="datetime-local"
+                [(ngModel)]="campanha.fim"
+                required /></label
+            ><button
+              class="bp-btn bp-btn-primario"
+              [disabled]="cupomForm.invalid || ocupado() || campanha.fim <= campanha.inicio"
+            >
+              Salvar campanha
+            </button>
+          </form>
+          <button type="button" class="bp-link" (click)="novaCampanha()">Nova campanha</button>
+        }
+        @case ('Cortesias') {
+          <h2>Cortesias</h2>
+          <p>
+            {{ dados().cortesiasEmitidas }} emitida(s) de {{ dados().cotaCortesias }} disponíveis na
+            cota.
+          </p>
+          <form #cotaForm="ngForm" (ngSubmit)="definirCota()">
+            <label
+              >Cota total<input
+                class="bp-entrada"
+                name="cota"
+                type="number"
+                [(ngModel)]="cota"
+                required
+                [min]="dados().cortesiasEmitidas" /></label
+            ><button class="bp-btn bp-btn-primario" [disabled]="cotaForm.invalid || ocupado()">
+              Salvar cota
+            </button>
+          </form>
+          <form #cortesiaForm="ngForm" (ngSubmit)="emitir()">
+            <label
+              >Usuário titular<input
+                class="bp-entrada"
+                name="titular"
+                type="text"
+                [(ngModel)]="titular"
+                required /></label
+            ><button
+              class="bp-btn bp-btn-primario"
+              [disabled]="
+                cortesiaForm.invalid ||
+                ocupado() ||
+                dados().cortesiasEmitidas >= dados().cotaCortesias
+              "
+            >
+              Emitir cortesia
+            </button>
+          </form>
+        }
+      }
+    </section>
+  </fieldset>
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+</main>

@@ -15,5 +15,5 @@ public interface IEventoRepositorio extends IAgregadoRepositorio<EventoIdentific
 
 	Optional<Lote> buscarLotePorIdentificador(LoteIdentificador identificador);
 
-	Optional<Cupom> buscarCupomPorCodigo(CupomCodigo codigo);
+	Optional<Cupom> buscarCupomPorCodigo(EventoIdentificador evento, CupomCodigo codigo);
 }

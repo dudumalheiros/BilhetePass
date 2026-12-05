@@ -41,6 +41,13 @@ public class LoteJpa {
 	@NotNull
 	private LocalDateTime vigenciaFim;
 
+	@Column(name="TIP_CD", columnDefinition="varchar(100) default 'GERAL'")
+	String tipo = "GERAL";
+	@Column(name="LOT_ENCERRADO", columnDefinition="boolean default false")
+	boolean encerrado;
+
+	public boolean isEncerrado() { return encerrado; }
+
 	protected LoteJpa() {
 	}
 

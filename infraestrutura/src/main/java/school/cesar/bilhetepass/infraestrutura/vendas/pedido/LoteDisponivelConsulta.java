@@ -49,7 +49,7 @@ public class LoteDisponivelConsulta implements ILoteDisponivelConsulta {
 			var identificador = new LoteIdentificador(loteJpa.getIdentificador());
 			var lote = new LoteVenda(identificador, new EventoIdentificador(evento), loteJpa.getQuantidade(),
 					new Dinheiro(loteJpa.getPreco()), loteJpa.getVigenciaInicio().atZone(FUSO).toInstant(),
-					loteJpa.getVigenciaFim().atZone(FUSO).toInstant());
+					loteJpa.getVigenciaFim().atZone(FUSO).toInstant(), loteJpa.isEncerrado());
 			var livres = lote.livres(pedidoRepositorio.contarUnidadesComprometidas(identificador),
 					ofertaFilaConsulta.contarUnidadesOfertadas(identificador));
 			return new LoteDisponivelProjecao(loteJpa.getIdentificador(), loteJpa.getNome(), loteJpa.getPreco(),

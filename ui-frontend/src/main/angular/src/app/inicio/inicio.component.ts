@@ -28,6 +28,15 @@ export class InicioComponent {
   protected readonly podeValidar = computed(
     () => this.servicoAutenticacao.autorizacoesDe<PedidoAutorizacoes>('pedido')?.registrarCheckin === true,
   );
+  protected readonly podeVerCategorias = computed(
+    () => this.servicoAutenticacao.autorizacoesDe('autorizacaoDeCategoriaEspecial')?.buscar === true,
+  );
+  protected readonly podeVerComunidade = computed(
+    () => this.servicoAutenticacao.autorizacoesDe('publicacao')?.buscar === true,
+  );
+  protected readonly podeVerDenuncias = computed(
+    () => this.servicoAutenticacao.autorizacoesDe('denuncia')?.buscar === true,
+  );
   protected readonly ehOrganizador = computed(() => this.evento()?.incluir === true);
   protected readonly ehEquipe = computed(() => this.chamado()?.decidir === true);
   protected readonly ehComprador = computed(() => this.chamado()?.incluir === true);

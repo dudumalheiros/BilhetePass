@@ -32,10 +32,21 @@
       @if (servicoAutenticacao.autorizacoesDe('chamado')?.buscar) {
       <a class="bp-link" routerLink="/atendimento/chamado/pesquisa" routerLinkActive="text-decoration-underline">Atendimento</a>
       }
+      @if (servicoAutenticacao.autorizacoesDe('autorizacaoDeCategoriaEspecial')?.buscar) {
+      <a class="bp-link" routerLink="/atendimento/autorizacao-de-categoria-especial/pesquisa">Categoria especial</a>
+      }
+      @if (servicoAutenticacao.autorizacoesDe('publicacao')?.buscar) {
+      <a class="bp-link" routerLink="/comunidade/publicacao/pesquisa">Comunidade</a>
+      }
+      @if (servicoAutenticacao.autorizacoesDe('denuncia')?.buscar) {
+      <a class="bp-link" routerLink="/comunidade/denuncia/pesquisa">Moderação</a>
+      }
     </nav>
     <span class="bp-papel">{{ servicoAutenticacao.usuarioAtual() }}</span>
     <button class="bp-link" type="button" (click)="sair()">Sair</button>
   </div>
+  } @else {
+  <a class="bp-link" routerLink="/comunidade/publicacao/pesquisa">Comunidade</a>
   }
 </header>
 

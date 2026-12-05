@@ -1,0 +1,185 @@
+<main class="bp-pagina">
+  <h1 class="bp-titulo">Comunidade dos eventos</h1>
+  <form (ngSubmit)="filtrar()">
+    <label for="evento">Evento</label>
+    <select id="evento" class="bp-entrada" name="evento" [(ngModel)]="filtro" required>
+      <option value="" disabled>Selecione um evento</option>
+      @for (e of dados().eventos; track e.identificador) {
+        <option [value]="e.identificador">{{ e.nome }} ({{ e.identificador }})</option>
+      }
+    </select>
+    <button class="bp-btn" [disabled]="!filtro()">Consultar</button>
+    @if (dados().eventoIndisponivel) {
+      <p role="alert">O evento solicitado está indisponível.</p>
+    } @else if (!dados().eventos.length) {
+      <p>Nenhum evento publicado disponível.</p>
+    }
+  </form>
+  @if (dados().evento) {
+    <h2>Evento {{ dados().evento }}</h2>
+    <p>
+      Média das avaliações:
+      <strong>{{
+        dados().media.media == null ? 'Sem avaliações' : (dados().media.media | number: '1.1-1')
+      }}</strong>
+    </p>
+  }
+  @if (dados().evento) {
+    <fieldset [disabled]="ocupado()">
+      @if (auth.autenticado() && dados().evento) {
+        <section class="bp-card">
+          <h2>Publicar no evento</h2>
+          <form #post="ngForm" (ngSubmit)="publicar()">
+            <label
+              >Tipo de publicação<select class="bp-entrada" name="tipo" [(ngModel)]="tipo" required>
+                <option value="perguntar">Pergunta</option>
+                <option value="comentar">Comentário</option>
+              </select></label
+            ><label
+              >Texto<textarea
+                name="texto"
+                class="bp-entrada"
+                required
+                [(ngModel)]="texto"
+              ></textarea></label
+            ><button class="bp-btn bp-btn-primario" [disabled]="post.invalid || ocupado()">
+              Publicar
+            </button>
+          </form>
+        </section>
+        <section class="bp-card">
+          <h2>Minha avaliação</h2>
+          @if (dados().minha; as m) {
+            <strong>{{ m.nota }} / 5</strong>
+            <p>{{ m.comentario }}</p>
+            <p>{{ m.visivel ? 'Publicada' : 'Preservada no histórico' }}</p>
+            @if (m.visivel && dados().permissoes.compareceu) {
+              <button type="button" class="bp-link" (click)="editarNota()">
+                Carregar minha avaliação para editar
+              </button>
+            }
+          }
+          @if (dados().permissoes.compareceu && (!dados().minha || dados().minha?.visivel)) {
+            <form #aval="ngForm" (ngSubmit)="avaliar()">
+              <label
+                >Nota de 1 a 5<input
+                  class="bp-entrada"
+                  name="nota"
+                  type="number"
+                  [(ngModel)]="nota"
+                  required
+                  min="1"
+                  max="5"
+                  step="1" /></label
+              ><label
+                >Comentário da avaliação<input
+                  class="bp-entrada"
+                  name="comentario"
+                  type="text"
+                  [(ngModel)]="comentario"
+                  required /></label
+              ><button class="bp-btn bp-btn-primario" [disabled]="aval.invalid || ocupado()">
+                Salvar avaliação
+              </button>
+            </form>
+          } @else if (!dados().minha) {
+            <p>A avaliação fica disponível após o seu check-in neste evento.</p>
+          }
+        </section>
+      } @else if (!auth.autenticado()) {
+        <a routerLink="/login" [queryParams]="{ retorno: retorno }">Entrar para participar</a>
+      }
+      <section class="bp-card">
+        <h2>Publicações</h2>
+        @for (p of dados().lista.resultado.projecoes; track p.identificador) {
+          <article>
+            <strong>{{ p.autor }}</strong> · {{ p.tipo.toLowerCase() }}
+            @if (p.oficial) {
+              · Resposta oficial
+            }
+            @if (p.nota !== null) {
+              · {{ p.nota }} / 5
+            }
+            <div class="bp-ajuda">
+              #{{ p.identificador }} ·
+              <a routerLink="/comunidade/publicacao/pesquisa" [queryParams]="{ evento: p.evento }"
+                >Evento {{ p.evento }}</a
+              >
+              @if (p.respostaA) {
+                · Em resposta a #{{ p.respostaA }}
+              }
+            </div>
+            <p>{{ p.texto }}</p>
+            @if (auth.autenticado()) {
+              <button type="button" class="bp-link" (click)="abrir(p, 'responder')">
+                Responder
+              </button>
+              <button type="button" class="bp-link" (click)="abrir(p, 'denunciar')">
+                Denunciar
+              </button>
+              @if (p.autor === auth.usuarioAtual() && p.tipo !== 'AVALIACAO') {
+                <button type="button" class="bp-link" (click)="abrir(p, 'editar')">Editar</button>
+              }
+            }
+            @if (alvo?.identificador === p.identificador) {
+              <form #acaoForm="ngForm" (ngSubmit)="confirmar()">
+                <label
+                  >{{
+                    acao === 'denunciar'
+                      ? 'Motivo da denúncia'
+                      : acao === 'editar'
+                        ? 'Editar texto'
+                        : 'Sua resposta'
+                  }}<textarea
+                    class="bp-entrada"
+                    name="resposta"
+                    required
+                    [(ngModel)]="resposta"
+                  ></textarea>
+                </label>
+                @if (
+                  acao === 'responder' && p.evento === dados().evento && dados().permissoes.equipe
+                ) {
+                  <label
+                    ><span
+                      ><input type="checkbox" name="oficial" [(ngModel)]="oficial" /> Resposta
+                      oficial</span
+                    ></label
+                  >
+                }
+                <button class="bp-btn bp-btn-primario" [disabled]="acaoForm.invalid || ocupado()">
+                  Confirmar
+                </button>
+              </form>
+              <button type="button" class="bp-link" (click)="fechar()">Cancelar</button>
+            }
+          </article>
+        } @empty {
+          <p>Nenhuma publicação visível.</p>
+        }
+        <nav class="paginas" aria-label="Paginação">
+          <button
+            class="bp-btn"
+            [disabled]="dados().lista.consulta.indicePagina === 0"
+            (click)="pagina(dados().lista.consulta.indicePagina - 1)"
+          >
+            Anterior</button
+          ><span>Página {{ dados().lista.consulta.indicePagina + 1 }}</span
+          ><button
+            class="bp-btn"
+            [disabled]="
+              (dados().lista.consulta.indicePagina + 1) * dados().lista.consulta.tamanhoPagina >=
+              dados().lista.resultado.total
+            "
+            (click)="pagina(dados().lista.consulta.indicePagina + 1)"
+          >
+            Próxima
+          </button>
+        </nav>
+      </section>
+    </fieldset>
+  }
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+</main>

@@ -3,12 +3,17 @@ Domain dominio {
 
 	Subdomain atendimento {
 		type = SUPPORTING_DOMAIN
-		domainVisionStatement = "Chamados e solicitações de reembolso dos compradores"
+		domainVisionStatement = "Chamados, reembolsos e autorizações de categoria por evento"
 	}
 
 	Subdomain eventos {
 		type = CORE_DOMAIN
 		domainVisionStatement = "Publicação de eventos, tipos de ingresso, lotes, cupons e cortesias"
+	}
+
+	Subdomain comunidade {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Conversas públicas, avaliações de participantes e moderação por evento"
 	}
 
 	Subdomain vendas {
@@ -20,6 +25,10 @@ Domain dominio {
 BoundedContext compartilhado {
 	Module compartilhado {
 		Aggregate compartilhado {
+			ValueObject Dinheiro {
+				BigDecimal valor
+			}
+
 			enum Autorizacao {
 				ADMINISTRADOR, USUARIO
 			}

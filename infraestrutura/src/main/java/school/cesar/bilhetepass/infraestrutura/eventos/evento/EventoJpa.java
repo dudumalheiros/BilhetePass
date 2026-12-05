@@ -40,6 +40,21 @@ public class EventoJpa implements IAgregadoJpa<Evento> {
 	@Size(max = 100)
 	private String nome;
 
+	@Column(name="EVE_ORGANIZADOR", nullable=false, updatable=false, columnDefinition="varchar(100) default 'a'")
+	private String organizador = "a";
+	@Column(name="EVE_COTA_CORTESIAS", columnDefinition="integer default 0")
+	int cota;
+	@Column(name="EVE_CORTESIAS_EMITIDAS", columnDefinition="integer default 0")
+	int emitidas;
+	@jakarta.persistence.ElementCollection(fetch=FetchType.EAGER)
+	@jakarta.persistence.CollectionTable(name="TIP_TIPO_INGRESSO", joinColumns=@JoinColumn(name="EVE_ID"))
+	@jakarta.persistence.MapKeyColumn(name="TIP_CD")
+	@Column(name="TIP_NM", nullable=false)
+	java.util.Map<String,String> tipos = new java.util.LinkedHashMap<>();
+
+	public String getOrganizador() { return organizador; }
+	void definirOrganizador(String usuario) { organizador = usuario; }
+
 	@Column(name = "EVE_DESCRICAO")
 	@NotNull
 	@Size(max = 1000)
@@ -78,8 +93,9 @@ public class EventoJpa implements IAgregadoJpa<Evento> {
 	@OrderColumn(name = "LOT_IX")
 	private List<LoteJpa> lotes;
 
-	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "EVE_ID")
+	@jakarta.persistence.ElementCollection(fetch=FetchType.EAGER)
+	@jakarta.persistence.CollectionTable(name="CUP_CUPOM", joinColumns=@JoinColumn(name="EVE_ID"),
+			uniqueConstraints=@jakarta.persistence.UniqueConstraint(columnNames={"EVE_ID","CUP_CD"}))
 	@OrderColumn(name = "CUP_IX")
 	private List<CupomJpa> cupons;
 

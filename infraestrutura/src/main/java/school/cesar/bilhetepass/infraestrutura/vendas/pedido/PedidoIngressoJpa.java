@@ -34,9 +34,11 @@ public class PedidoIngressoJpa {
 	private @Nullable Long identificador;
 
 	@Column(name = "LOT_ID")
-	@NotNull
 	@Size(max = 40)
-	private String lote;
+	private @Nullable String lote;
+
+	@Column(name = "ING_CORTESIA", nullable = false, columnDefinition = "boolean default false")
+	private boolean cortesia;
 
 	@Column(name = "ING_CATEGORIA")
 	@Size(max = 50)
@@ -87,7 +89,8 @@ public class PedidoIngressoJpa {
 			boolean invalido, SituacaoIngresso situacao, List<String> codigosSubstituidos,
 			List<CheckinJpa> checkins) {
 		this.identificador = identificador;
-		this.lote = lote;
+		this.cortesia = "CORTESIA".equals(categoria) && "CORTESIA".equals(lote) && preco.signum() == 0;
+		this.lote = cortesia ? null : lote;
 		this.categoria = categoria;
 		this.preco = preco;
 		this.titularNome = titularNome;
@@ -104,7 +107,7 @@ public class PedidoIngressoJpa {
 	}
 
 	public String getLote() {
-		return lote;
+		return cortesia ? "CORTESIA" : java.util.Objects.requireNonNull(lote);
 	}
 
 	public @Nullable String getCategoria() {

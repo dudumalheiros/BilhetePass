@@ -16,10 +16,8 @@ import jakarta.validation.constraints.Size;
 import school.cesar.bilhetepass.dominio.eventos.evento.CupomCodigo;
 import school.cesar.bilhetepass.dominio.eventos.evento.TipoDesconto;
 
-@Entity
-@Table(name = "CUP_CUPOM")
+@jakarta.persistence.Embeddable
 public class CupomJpa {
-	@Id
 	@Column(name = "CUP_CD", updatable = false)
 	@NotNull
 	@Size(max = CupomCodigo.TAMANHO)
@@ -51,6 +49,11 @@ public class CupomJpa {
 	@Column(name = "CUP_VIGENCIA_FIM")
 	@NotNull
 	private LocalDateTime vigenciaFim;
+
+	@Column(name="CUP_ATIVO", columnDefinition="boolean default true")
+	boolean ativo = true;
+
+	public boolean isAtivo() { return ativo; }
 
 	protected CupomJpa() {
 	}

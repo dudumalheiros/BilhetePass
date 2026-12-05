@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface IFilaEsperaRepositorioJpa extends JpaRepository<FilaEsperaJpa, Long> {
+	boolean existsByLote(String lote);
+
 	@Query("""
 			select count(f) > 0
 			  from FilaEsperaJpa f

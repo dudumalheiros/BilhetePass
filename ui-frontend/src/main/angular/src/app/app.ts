@@ -47,6 +47,10 @@ export class App {
       return 'Comprador';
     }
 
+    if (url.startsWith('/comunidade/denuncia')) return 'Moderação';
+    if (url.startsWith('/comunidade/publicacao')) return 'Comunidade';
+    if (url.startsWith('/atendimento/autorizacao-de-categoria-especial')) return 'Categoria especial';
+
     if (url.startsWith('/atendimento/chamado')) {
       return 'Equipe autorizada';
     }

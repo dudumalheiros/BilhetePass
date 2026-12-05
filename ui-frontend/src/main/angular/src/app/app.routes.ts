@@ -19,7 +19,51 @@ import {
 import { resolvedorIngresso, resolvedorMeusIngressos } from './vendas/ingresso/servico-ingresso';
 import { resolvedorPesquisa as resolvedorPesquisaFila } from './vendas/fila-espera/servico-fila-espera';
 
+import { eventosPublicados, resolverOferta, resolverSolicitacoes, resolverAut, resolverConversa, resolverDenuncias, resolverHistorico } from './compartilhado/consultas';
+
 export const routes: Routes = [
+  {
+    path:'eventos/evento/:identificador/oferta',
+    canActivate:[guardaAutenticacao],
+    runGuardsAndResolvers:'always',
+    resolve:{recurso:resolverOferta},
+    loadComponent:()=>import('./eventos/evento/oferta/oferta.component').then(m=>m.OfertaComponent)
+  },
+  {
+    path:'atendimento/autorizacao-de-categoria-especial/pesquisa',
+    canActivate:[guardaAutenticacao],
+    runGuardsAndResolvers:'always',
+    resolve:{recurso:resolverSolicitacoes,eventos:eventosPublicados},
+    loadComponent:()=>import('./atendimento/autorizacao-de-categoria-especial/pesquisa.component').then(m=>m.PesquisaComponent)
+  },
+  {
+    path:'atendimento/autorizacao-de-categoria-especial/:identificador/alteracao',
+    canActivate:[guardaAutenticacao],
+    runGuardsAndResolvers:'always',
+    resolve:{recurso:resolverAut},
+    loadComponent:()=>import('./atendimento/autorizacao-de-categoria-especial/analise.component').then(m=>m.AnaliseComponent)
+  },
+  {
+    path:'comunidade/publicacao/pesquisa',
+    
+    runGuardsAndResolvers:'always',
+    resolve:{recurso:resolverConversa},
+    loadComponent:()=>import('./comunidade/publicacao/pesquisa.component').then(m=>m.PesquisaComponent)
+  },
+  {
+    path:'comunidade/denuncia/pesquisa',
+    canActivate:[guardaAutenticacao],
+    runGuardsAndResolvers:'always',
+    resolve:{recurso:resolverDenuncias},
+    loadComponent:()=>import('./comunidade/denuncia/pesquisa.component').then(m=>m.PesquisaComponent)
+  },
+  {
+    path:'comunidade/denuncia/:identificador/historico',
+    canActivate:[guardaAutenticacao],
+    runGuardsAndResolvers:'always',
+    resolve:{recurso:resolverHistorico},
+    loadComponent:()=>import('./comunidade/denuncia/historico.component').then(m=>m.HistoricoComponent)
+  },
   {
     path: 'login',
     loadComponent: () => import('./login/login.component').then(m => m.LoginComponent),

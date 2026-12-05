@@ -1,9 +1,10 @@
 <div class="bp-pagina">
-  <h1 class="bp-titulo">Administrar lotes</h1>
+  <h1 class="bp-titulo">Editar evento</h1>
   <p class="bp-subtitulo">
     {{ evento.nome }} &bull; {{ rotulos[evento.situacao] }} &bull; {{ evento.inicio | date: 'dd/MM/yyyy HH:mm' }}
   </p>
 
+  <a class="bp-link" [routerLink]="['/eventos/evento', evento.identificador, 'oferta']">Gerenciar oferta de ingressos</a>
   <app-evento-formulario [evento]="evento" [locais]="locais" [identificadorEditavel]="false"
     [podePublicar]="evento.situacao === 'RASCUNHO' && autorizacoes.publicar" rotuloAcao="Salvar alterações"
     (salvar)="alterar($event)" (publicar)="publicar()" (voltar)="voltar()" />
