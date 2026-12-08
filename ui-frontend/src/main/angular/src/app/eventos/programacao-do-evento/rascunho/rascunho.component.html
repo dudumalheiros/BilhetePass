@@ -1,0 +1,170 @@
+<main class="bp-pagina">
+  <h1 class="bp-titulo">Programação do evento</h1>
+  <p class="bp-subtitulo">
+    {{ dados().evento.nome }} · {{ dados().evento.inicio | date: 'dd/MM/yyyy HH:mm' }} até
+    {{ dados().evento.termino | date: 'dd/MM/yyyy HH:mm' }}
+  </p>
+  <a routerLink="/eventos/evento/pesquisa">Voltar aos eventos</a>
+
+  <fieldset [disabled]="ocupado()">
+    <section class="bp-card" aria-labelledby="titulo-palcos">
+      <h2 id="titulo-palcos">Palcos e salas</h2>
+      <ul class="palcos">
+        @for (p of palcos(); track p) {
+          <li>
+            {{ p }}
+            @if (!emUso(p)) {
+              <button type="button" class="bp-link" (click)="removerPalco(p)">Remover {{ p }}</button>
+            }
+          </li>
+        } @empty {
+          <li class="bp-ajuda">Cadastre ao menos um palco ou sala antes das atrações.</li>
+        }
+      </ul>
+      <form #palcoForm="ngForm" (ngSubmit)="adicionarPalco()">
+        <label
+          >Novo palco ou sala<input class="bp-entrada" name="novoPalco" [(ngModel)]="novoPalco" required
+        /></label>
+        <button class="bp-btn" [disabled]="palcoForm.invalid">Adicionar palco</button>
+      </form>
+    </section>
+
+    <section class="bp-card" aria-labelledby="titulo-atracoes">
+      <h2 id="titulo-atracoes">Atrações do rascunho</h2>
+      <p class="bp-ajuda">
+        Atrações já publicadas não podem ser removidas: cancele-as para que continuem visíveis como
+        canceladas e liberem o horário.
+      </p>
+      <div class="tabela-rolagem">
+        <table class="bp-tabela">
+          <thead>
+            <tr>
+              <th>Atração</th>
+              <th>Palco ou sala</th>
+              <th>Início</th>
+              <th>Término</th>
+              <th>Situação</th>
+              <th><span class="visualmente-oculto">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of atracoes(); track a.codigo) {
+              <tr [class.cancelada]="a.cancelada">
+                <td>
+                  <input
+                    class="bp-entrada"
+                    [attr.aria-label]="'Nome da atração ' + a.codigo"
+                    [(ngModel)]="a.nome"
+                    (ngModelChange)="marcarAlteracao()"
+                    required
+                  />
+                  <span class="bp-ajuda codigo">Código {{ a.codigo }}</span>
+                </td>
+                <td>
+                  <select
+                    class="bp-entrada"
+                    [attr.aria-label]="'Palco da atração ' + a.nome"
+                    [(ngModel)]="a.palco"
+                    (ngModelChange)="marcarAlteracao()"
+                  >
+                    @for (p of palcos(); track p) {
+                      <option [value]="p">{{ p }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <input
+                    class="bp-entrada"
+                    type="datetime-local"
+                    [attr.aria-label]="'Início da atração ' + a.nome"
+                    [(ngModel)]="a.inicio"
+                    (ngModelChange)="marcarAlteracao()"
+                  />
+                </td>
+                <td>
+                  <input
+                    class="bp-entrada"
+                    type="datetime-local"
+                    [attr.aria-label]="'Término da atração ' + a.nome"
+                    [(ngModel)]="a.fim"
+                    (ngModelChange)="marcarAlteracao()"
+                  />
+                </td>
+                <td>
+                  @if (a.cancelada) {
+                    <span class="bp-selo bp-selo-neutro">Cancelada</span>
+                  } @else {
+                    <span>Ativa</span>
+                  }
+                  @if (publicadas().has(a.codigo)) {
+                    <span class="bp-ajuda">Publicada</span>
+                  }
+                </td>
+                <td class="acoes">
+                  <button type="button" class="bp-link" (click)="alternarCancelamento(a)">
+                    {{ a.cancelada ? 'Reativar' : 'Cancelar apresentação' }}
+                  </button>
+                  @if (!publicadas().has(a.codigo)) {
+                    <button type="button" class="bp-link" (click)="removerAtracao(a)">Remover</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="bp-vazio" colspan="6">Nenhuma atração no rascunho.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Nova atração</h3>
+      <form #atracaoForm="ngForm" (ngSubmit)="adicionarAtracao()">
+        <label>Nome<input class="bp-entrada" name="nome" [(ngModel)]="nova.nome" required /></label>
+        <label
+          >Palco ou sala<select class="bp-entrada" name="palco" [(ngModel)]="nova.palco" required>
+            <option value="" disabled>Selecione</option>
+            @for (p of palcos(); track p) {
+              <option [value]="p">{{ p }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Início<input class="bp-entrada" type="datetime-local" name="inicio" [(ngModel)]="nova.inicio" required
+        /></label>
+        <label
+          >Término<input class="bp-entrada" type="datetime-local" name="fim" [(ngModel)]="nova.fim" required
+        /></label>
+        <button class="bp-btn" [disabled]="atracaoForm.invalid">Adicionar ao rascunho</button>
+      </form>
+    </section>
+
+    <section class="bp-card acoes-finais" aria-labelledby="titulo-gravacao">
+      <h2 id="titulo-gravacao">Gravar alterações</h2>
+      @if (alterado()) {
+        <p class="aviso" role="status">Há alterações nesta tela que ainda não foram salvas.</p>
+      }
+      <div class="opcoes">
+        <div>
+          <button type="button" class="bp-btn" (click)="salvar()">Salvar rascunho</button>
+          <p class="bp-ajuda">Guarda o rascunho. O participante continua vendo a versão publicada.</p>
+        </div>
+        <div>
+          <button type="button" class="bp-btn bp-btn-primario" (click)="publicar()">Publicar</button>
+          <p class="bp-ajuda">Salva e torna visível, de uma só vez, toda a programação acima.</p>
+        </div>
+      </div>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+      }
+    </section>
+  </fieldset>
+
+  <section class="bp-card" aria-labelledby="titulo-publicada">
+    <h2 id="titulo-publicada">O que o participante vê agora</h2>
+    <app-lista-programacao
+      [apresentacoes]="dados().publicada"
+      vazia="Nada publicado ainda. O participante não vê nenhuma atração."
+    />
+  </section>
+</main>

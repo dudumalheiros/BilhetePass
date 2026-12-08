@@ -19,6 +19,7 @@ confirmada com o professor.
 | 8 | Comunicação | Comunicados por lote, enquetes e seguidores do organizador | comunicacao (F001) | A definir | Implementada, aguardando validação |
 | 9 | Repasse financeiro | Solicitação, cálculo com taxa de serviço, análise e pagamento simulado do repasse ao organizador | financeiro (F001) | A definir | Implementada, aguardando validação |
 | 10 | Locação de espaços | Reserva de espaço com conflito de agenda, pagamento simulado, cancelamento e reembolso | espacos (F001) | A definir | Implementada, aguardando validação |
+| 11 | Gestão da programação do evento | Grade de atrações por palco, validação de horários, publicação e alterações | eventos (F003) | A definir | A desenvolver |
 
 Lucas Souto e George Filho dividem as funcionalidades 5 a 8, duas para cada um.
 

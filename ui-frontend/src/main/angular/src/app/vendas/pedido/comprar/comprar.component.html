@@ -17,6 +17,11 @@
 
   @if (evento()) {
   <div class="bp-card" style="margin-top: 1.5rem">
+    <section class="programacao-evento" aria-labelledby="titulo-programacao">
+      <h2 class="bp-card-titulo" id="titulo-programacao">Programação de {{ eventoSelecionado()?.nome }}</h2>
+      <app-lista-programacao [apresentacoes]="programacao()" />
+    </section>
+
     <h2 class="bp-card-titulo">Ingressos de {{ eventoSelecionado()?.nome }}</h2>
 
     <table class="bp-tabela">

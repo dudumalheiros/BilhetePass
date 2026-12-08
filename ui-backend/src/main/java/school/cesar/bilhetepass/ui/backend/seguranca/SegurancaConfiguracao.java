@@ -19,7 +19,8 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 	protected void autorizar(
 			AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorizacao) {
 		autorizacao.requestMatchers(org.springframework.http.HttpMethod.GET,
-				"/backend/comunidade/publicacao/eventos", "/backend/comunidade/publicacao/pesquisa", "/backend/comunidade/publicacao/evento/*/media").permitAll();
+				"/backend/comunidade/publicacao/eventos", "/backend/comunidade/publicacao/pesquisa", "/backend/comunidade/publicacao/evento/*/media",
+				"/backend/eventos/programacao-do-evento/*/publicada").permitAll();
 		autorizacao.requestMatchers(BACKEND).authenticated();
 	}
 

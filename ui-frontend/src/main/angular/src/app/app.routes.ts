@@ -19,10 +19,19 @@ import {
 import { resolvedorIngresso, resolvedorMeusIngressos } from './vendas/ingresso/servico-ingresso';
 import { resolvedorPesquisa as resolvedorPesquisaFila } from './vendas/fila-espera/servico-fila-espera';
 
+import { resolverRascunho } from './eventos/programacao-do-evento/programacao';
 import { resolverComunicacao, resolverRepasses, resolverLocacoes } from './compartilhado/consultas-novos-subdominios';
 import { eventosPublicados, resolverOferta, resolverSolicitacoes, resolverAut, resolverConversa, resolverDenuncias, resolverHistorico } from './compartilhado/consultas';
 
 export const routes: Routes = [
+  {
+    path: 'eventos/programacao-do-evento/:identificador/rascunho',
+    canActivate: [guardaAutenticacao],
+    runGuardsAndResolvers: 'always',
+    resolve: { recurso: resolverRascunho },
+    loadComponent: () =>
+      import('./eventos/programacao-do-evento/rascunho/rascunho.component').then(m => m.RascunhoComponent),
+  },
   {
     path:'eventos/evento/:identificador/oferta',
     canActivate:[guardaAutenticacao],
