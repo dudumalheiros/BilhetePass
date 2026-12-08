@@ -68,6 +68,51 @@ Ref: TIP_TIPO_INGRESSO.EVE_ID > EVE_EVENTO.EVE_ID
 Ref: LOT_LOTE.(EVE_ID, TIP_CD) > TIP_TIPO_INGRESSO.(EVE_ID, TIP_CD)
 Ref: CUP_CUPOM.EVE_ID > EVE_EVENTO.EVE_ID
 
+Table GRA_GRADE {
+  EVE_ID varchar(40) [not null]
+  GRA_TIPO varchar(9) [not null]
+  indexes {
+    (EVE_ID, GRA_TIPO) [pk]
+  }
+  checks {
+    `"GRA_TIPO" IN ('RASCUNHO','PUBLICADA')`
+  }
+}
+
+Table PAL_PALCO {
+  EVE_ID varchar(40) [not null]
+  GRA_TIPO varchar(9) [not null]
+  PAL_NOME varchar [not null]
+  PAL_IX integer [not null]
+  indexes {
+    (EVE_ID, GRA_TIPO, PAL_NOME) [pk]
+    (EVE_ID, GRA_TIPO, PAL_IX) [unique]
+  }
+}
+
+Table ATR_APRESENTACAO {
+  EVE_ID varchar(40) [not null]
+  GRA_TIPO varchar(9) [not null]
+  PAL_NOME varchar [not null]
+  ATR_CODIGO varchar [not null]
+  ATR_NOME varchar [not null]
+  ATR_INICIO timestamp [not null]
+  ATR_FIM timestamp [not null]
+  ATR_CANCELADA boolean [not null]
+  ATR_IX integer [not null]
+  indexes {
+    (EVE_ID, GRA_TIPO, ATR_CODIGO) [pk]
+    (EVE_ID, GRA_TIPO, ATR_IX) [unique]
+  }
+  checks {
+    `"ATR_INICIO" < "ATR_FIM"`
+  }
+}
+
+Ref: GRA_GRADE.EVE_ID > EVE_EVENTO.EVE_ID
+Ref: PAL_PALCO.(EVE_ID, GRA_TIPO) > GRA_GRADE.(EVE_ID, GRA_TIPO)
+Ref: ATR_APRESENTACAO.(EVE_ID, GRA_TIPO, PAL_NOME) > PAL_PALCO.(EVE_ID, GRA_TIPO, PAL_NOME)
+
 Table PAT_PATROCINADOR {
   PAT_ID bigint [pk, increment]
   PAT_RAZAO_SOCIAL varchar(150) [not null]

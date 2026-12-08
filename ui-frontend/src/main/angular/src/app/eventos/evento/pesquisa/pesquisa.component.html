@@ -54,6 +54,7 @@
             <div class="bp-acoes-linha">
               @if (autorizacoes()?.alterar) {
               <a class="bp-link" [routerLink]="['/eventos/evento', projecao.identificador, 'oferta']">Gerenciar oferta</a>
+              <a class="bp-link" [routerLink]="['/eventos/programacao-do-evento', projecao.identificador, 'rascunho']">Programação</a>
               <a class="bp-link" [routerLink]="['/eventos/evento', projecao.identificador, 'alteracao']">Editar evento</a>
               }
               @if (projecao.situacao === 'RASCUNHO') {

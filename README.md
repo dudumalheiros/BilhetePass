@@ -42,6 +42,7 @@ completas. A dificuldade é uma estimativa a confirmar com o professor.
 | 8 | Comunicação | comunicacao (F001) | A definir | Implementada, aguardando validação |
 | 9 | Repasse financeiro | financeiro (F001) | A definir | Implementada, aguardando validação |
 | 10 | Locação de espaços | espacos (F001) | A definir | Implementada, aguardando validação |
+| 11 | Gestão da programação do evento | eventos (F003) | A definir | Implementada, aguardando validação |
 | 12 | Modelos de resposta (baixa) | atendimento (F003) | Eduardo Malheiros | Concluída |
 | 13 | Patrocinadores (baixa) | eventos (F004) | Eduardo Malheiros | Concluída |
 

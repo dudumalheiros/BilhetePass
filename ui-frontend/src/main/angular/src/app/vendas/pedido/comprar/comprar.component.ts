@@ -7,12 +7,15 @@ import { EventoPesquisaRecurso, EventoProjecao } from '../../../eventos/evento/e
 import { ServicoFilaEspera } from '../../fila-espera/servico-fila-espera';
 import { LoteDisponivel, Selecao } from '../pedido';
 import { ServicoPedido } from '../servico-pedido';
+import { HttpClient } from '@angular/common/http';
+import { ListaProgramacaoComponent } from '../../../eventos/programacao-do-evento/lista/lista-programacao.component';
+import { Apresentacao, programacaoPublicada } from '../../../eventos/programacao-do-evento/programacao';
 
 const MAXIMO_POR_LOTE = 10;
 
 @Component({
   selector: 'app-pedido-comprar',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, ListaProgramacaoComponent],
   templateUrl: './comprar.component.html',
   styleUrl: './comprar.component.scss',
 })
@@ -22,12 +25,14 @@ export class ComprarComponent {
   private readonly servico = inject(ServicoPedido);
   private readonly servicoFila = inject(ServicoFilaEspera);
   private readonly servicoNotificacao = inject(ServicoNotificacao);
+  private readonly http = inject(HttpClient);
 
   protected readonly eventos = signal<EventoProjecao[]>(
     (this.rota.snapshot.data['eventos'] as EventoPesquisaRecurso).resultado.projecoes,
   );
   protected readonly evento = signal('');
   protected readonly lotes = signal<LoteDisponivel[]>([]);
+  protected readonly programacao = signal<Apresentacao[]>([]);
   protected readonly quantidades = signal<Record<string, number>>({});
   protected readonly categoria = signal('');
   protected readonly enviando = signal(false);
@@ -58,9 +63,11 @@ export class ComprarComponent {
     this.evento.set(evento);
     this.categoria.set('');
     this.lotes.set([]);
+    this.programacao.set([]);
     this.quantidades.set({});
     if (evento) {
       this.servico.lotes(evento).subscribe(lotes => this.lotes.set(lotes));
+      programacaoPublicada(this.http, evento).subscribe(programacao => this.programacao.set(programacao));
     }
   }
 

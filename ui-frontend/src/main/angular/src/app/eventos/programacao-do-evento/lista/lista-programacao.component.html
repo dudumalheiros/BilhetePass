@@ -1,0 +1,19 @@
+@if (apresentacoes().length) {
+  <ol class="programacao" aria-label="Programação do evento">
+    @for (a of apresentacoes(); track a.codigo) {
+      <li class="atracao" [class.cancelada]="a.cancelada">
+        <span class="quando">
+          <span class="dia">{{ a.inicio | date: 'EEE, dd/MM' }}</span>
+          <span class="horario">{{ a.inicio | date: 'HH:mm' }}–{{ a.fim | date: 'HH:mm' }}</span>
+        </span>
+        <span class="nome">{{ a.nome }}</span>
+        <span class="palco">{{ a.palco }}</span>
+        @if (a.cancelada) {
+          <span class="bp-selo bp-selo-neutro situacao">Cancelada</span>
+        }
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="bp-ajuda">{{ vazia() }}</p>
+}

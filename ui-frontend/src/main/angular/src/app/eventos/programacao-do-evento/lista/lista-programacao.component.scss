@@ -1,0 +1,54 @@
+.programacao {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.atracao {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr auto auto;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #dedee2;
+}
+
+.quando {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.dia {
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  color: #5c5c66;
+}
+
+.horario {
+  font-weight: 600;
+}
+
+.nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.palco {
+  color: #5c5c66;
+}
+
+.cancelada .nome,
+.cancelada .horario {
+  text-decoration: line-through;
+  color: #8a8a94;
+}
+
+@media (max-width: 36rem) {
+  .atracao {
+    grid-template-columns: 1fr auto;
+  }
+
+  .quando {
+    grid-column: 1 / -1;
+  }
+}

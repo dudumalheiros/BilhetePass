@@ -8,6 +8,55 @@ ContextMap {
 
 BoundedContext eventos implements eventos {
 	Module eventos {
+        Aggregate ProgramacaoDoEvento {
+            Entity ProgramacaoDoEvento {
+                aggregateRoot
+                -EventoIdentificador evento key
+                -GradeProgramacao rascunho
+                -GradeProgramacao publicada nullable
+
+                // Salvar e publicar revalidam o intervalo atual do evento.
+                def void salvarRascunho(GradeProgramacao grade, Periodo horarioEvento);
+                // Substitui toda a versão pública por uma cópia imutável do rascunho.
+                def void publicar(Periodo horarioEvento);
+
+                Repository ProgramacaoDoEventoRepository {
+                    boolean existePorEvento(@EventoIdentificador evento);
+                    @ProgramacaoDoEvento buscarPorEvento(@EventoIdentificador evento);
+                    void incluir(@ProgramacaoDoEvento programacao);
+                    void alterar(@ProgramacaoDoEvento programacao);
+                }
+            }
+
+            ValueObject GradeProgramacao {
+                List<String> palcos
+                -List<Apresentacao> apresentacoes
+                // Cada código identifica uma atração na grade e cada palco pertence ao evento.
+                // Início < fim; intervalos contíguos são permitidos. Somente apresentações
+                // ativas no mesmo palco disputam horário. Canceladas continuam visíveis.
+                def void validar(Periodo horarioEvento);
+            }
+
+            ValueObject Apresentacao {
+                String codigo
+                String nome
+                String palco
+                DateTime inicio
+                DateTime fim
+                boolean cancelada
+            }
+
+            Service ProgramacaoDoEventoServico {
+                // Os três métodos de gestão verificam a existência do evento e seu organizador na sessão.
+                @GradeProgramacao abrirRascunho(@EventoIdentificador evento);
+                void salvarRascunho(@EventoIdentificador evento, @GradeProgramacao grade);
+                void publicar(@EventoIdentificador evento);
+                // A página do evento recebe apenas as atrações publicadas, em ordem de início.
+                // Antes da primeira publicação a lista está vazia.
+                List<Apresentacao> listarPublicadas(@EventoIdentificador evento);
+            }
+        }
+
 		Aggregate Evento {
 			Entity Evento {
 				aggregateRoot
