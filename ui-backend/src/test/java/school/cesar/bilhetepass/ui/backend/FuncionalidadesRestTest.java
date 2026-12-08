@@ -31,11 +31,8 @@ class FuncionalidadesRestTest {
 	}
 
 	ResultActions enviar(String usuario, String rota, String corpo) throws Exception {
-		var token = mvc.perform(get("/backend/autenticacao").with(httpBasic(usuario, usuario)))
-				.andExpect(status().isOk()).andReturn().getResponse().getCookie("XSRF-TOKEN");
-		assertNotNull(token);
-		return mvc.perform(post(rota).with(httpBasic(usuario, usuario)).cookie(token)
-				.header("X-XSRF-TOKEN", token.getValue()).contentType(MediaType.APPLICATION_JSON).content(corpo));
+		return mvc.perform(post(rota).with(httpBasic(usuario, usuario)).with(csrf())
+				.contentType(MediaType.APPLICATION_JSON).content(corpo));
 	}
 
 	String id(ResultActions resultado) throws Exception {
