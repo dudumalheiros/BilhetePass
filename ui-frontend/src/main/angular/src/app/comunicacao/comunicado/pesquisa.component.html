@@ -1,0 +1,103 @@
+<main class="bp-pagina">
+  <h1 class="bp-titulo">Comunicados</h1>
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+  <fieldset [disabled]="ocupado()">
+    @if (podeEnviar) {
+      <section class="bp-card">
+        <h2>Enviar comunicado</h2>
+        <form #f="ngForm" (ngSubmit)="enviarComunicado()">
+          <label
+            >Destinatários
+            <select class="bp-entrada" name="audiencia" [(ngModel)]="audiencia">
+              <option value="lote">Compradores de um lote</option>
+              <option value="seguidores">Meus seguidores</option>
+            </select></label
+          >
+          <label
+            >Identificador do evento
+            <input class="bp-entrada" name="evento" [(ngModel)]="evento" required placeholder="E1" /></label
+          >
+          @if (audiencia === 'lote') {
+            <label
+              >Identificador do lote
+              <input class="bp-entrada" name="lote" [(ngModel)]="lote" required placeholder="L1A" /></label
+            >
+          }
+          <label
+            >Assunto
+            <input class="bp-entrada" name="assunto" [(ngModel)]="assunto" required maxlength="150" /></label
+          >
+          <label
+            >Mensagem
+            <textarea class="bp-entrada" name="texto" [(ngModel)]="texto" required></textarea></label
+          >
+          <label
+            >Enquete (opcional, uma opção por linha, de 2 a 5)
+            <textarea class="bp-entrada" name="opcoes" [(ngModel)]="opcoes"></textarea></label
+          >
+          <button class="bp-btn bp-btn-primario" [disabled]="f.invalid || ocupado()">Enviar</button>
+        </form>
+      </section>
+    }
+
+    <section class="bp-card">
+      <h2>Meus comunicados</h2>
+      @for (c of dados().lista.resultado.projecoes; track c.identificador) {
+        <article>
+          <strong>{{ c.assunto }}</strong>
+          <p>
+            Evento {{ c.evento }} · {{ c.audiencia === 'LOTE' ? 'Lote ' + c.lote : 'Seguidores de ' + c.autor }} ·
+            {{ c.destinatarios }} destinatário(s) · enviado por {{ c.autor }} em
+            {{ c.enviadoEm | date: 'dd/MM/yyyy HH:mm' }}
+          </p>
+          <button type="button" class="bp-btn" (click)="ver(c)">
+            {{ c.enquete ? 'Abrir comunicado e enquete' : 'Abrir comunicado' }}
+          </button>
+          @if (aberto === c.identificador && detalhe(); as d) {
+            <p>{{ d.texto }}</p>
+            @if (d.opcoes.length) {
+              <h3>Enquete</h3>
+              @for (o of d.opcoes; track $index) {
+                <p>
+                  {{ o }} — <strong>{{ d.apuracao[$index] }} voto(s)</strong>
+                  @if (d.podeVotar) {
+                    <button type="button" class="bp-btn" (click)="votar($index)">Votar</button>
+                  }
+                  @if (d.meuVoto === $index) {
+                    (seu voto)
+                  }
+                </p>
+              }
+            }
+          }
+        </article>
+      } @empty {
+        <p>Nenhum comunicado enviado ou recebido.</p>
+      }
+      <nav class="paginas" aria-label="Paginação">
+        <button class="bp-btn" [disabled]="dados().lista.consulta.indicePagina === 0"
+          (click)="pagina(dados().lista.consulta.indicePagina - 1)">Anterior</button>
+        <span>Página {{ dados().lista.consulta.indicePagina + 1 }}</span>
+        <button class="bp-btn"
+          [disabled]="(dados().lista.consulta.indicePagina + 1) * dados().lista.consulta.tamanhoPagina >= dados().lista.resultado.total"
+          (click)="pagina(dados().lista.consulta.indicePagina + 1)">Próxima</button>
+      </nav>
+    </section>
+
+    <section class="bp-card">
+      <h2>Organizadores</h2>
+      @for (o of dados().organizadores; track o.usuario) {
+        <article>
+          <strong>{{ o.usuario }}</strong>
+          <button type="button" class="bp-btn" (click)="seguir(o.usuario, o.seguindo)">
+            {{ o.seguindo ? 'Deixar de seguir' : 'Seguir' }}
+          </button>
+        </article>
+      } @empty {
+        <p>Nenhum organizador disponível para seguir.</p>
+      }
+    </section>
+  </fieldset>
+</main>

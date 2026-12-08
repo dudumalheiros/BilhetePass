@@ -1,0 +1,94 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains comunicacao, compartilhado
+	comunicacao Downstream-Upstream compartilhado
+}
+
+BoundedContext comunicacao implements comunicacao {
+	Module comunicacao {
+		Aggregate Comunicado {
+			Entity Comunicado {
+				aggregateRoot
+				-ComunicadoIdentificador identificador key
+				String evento
+				String lote nullable
+				-Audiencia audiencia
+				String autor
+				String assunto
+				String texto
+				-List<String> opcoes
+				-List<Voto> votos
+				-List<String> destinatarios
+				DateTime enviadoEm
+
+				def void votar(String usuario, int opcao);
+
+				Repository ComunicadoRepository {
+					@Comunicado incluir(@Comunicado agregado);
+					@Comunicado buscarPorIdentificador(@ComunicadoIdentificador identificador);
+					void alterar(@Comunicado agregado);
+				}
+			}
+
+			ValueObject ComunicadoIdentificador {
+				String valor
+			}
+
+			enum Audiencia {
+				LOTE, SEGUIDORES
+			}
+
+			ValueObject Voto {
+				String usuario
+				int opcao
+			}
+
+			// O autor é o usuário da sessão e precisa integrar a equipe do evento.
+			// Os destinatários ficam fixados no envio.
+			Service ComunicadoServico {
+				@Comunicado enviarPorLote(String evento, String lote, String assunto, String texto, -List<String> opcoes);
+				@Comunicado enviarAosSeguidores(String evento, String assunto, String texto, -List<String> opcoes);
+				void votar(@ComunicadoIdentificador identificador, int opcao);
+			}
+
+			Service IEquipeConsulta {
+				boolean integraEquipe(String usuario, String evento);
+				boolean integraAlgumaEquipe(String usuario);
+				-List<String> organizadores();
+			}
+
+			// Vendas informa quem comprou ingresso do lote com pedido aprovado.
+			Service ICompradoresConsulta {
+				-List<String> compradoresDoLote(String evento, String lote);
+			}
+		}
+
+		Aggregate Seguimento {
+			Entity Seguimento {
+				aggregateRoot
+				-SeguimentoIdentificador identificador key
+				String seguidor
+				String organizador
+				DateTime desde
+
+				Repository SeguimentoRepository {
+					@Seguimento incluir(@Seguimento agregado);
+					@Seguimento buscarPorIdentificador(@SeguimentoIdentificador identificador);
+					void excluir(@SeguimentoIdentificador identificador);
+					-List<String> seguidoresDe(String organizador);
+					-List<String> seguidosPor(String seguidor);
+				}
+			}
+
+			ValueObject SeguimentoIdentificador {
+				String valor
+			}
+
+			Service SeguimentoServico {
+				@Seguimento seguir(String organizador);
+				void deixarDeSeguir(String organizador);
+			}
+		}
+	}
+}

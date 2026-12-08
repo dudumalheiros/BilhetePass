@@ -16,15 +16,19 @@ confirmada com o professor.
 | 5 | Oferta de ingressos | Tipos de ingresso, lotes, redistribuição de saldo, cupons e cortesias | eventos (F002) | A definir | Concluída |
 | 6 | Categoria especial | Comprovação, autorização e validade da categoria, como a meia-entrada | atendimento (F002) | A definir | Concluída |
 | 7 | Comunidade e moderação | Perguntas públicas, avaliações, denúncias e moderação | comunidade (F001) | A definir | Concluída |
-| 8 | Comunicação | Comunicados por lote, enquetes e seguidores do organizador | A definir (subdomínio novo?) | A definir | A especificar |
+| 8 | Comunicação | Comunicados por lote, enquetes e seguidores do organizador | comunicacao (F001) | A definir | Implementada, aguardando validação |
+| 9 | Repasse financeiro | Solicitação, cálculo com taxa de serviço, análise e pagamento simulado do repasse ao organizador | financeiro (F001) | A definir | Implementada, aguardando validação |
+| 10 | Locação de espaços | Reserva de espaço com conflito de agenda, pagamento simulado, cancelamento e reembolso | espacos (F001) | A definir | Implementada, aguardando validação |
 
 Lucas Souto e George Filho dividem as funcionalidades 5 a 8, duas para cada um.
 
 ## Pendências
 
 - [ ] Definir o responsável pelas funcionalidades 5 a 8.
-- [ ] Decidir onde fica a funcionalidade 8. Um subdomínio novo altera o
-  `pom.xml` da raiz e precisa ser combinado com todos antes.
+- [x] A funcionalidade 8 ficou no subdomínio novo `comunicacao`, e as funcionalidades 9 e 10 nos
+  subdomínios novos `financeiro` e `espacos`. Os três alteram o `pom.xml` da raiz e precisam ser
+  combinados com todos.
+- [ ] Confirmar com o professor as funcionalidades 9 e 10, que não constavam do escopo original.
 - [ ] Funcionalidades 5 e 6 ficam em eventos e atendimento, módulos já usados pelo
   Eduardo. Combinar a divisão para evitar conflitos.
 - [ ] Confirmar com o professor a dificuldade das funcionalidades 5 a 8.

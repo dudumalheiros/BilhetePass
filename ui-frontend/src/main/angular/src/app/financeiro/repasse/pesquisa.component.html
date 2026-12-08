@@ -1,0 +1,76 @@
+<main class="bp-pagina">
+  <h1 class="bp-titulo">Repasse financeiro</h1>
+  <p>O pagamento é simulado: nenhuma transferência real é feita.</p>
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+  <fieldset [disabled]="ocupado()">
+    @if (dados().eventos.length) {
+      <section class="bp-card">
+        <h2>Meus eventos</h2>
+        <label
+          >Chave PIX de destino
+          <input class="bp-entrada" name="chavePix" [(ngModel)]="chavePix" placeholder="voce@exemplo.com" /></label
+        >
+        @for (e of dados().eventos; track e.identificador) {
+          <article>
+            <strong>{{ e.nome }} ({{ e.identificador }})</strong>
+            <p>
+              Terminou em {{ e.termino | date: 'dd/MM/yyyy HH:mm' }} · arrecadação R$
+              {{ e.arrecadacao | number: '1.2-2' }} · taxa de serviço de 10%
+            </p>
+            @if (e.liberado) {
+              <button type="button" class="bp-btn bp-btn-primario" [disabled]="!chavePix.trim() || ocupado()"
+                (click)="solicitar(e.identificador)">Solicitar repasse</button>
+            } @else {
+              <p>Repasse liberado em {{ e.liberadoEm | date: 'dd/MM/yyyy HH:mm' }}.</p>
+            }
+          </article>
+        }
+      </section>
+    }
+
+    <section class="bp-card">
+      <h2>{{ administrador ? 'Repasses para análise' : 'Meus repasses' }}</h2>
+      @for (r of dados().lista.resultado.projecoes; track r.identificador) {
+        <article>
+          <strong>Repasse #{{ r.identificador }} · Evento {{ r.evento }} · {{ r.situacao }}</strong>
+          <p>
+            Organizador {{ r.organizador }} · bruto R$ {{ r.bruto | number: '1.2-2' }} · taxa R$
+            {{ r.taxa | number: '1.2-2' }} · líquido R$ {{ r.liquido | number: '1.2-2' }}
+          </p>
+          <p>Chave PIX {{ r.chavePix }} · solicitado em {{ r.solicitadoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+          @if (r.protocolo) {
+            <p>Protocolo {{ r.protocolo }}</p>
+          }
+          @if (r.motivoRecusa) {
+            <p>Motivo da recusa: {{ r.motivoRecusa }}</p>
+          }
+          @if (administrador && r.situacao === 'SOLICITADO') {
+            <button type="button" class="bp-btn bp-btn-primario" (click)="pagar(r.identificador)">Pagar (simulado)</button>
+            <button type="button" class="bp-btn" (click)="recusando = r.identificador">Recusar</button>
+            @if (recusando === r.identificador) {
+              <label
+                >Motivo
+                <input class="bp-entrada" name="motivo" [(ngModel)]="motivo" /></label
+              >
+              <button type="button" class="bp-btn" [disabled]="!motivo.trim()" (click)="recusar(r.identificador)">
+                Confirmar recusa
+              </button>
+            }
+          }
+        </article>
+      } @empty {
+        <p>Nenhum repasse registrado.</p>
+      }
+      <nav class="paginas" aria-label="Paginação">
+        <button class="bp-btn" [disabled]="dados().lista.consulta.indicePagina === 0"
+          (click)="pagina(dados().lista.consulta.indicePagina - 1)">Anterior</button>
+        <span>Página {{ dados().lista.consulta.indicePagina + 1 }}</span>
+        <button class="bp-btn"
+          [disabled]="(dados().lista.consulta.indicePagina + 1) * dados().lista.consulta.tamanhoPagina >= dados().lista.resultado.total"
+          (click)="pagina(dados().lista.consulta.indicePagina + 1)">Próxima</button>
+      </nav>
+    </section>
+  </fieldset>
+</main>

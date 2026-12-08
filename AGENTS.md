@@ -32,6 +32,9 @@ Plataforma de venda de ingressos para eventos
 - atendimento (subdomínio de suporte): Chamados, reembolsos e autorizações de categoria especial
 - eventos (subdomínio principal): Publicação de eventos, tipos de ingresso, lotes, cupons e cortesias
 - vendas (subdomínio principal): Reserva, pedido, pagamento e emissão de ingressos
+- comunicacao: Comunicados por lote, enquetes e seguidores do organizador
+- financeiro: Repasse da arrecadação ao organizador, com pagamento simulado
+- espacos: Locação de espaços para eventos, com pagamento simulado
 
 ## Maven
 - groupId: school.cesar

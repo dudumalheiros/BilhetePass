@@ -18,6 +18,21 @@
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>bilhetepass-dominio-comunicacao</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>bilhetepass-dominio-financeiro</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>bilhetepass-dominio-espacos</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
 			<groupId>dev.sauloaraujo</groupId>
 			<artifactId>d5-framework-aplicacao</artifactId>
 		</dependency>

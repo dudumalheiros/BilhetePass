@@ -1,0 +1,86 @@
+<main class="bp-pagina">
+  <h1 class="bp-titulo">Locação de espaços</h1>
+  <p>O pagamento é simulado: nenhuma cobrança real é feita.</p>
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  }
+  <fieldset [disabled]="ocupado()">
+    <section class="bp-card">
+      <h2>Solicitar locação</h2>
+      <form #f="ngForm" (ngSubmit)="solicitar()">
+        <label
+          >Espaço
+          <select class="bp-entrada" name="espaco" [(ngModel)]="espaco" required>
+            <option value="" disabled>Selecione um espaço</option>
+            @for (e of dados().espacos; track e.codigo) {
+              <option [value]="e.codigo">
+                {{ e.nome }} · {{ e.cidade }} · {{ e.capacidade }} pessoas · R$ {{ e.valorHora | number: '1.2-2' }}/h
+              </option>
+            }
+          </select></label
+        >
+        <label
+          >Finalidade
+          <input class="bp-entrada" name="finalidade" [(ngModel)]="finalidade" required maxlength="200" /></label
+        >
+        <label
+          >Público esperado
+          <input class="bp-entrada" name="publico" type="number" min="1" [(ngModel)]="publico" required /></label
+        >
+        <label
+          >Início
+          <input class="bp-entrada" name="inicio" type="datetime-local" [(ngModel)]="inicio" required /></label
+        >
+        <label
+          >Término
+          <input class="bp-entrada" name="fim" type="datetime-local" [(ngModel)]="fim" required /></label
+        >
+        <button class="bp-btn bp-btn-primario" [disabled]="f.invalid || ocupado()">Solicitar</button>
+      </form>
+      <p>Regras: antecedência mínima de 48 horas, duração de 2 a 24 horas e pagamento em até 30 minutos.</p>
+    </section>
+
+    <section class="bp-card">
+      <h2>Minhas locações</h2>
+      @for (l of dados().lista.resultado.projecoes; track l.identificador) {
+        <article>
+          <strong>{{ nomeDoEspaco(l.espaco) }} · {{ l.situacao }}</strong>
+          <p>
+            {{ l.finalidade }} · {{ l.publico }} pessoas · {{ l.inicio | date: 'dd/MM/yyyy HH:mm' }} até
+            {{ l.fim | date: 'dd/MM/yyyy HH:mm' }} · locatário {{ l.locatario }}
+          </p>
+          <p>Valor R$ {{ l.valor | number: '1.2-2' }}</p>
+          @if (l.protocolo) {
+            <p>Protocolo de pagamento {{ l.protocolo }}</p>
+          }
+          @if (l.situacao === 'CANCELADA') {
+            <p>Reembolso R$ {{ l.reembolso | number: '1.2-2' }}</p>
+          }
+          @if (l.situacao === 'AGUARDANDO_PAGAMENTO') {
+            <label
+              >Forma de pagamento
+              <select class="bp-entrada" name="forma{{ l.identificador }}" [(ngModel)]="forma">
+                <option value="PIX">PIX</option>
+                <option value="CARTAO">Cartão</option>
+              </select></label
+            >
+            <button type="button" class="bp-btn bp-btn-primario" (click)="pagar(l.identificador)">Pagar (simulado)</button>
+          }
+          @if (l.situacao !== 'CANCELADA') {
+            <button type="button" class="bp-btn" (click)="cancelar(l.identificador)">Cancelar locação</button>
+          }
+        </article>
+      } @empty {
+        <p>Nenhuma locação registrada.</p>
+      }
+      <nav class="paginas" aria-label="Paginação">
+        <button class="bp-btn" [disabled]="dados().lista.consulta.indicePagina === 0"
+          (click)="pagina(dados().lista.consulta.indicePagina - 1)">Anterior</button>
+        <span>Página {{ dados().lista.consulta.indicePagina + 1 }}</span>
+        <button class="bp-btn"
+          [disabled]="(dados().lista.consulta.indicePagina + 1) * dados().lista.consulta.tamanhoPagina >= dados().lista.resultado.total"
+          (click)="pagina(dados().lista.consulta.indicePagina + 1)">Próxima</button>
+      </nav>
+    </section>
+  </fieldset>
+</main>

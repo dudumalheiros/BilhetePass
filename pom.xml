@@ -34,6 +34,9 @@
 		<module>dominio-eventos</module>
 		<module>dominio-vendas</module>
 		<module>dominio-comunidade</module>
+		<module>dominio-comunicacao</module>
+		<module>dominio-financeiro</module>
+		<module>dominio-espacos</module>
 		<module>aplicacao</module>
 		<module>infraestrutura</module>
 		<module>ui-backend</module>

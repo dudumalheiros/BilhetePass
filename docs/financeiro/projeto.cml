@@ -1,0 +1,66 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains financeiro, compartilhado
+	financeiro Downstream-Upstream compartilhado
+}
+
+BoundedContext financeiro implements financeiro {
+	Module financeiro {
+		Aggregate Repasse {
+			Entity Repasse {
+				aggregateRoot
+				-RepasseIdentificador identificador key
+				String evento
+				String organizador
+				String chavePix
+				-Dinheiro bruto
+				-Dinheiro taxa
+				-Dinheiro liquido
+				-Situacao situacao
+				DateTime solicitadoEm
+				DateTime decididoEm nullable
+				String responsavel nullable
+				String protocolo nullable
+				String motivoRecusa nullable
+
+				def void pagar(String responsavel, String protocolo);
+				def void recusar(String responsavel, String motivo);
+
+				Repository RepasseRepository {
+					@Repasse incluir(@Repasse agregado);
+					@Repasse buscarPorIdentificador(@RepasseIdentificador identificador);
+					void alterar(@Repasse agregado);
+					boolean existeAtivo(String evento);
+				}
+			}
+
+			ValueObject RepasseIdentificador {
+				String valor
+			}
+
+			enum Situacao {
+				SOLICITADO, PAGO, RECUSADO
+			}
+
+			// A taxa de serviço é de 10% do valor bruto. A solicitação exige 3 dias depois do término.
+			Service RepasseServico {
+				@Repasse solicitar(String evento, String chavePix);
+				void pagar(@RepasseIdentificador identificador);
+				void recusar(@RepasseIdentificador identificador, String motivo);
+			}
+
+			// Eventos e vendas informam término, equipe e arrecadação aprovada.
+			Service IEventoFinanceiroConsulta {
+				boolean integraEquipe(String usuario, String evento);
+				boolean integraAlgumaEquipe(String usuario);
+				-Dinheiro arrecadacao(String evento);
+			}
+
+			// Sistema financeiro externo, simulado no projeto.
+			Service IGatewayRepasse {
+				String transferir(String chavePix, -Dinheiro valor);
+			}
+		}
+	}
+}
