@@ -75,3 +75,12 @@ insert into ENQ_OPCAO (CMN_ID, ENQ_IX, ENQ_TEXTO) values
 
 alter table SGM_SEGUIMENTO alter column SGM_ID restart with 2;
 alter table CMN_COMUNICADO alter column CMN_ID restart with 2;
+
+insert into MDR_MODELO_RESPOSTA (MDR_TITULO, MDR_TIPO, MDR_TEXTO, MDR_ATIVO) values
+  ('Horário de abertura dos portões', 'DUVIDA', 'Os portões abrem duas horas antes do início do evento. Recomendamos chegar com antecedência e levar um documento com foto.', true),
+  ('Prazo do estorno', 'REEMBOLSO', 'O reembolso aprovado é estornado na mesma forma de pagamento usada na compra em até 7 dias úteis.', true),
+  ('Reembolso fora do prazo', 'REEMBOLSO', 'Pela política da plataforma, solicitações feitas a menos de dois dias do evento não geram reembolso.', false);
+
+insert into PAT_PATROCINADOR (PAT_RAZAO_SOCIAL, PAT_NOME_FANTASIA, PAT_CNPJ, PAT_COTA, PAT_SITE, PAT_ATIVO) values
+  ('Cervejaria Recife Indústria e Comércio Ltda', 'Cervejaria Recife', '11222333000181', 'OURO', 'https://cervejariarecife.com.br', true),
+  ('Banco do Mangue S.A.', 'Banco do Mangue', '45678912000155', 'PRATA', null, true);

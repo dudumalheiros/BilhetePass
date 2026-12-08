@@ -35,6 +35,9 @@
           @if (podeVerLocacoes()) {
           <a class="bp-btn" routerLink="/espacos/locacao/pesquisa">Locação de espaços</a>
           }
+          @if (podeVerPatrocinadores()) {
+          <a class="bp-btn" routerLink="/eventos/patrocinador/pesquisa">Patrocinadores</a>
+          }
         </div>
       </div>
     </div>
@@ -75,6 +78,9 @@
           <a class="bp-btn" routerLink="/vendas/ingresso/portaria">Validar ingressos na portaria</a>
           }
           <a class="bp-btn bp-btn-primario" routerLink="/atendimento/chamado/pesquisa">Atender chamado e decidir reembolso</a>
+          @if (podeVerModelos()) {
+          <a class="bp-btn" routerLink="/atendimento/modelo-de-resposta/pesquisa">Modelos de resposta</a>
+          }
           @if (podeVerEventos()) {
           <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Painel do organizador</a>
           }

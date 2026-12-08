@@ -1,0 +1,75 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Modelos de resposta</h1>
+  <p class="bp-subtitulo">Respostas prontas da equipe de atendimento &bull; dúvidas e reembolsos.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <form class="bp-filtros" (ngSubmit)="pesquisar()">
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-titulo">Título</label>
+        <input id="filtro-titulo" class="bp-entrada" name="titulo" placeholder="Parte do título"
+          [ngModel]="titulo()" (ngModelChange)="titulo.set($event)" />
+      </div>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-tipo">Tipo</label>
+        <select id="filtro-tipo" class="bp-entrada" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+          <option value="">Todos</option>
+          @for (t of tipos; track t) {
+          <option [value]="t">{{ rotulosTipo[t] }}</option>
+          }
+        </select>
+      </div>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-ativo">Situação</label>
+        <select id="filtro-ativo" class="bp-entrada" name="ativo" [ngModel]="ativo()" (ngModelChange)="ativo.set($event)">
+          <option value="">Todas</option>
+          <option value="true">Ativo</option>
+          <option value="false">Inativo</option>
+        </select>
+      </div>
+      <button class="bp-btn bp-btn-linha" type="submit">Pesquisar</button>
+      <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/atendimento/modelo-de-resposta/inclusao">Novo modelo</a>
+    </form>
+
+    <p class="bp-contagem">{{ total() }} modelo(s)</p>
+
+    <table class="bp-tabela">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Tipo</th>
+          <th>Situação</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (projecao of projecoes(); track projecao.identificador) {
+        <tr>
+          <td>
+            <div class="bp-tabela-nome">{{ projecao.titulo }}</div>
+            <div class="bp-ajuda">{{ projecao.texto.length > 90 ? projecao.texto.slice(0, 90) + '…' : projecao.texto }}</div>
+          </td>
+          <td>{{ rotulosTipo[projecao.tipo] }}</td>
+          <td>
+            <span [class]="'bp-selo ' + (projecao.ativo ? 'bp-selo-verde' : 'bp-selo-neutro')">
+              {{ projecao.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
+          <td>
+            <div class="bp-acoes-linha">
+              <a class="bp-link" [routerLink]="['/atendimento/modelo-de-resposta', projecao.identificador, 'alteracao']">Editar</a>
+              <button class="bp-link" type="button" (click)="alternarSituacao(projecao)">
+                {{ projecao.ativo ? 'Desativar' : 'Reativar' }}
+              </button>
+              <button class="bp-link" type="button" (click)="excluir(projecao)">Excluir</button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td class="bp-vazio" colspan="4">Nenhum modelo de resposta.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

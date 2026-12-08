@@ -1,0 +1,50 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">{{ inclusao ? 'Novo modelo de resposta' : 'Editar modelo de resposta' }}</h1>
+  <p class="bp-subtitulo">Resposta pronta para agilizar o atendimento dos chamados.</p>
+
+  <form class="bp-colunas" (ngSubmit)="salvar()">
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Detalhes</h2>
+
+      <div class="bp-grade">
+        <div class="bp-campo bp-grade-inteira">
+          <label class="bp-campo-rotulo" for="titulo">Título</label>
+          <input id="titulo" class="bp-entrada" name="titulo" required [attr.maxlength]="tamanhoTitulo"
+            [ngModel]="titulo()" (ngModelChange)="titulo.set($event)" />
+          <span class="bp-ajuda">Único entre os modelos &bull; {{ titulo().length }}/{{ tamanhoTitulo }} caracteres.</span>
+        </div>
+        <div class="bp-campo">
+          <label class="bp-campo-rotulo" for="tipo">Tipo de chamado</label>
+          <select id="tipo" class="bp-entrada" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+            @for (t of tipos; track t) {
+            <option [value]="t">{{ rotulosTipo[t] }}</option>
+            }
+          </select>
+        </div>
+        <div class="bp-campo bp-grade-inteira">
+          <label class="bp-campo-rotulo" for="texto">Texto da resposta</label>
+          <textarea id="texto" class="bp-entrada" name="texto" rows="7" required [attr.maxlength]="tamanhoTexto"
+            [ngModel]="texto()" (ngModelChange)="texto.set($event)"></textarea>
+          <span class="bp-ajuda">{{ texto().length }}/{{ tamanhoTexto }} caracteres.</span>
+        </div>
+      </div>
+
+      @if (!ativo) {
+      <div class="bp-bloco">
+        <p class="bp-rotulo">Modelo inativo</p>
+        <p class="bp-texto">Um modelo inativo só pode ser reativado. Reative-o na listagem antes de editar.</p>
+      </div>
+      }
+    </div>
+
+    <div class="bp-card">
+      <h2 class="bp-card-titulo">Ações disponíveis</h2>
+      <div class="bp-acoes">
+        <button class="bp-btn bp-btn-primario" type="submit" [disabled]="!titulo().trim() || !texto().trim()">
+          {{ inclusao ? 'Incluir modelo' : 'Salvar alterações' }}
+        </button>
+        <button class="bp-link" type="button" (click)="voltar()">Voltar</button>
+      </div>
+    </div>
+  </form>
+</div>
