@@ -76,7 +76,7 @@ POST /backend/eventos/evento/E1/cancelar
 200
 ```
 
-## F003 - Patrocinadores
+## F004 - Patrocinadores
 
 A funcionalidade usa apenas as operações padrão que o framework D5 fornece para todo agregado,
 sob o caminho `/backend/eventos/patrocinador`: `pesquisa`, `{identificador}/alteracao`, `incluir`,
