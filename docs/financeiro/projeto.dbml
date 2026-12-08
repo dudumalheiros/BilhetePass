@@ -1,0 +1,22 @@
+Table REP_REPASSE {
+  REP_ID bigint [pk, increment]
+  EVE_ID varchar(40) [not null]
+  REP_ORGANIZADOR varchar(100) [not null]
+  REP_CHAVE_PIX varchar(140) [not null]
+  REP_BRUTO numeric(12,2) [not null]
+  REP_TAXA numeric(12,2) [not null]
+  REP_LIQUIDO numeric(12,2) [not null]
+  REP_SITUACAO varchar(12) [not null]
+  REP_SOLICITADO_EM timestamptz [not null]
+  REP_DECIDIDO_EM timestamptz
+  REP_RESPONSAVEL varchar(100)
+  REP_PROTOCOLO varchar(60) [note: 'Protocolo devolvido pelo gateway; nulo enquanto não pago']
+  REP_MOTIVO_RECUSA text
+  checks {
+    `"REP_SITUACAO" IN ('SOLICITADO','PAGO','RECUSADO')`
+    `"REP_LIQUIDO" = "REP_BRUTO" - "REP_TAXA"`
+  }
+  Note: 'No máximo um repasse SOLICITADO ou PAGO por evento, garantido pelo serviço de domínio'
+}
+
+Ref: REP_REPASSE.EVE_ID > EVE_EVENTO.EVE_ID

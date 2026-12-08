@@ -39,7 +39,9 @@ completas. A dificuldade é uma estimativa a confirmar com o professor.
 | 5 | Oferta de ingressos | eventos (F002) | A definir | Concluída |
 | 6 | Categoria especial | atendimento (F002) | A definir | Concluída |
 | 7 | Comunidade e moderação | comunidade (F001) | A definir | Concluída |
-| 8 | Comunicação | A definir | A definir | A especificar |
+| 8 | Comunicação | comunicacao (F001) | A definir | Implementada, aguardando validação |
+| 9 | Repasse financeiro | financeiro (F001) | A definir | Implementada, aguardando validação |
+| 10 | Locação de espaços | espacos (F001) | A definir | Implementada, aguardando validação |
 
 O escopo de cada funcionalidade e as pendências estão em [`docs/funcionalidades.md`](docs/funcionalidades.md).
 
@@ -68,7 +70,7 @@ projetar software, desenvolver domínio e testes, projetar banco, infraestrutura
 frontend. Há um exemplo completo em `.agents/d5/exemplo/`.
 
 Cada integrante trabalha só no módulo do seu subdomínio (`dominio-eventos`, `dominio-vendas`,
-`dominio-atendimento`, `dominio-comunidade`). Criar um subdomínio novo altera o `pom.xml` da raiz e afeta todos,
+`dominio-atendimento`, `dominio-comunidade`, `dominio-comunicacao`, `dominio-financeiro`, `dominio-espacos`). Criar um subdomínio novo altera o `pom.xml` da raiz e afeta todos,
 então deve ser combinado antes.
 
 ## Tecnologias

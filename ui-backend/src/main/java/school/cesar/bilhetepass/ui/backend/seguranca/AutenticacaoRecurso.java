@@ -3,6 +3,9 @@ package school.cesar.bilhetepass.ui.backend.seguranca;
 import school.cesar.bilhetepass.dominio.atendimento.autorizacaodecategoriaespecial.AutorizacaoDeCategoriaEspecial;
 import school.cesar.bilhetepass.dominio.comunidade.publicacao.Publicacao;
 import school.cesar.bilhetepass.dominio.comunidade.denuncia.Denuncia;
+import school.cesar.bilhetepass.dominio.comunicacao.comunicado.Comunicado;
+import school.cesar.bilhetepass.dominio.espacos.locacao.Locacao;
+import school.cesar.bilhetepass.dominio.financeiro.repasse.Repasse;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
 
 import java.util.Objects;
@@ -17,6 +20,9 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final AgregadoAutorizacoes<AutorizacaoDeCategoriaEspecial> autorizacaoDeCategoriaEspecial;
 	private final AgregadoAutorizacoes<Publicacao> publicacao;
 	private final AgregadoAutorizacoes<Denuncia> denuncia;
+	private final AgregadoAutorizacoes<Comunicado> comunicado;
+	private final AgregadoAutorizacoes<Repasse> repasse;
+	private final AgregadoAutorizacoes<Locacao> locacao;
 	private final EventoAutorizacoes evento;
 	private final ChamadoAutorizacoes chamado;
 	private final PedidoAutorizacoes pedido;
@@ -26,12 +32,18 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			PedidoAutorizacoes pedido, FilaEsperaAutorizacoes filaEspera,
 			AgregadoAutorizacoes<AutorizacaoDeCategoriaEspecial> autorizacaoDeCategoriaEspecial,
 			AgregadoAutorizacoes<Publicacao> publicacao,
-			AgregadoAutorizacoes<Denuncia> denuncia) {
+			AgregadoAutorizacoes<Denuncia> denuncia,
+			AgregadoAutorizacoes<Comunicado> comunicado,
+			AgregadoAutorizacoes<Repasse> repasse,
+			AgregadoAutorizacoes<Locacao> locacao) {
 		super(usuario);
 
 		this.autorizacaoDeCategoriaEspecial = Objects.requireNonNull(autorizacaoDeCategoriaEspecial);
 		this.publicacao = Objects.requireNonNull(publicacao);
 		this.denuncia = Objects.requireNonNull(denuncia);
+		this.comunicado = Objects.requireNonNull(comunicado);
+		this.repasse = Objects.requireNonNull(repasse);
+		this.locacao = Objects.requireNonNull(locacao);
 		this.evento = Objects.requireNonNull(evento);
 		this.chamado = Objects.requireNonNull(chamado);
 		this.pedido = Objects.requireNonNull(pedido);
@@ -64,5 +76,17 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public AgregadoAutorizacoes<Denuncia> getDenuncia() {
 		return denuncia;
+	}
+
+	public AgregadoAutorizacoes<Comunicado> getComunicado() {
+		return comunicado;
+	}
+
+	public AgregadoAutorizacoes<Repasse> getRepasse() {
+		return repasse;
+	}
+
+	public AgregadoAutorizacoes<Locacao> getLocacao() {
+		return locacao;
 	}
 }

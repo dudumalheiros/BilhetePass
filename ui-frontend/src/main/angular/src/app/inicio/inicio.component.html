@@ -26,6 +26,15 @@
           @if (podeVerChamados()) {
           <a class="bp-btn" routerLink="/atendimento/chamado/pesquisa">Solicitações e atendimento</a>
           }
+          @if (podeVerComunicados()) {
+          <a class="bp-btn" routerLink="/comunicacao/comunicado/pesquisa">Comunicados e enquetes</a>
+          }
+          @if (podeVerRepasses()) {
+          <a class="bp-btn" routerLink="/financeiro/repasse/pesquisa">Repasse financeiro</a>
+          }
+          @if (podeVerLocacoes()) {
+          <a class="bp-btn" routerLink="/espacos/locacao/pesquisa">Locação de espaços</a>
+          }
         </div>
       </div>
     </div>
@@ -69,6 +78,9 @@
           @if (podeVerEventos()) {
           <a class="bp-btn" routerLink="/eventos/evento/pesquisa">Painel do organizador</a>
           }
+          @if (podeVerRepasses()) {
+          <a class="bp-btn" routerLink="/financeiro/repasse/pesquisa">Analisar repasses</a>
+          }
         </div>
       </div>
     </div>
@@ -106,6 +118,12 @@
           }
           @if (podeVerComunidade()) {
           <a class="bp-btn" routerLink="/comunidade/publicacao/pesquisa">Comunidade e avaliações</a>
+          }
+          @if (podeVerComunicados()) {
+          <a class="bp-btn" routerLink="/comunicacao/comunicado/pesquisa">Meus comunicados e organizadores</a>
+          }
+          @if (podeVerLocacoes()) {
+          <a class="bp-btn" routerLink="/espacos/locacao/pesquisa">Locar um espaço</a>
           }
           <a class="bp-btn" routerLink="/atendimento/chamado/inclusao">Abrir chamado ou pedir reembolso</a>
           <a class="bp-btn" routerLink="/atendimento/chamado/pesquisa">Meus chamados</a>

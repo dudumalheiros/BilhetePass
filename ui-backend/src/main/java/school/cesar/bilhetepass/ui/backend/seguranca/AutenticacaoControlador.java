@@ -3,6 +3,9 @@ package school.cesar.bilhetepass.ui.backend.seguranca;
 import school.cesar.bilhetepass.dominio.atendimento.autorizacaodecategoriaespecial.AutorizacaoDeCategoriaEspecialServico;
 import school.cesar.bilhetepass.dominio.comunidade.publicacao.PublicacaoServico;
 import school.cesar.bilhetepass.dominio.comunidade.denuncia.DenunciaServico;
+import school.cesar.bilhetepass.dominio.comunicacao.comunicado.ComunicadoServico;
+import school.cesar.bilhetepass.dominio.espacos.locacao.LocacaoServico;
+import school.cesar.bilhetepass.dominio.financeiro.repasse.RepasseServico;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -24,6 +27,9 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final AutorizacaoDeCategoriaEspecialServico autorizacaoDeCategoriaEspecial;
 	private final PublicacaoServico publicacao;
 	private final DenunciaServico denuncia;
+	private final ComunicadoServico comunicado;
+	private final RepasseServico repasse;
+	private final LocacaoServico locacao;
 	private final EventoServico eventoServico;
 	private final ChamadoServico chamadoServico;
 	private final PedidoServico pedidoServico;
@@ -33,12 +39,18 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			ChamadoServico chamadoServico, PedidoServico pedidoServico, FilaEsperaServico filaEsperaServico,
 			AutorizacaoDeCategoriaEspecialServico autorizacaoDeCategoriaEspecial,
 			PublicacaoServico publicacao,
-			DenunciaServico denuncia) {
+			DenunciaServico denuncia,
+			ComunicadoServico comunicado,
+			RepasseServico repasse,
+			LocacaoServico locacao) {
 		super(segurancaServico);
 
 		this.autorizacaoDeCategoriaEspecial = Objects.requireNonNull(autorizacaoDeCategoriaEspecial);
 		this.publicacao = Objects.requireNonNull(publicacao);
 		this.denuncia = Objects.requireNonNull(denuncia);
+		this.comunicado = Objects.requireNonNull(comunicado);
+		this.repasse = Objects.requireNonNull(repasse);
+		this.locacao = Objects.requireNonNull(locacao);
 		this.eventoServico = Objects.requireNonNull(eventoServico);
 		this.chamadoServico = Objects.requireNonNull(chamadoServico);
 		this.pedidoServico = Objects.requireNonNull(pedidoServico);
@@ -56,6 +68,9 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), evento, chamado, pedido, filaEspera,
 				autorizacaoDeCategoriaEspecial.criarAutorizacoes(Optional.empty()),
 				publicacao.criarAutorizacoes(Optional.empty()),
-				denuncia.criarAutorizacoes(Optional.empty()));
+				denuncia.criarAutorizacoes(Optional.empty()),
+				comunicado.criarAutorizacoes(Optional.empty()),
+				repasse.criarAutorizacoes(Optional.empty()),
+				locacao.criarAutorizacoes(Optional.empty()));
 	}
 }

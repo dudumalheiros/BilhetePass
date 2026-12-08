@@ -1,0 +1,67 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains espacos, compartilhado
+	espacos Downstream-Upstream compartilhado
+}
+
+BoundedContext espacos implements espacos {
+	Module espacos {
+		Aggregate Locacao {
+			Entity Locacao {
+				aggregateRoot
+				-LocacaoIdentificador identificador key
+				String espaco
+				String locatario
+				String finalidade
+				int publico
+				DateTime inicio
+				DateTime fim
+				-Dinheiro valor
+				-Situacao situacao
+				DateTime solicitadaEm
+				-FormaPagamento forma nullable
+				String protocolo nullable
+				-Dinheiro reembolso
+
+				def void pagar(-FormaPagamento forma, String protocolo);
+				def void cancelar();
+
+				Repository LocacaoRepository {
+					@Locacao incluir(@Locacao agregado);
+					@Locacao buscarPorIdentificador(@LocacaoIdentificador identificador);
+					void alterar(@Locacao agregado);
+					boolean existeConflito(String espaco, DateTime inicio, DateTime fim, DateTime reservasValidasDesde);
+				}
+			}
+
+			ValueObject LocacaoIdentificador {
+				String valor
+			}
+
+			enum Situacao {
+				AGUARDANDO_PAGAMENTO, CONFIRMADA, CANCELADA
+			}
+
+			enum FormaPagamento {
+				PIX, CARTAO
+			}
+
+			Service LocacaoServico {
+				@Locacao solicitar(String espaco, String finalidade, int publico, DateTime inicio, DateTime fim);
+				void pagar(@LocacaoIdentificador identificador, -FormaPagamento forma);
+				void cancelar(@LocacaoIdentificador identificador);
+			}
+
+			// Catálogo de espaços, somente leitura no domínio.
+			Service IEspacoConsulta {
+				String buscar(String codigo);
+			}
+
+			// Meio de pagamento externo, simulado no projeto.
+			Service IGatewayPagamento {
+				String cobrar(-FormaPagamento forma, -Dinheiro valor);
+			}
+		}
+	}
+}

@@ -26,8 +26,10 @@ Os códigos entre colchetes são os nomes dos frames no Figma, como aparecem em
 | F13 Perguntas e comentários públicos | 7 Comunidade e moderação | comunidade F001 | a definir |
 | F14 Avaliar o evento | 7 Comunidade e moderação | comunidade F001 | a definir |
 | F15 Moderar comentários e avaliações | 7 Comunidade e moderação | comunidade F001 | a definir |
-| F16 Publicar comunicados aos titulares | 8 Comunicação | a definir | a definir |
-| F17 Seguir organizadores | 8 Comunicação | a definir | a definir |
+| F16 Publicar comunicados aos titulares | 8 Comunicação | comunicacao F001 | a definir |
+| F17 Seguir organizadores | 8 Comunicação | comunicacao F001 | a definir |
+| Repasse financeiro (sem fluxo no Figma) | 9 Repasse financeiro | financeiro F001 | a definir |
+| Locação de espaços (sem fluxo no Figma) | 10 Locação de espaços | espacos F001 | a definir |
 | F19 Realizar enquetes com titulares | 8 Comunicação | a definir | a definir |
 
 As telas de check-in (`checkin-participantes`, `checkin-estados-erro`) e as de

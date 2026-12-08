@@ -33,5 +33,45 @@ insert into EQU_EQUIPE (EQU_USUARIO, EVE_ID) values
   ('a', 'E1'),
   ('a', 'E2');
 
-alter table PED_PEDIDO alter column PED_ID restart with 3;
-alter table ING_INGRESSO alter column ING_ID restart with 4;
+-- Evento já encerrado, com vendas aprovadas, para demonstrar o repasse financeiro.
+insert into EVE_EVENTO (EVE_ID, EVE_NM, EVE_DESCRICAO, EVE_CATEGORIA, EVE_CLASSIFICACAO_ETARIA, LOC_ID, EVE_INICIO, EVE_TERMINO, EVE_SITUACAO) values
+  ('E3', 'Festival de Verão', 'Festival encerrado, usado na demonstração do repasse', 'FESTIVAL', 'LIVRE', 'L2', '2026-10-09T18:00:00', '2026-10-10T02:00:00', 'PUBLICADO');
+
+insert into LOT_LOTE (LOT_ID, LOT_NM, LOT_QT, LOT_PRECO, LOT_VIGENCIA_INICIO, LOT_VIGENCIA_FIM, EVE_ID, LOT_IX) values
+  ('L3A', 'Geral', 100, 100.00, '2026-06-01T00:00:00', '2026-10-08T23:59:00', 'E3', 0);
+
+insert into PED_PEDIDO (PED_ID, PED_COMPRADOR, EVE_ID, CUP_CD, PED_DESCONTO, PED_CRIADO_EM, PED_SITUACAO, PED_FORMA_PAGAMENTO, PED_COBRANCA_PIX_GERADA) values
+  (3, 'u', 'E3', null, 0.00, '2026-08-01T10:00:00Z', 'APROVADO', 'PIX', true);
+
+insert into ING_INGRESSO (ING_ID, LOT_ID, ING_CATEGORIA, ING_PRECO, ING_TITULAR_NM, ING_TITULAR_EMAIL, ING_CODIGO_VALIDACAO, ING_INVALIDO, PED_ID, ING_IX) values
+  (4, 'L3A', null, 100.00, 'Eduardo', 'eduardo@exemplo.com', 'VAL-0004', false, 3, 0),
+  (5, 'L3A', null, 100.00, 'Maria', 'maria@exemplo.com', 'VAL-0005', false, 3, 1);
+
+insert into EQU_EQUIPE (EQU_USUARIO, EVE_ID) values
+  ('a', 'E3');
+
+alter table PED_PEDIDO alter column PED_ID restart with 4;
+alter table ING_INGRESSO alter column ING_ID restart with 6;
+
+-- Locação de espaços: catálogo de espaços disponíveis.
+insert into ESP_ESPACO (ESP_ID, ESP_NM, ESP_CIDADE, ESP_CAPACIDADE, ESP_VALOR_HORA) values
+  ('ESP1', 'Teatro Central', 'Recife', 300, 150.00),
+  ('ESP2', 'Galpão Cultural', 'Olinda', 800, 400.00),
+  ('ESP3', 'Arena Beira-Mar', 'Recife', 5000, 1200.00);
+
+-- Comunicação: o usuário u segue o organizador a e recebeu um comunicado com enquete do lote Pista.
+insert into SGM_SEGUIMENTO (SGM_ID, SGM_SEGUIDOR, SGM_ORGANIZADOR, SGM_DESDE) values
+  (1, 'u', 'a', '2027-01-02T10:00:00Z');
+
+insert into CMN_COMUNICADO (CMN_ID, EVE_ID, LOT_ID, CMN_AUDIENCIA, CMN_AUTOR, CMN_ASSUNTO, CMN_TEXTO, CMN_ENVIADO_EM) values
+  (1, 'E1', 'L1A', 'LOTE', 'a', 'Atração extra do Rock in Recife', 'Queremos saber qual atração extra você prefere no palco principal.', '2027-01-10T12:00:00Z');
+
+insert into DST_DESTINATARIO (CMN_ID, DST_USUARIO) values
+  (1, 'u');
+
+insert into ENQ_OPCAO (CMN_ID, ENQ_IX, ENQ_TEXTO) values
+  (1, 0, 'Banda de rock alternativo'),
+  (1, 1, 'Orquestra de metais');
+
+alter table SGM_SEGUIMENTO alter column SGM_ID restart with 2;
+alter table CMN_COMUNICADO alter column CMN_ID restart with 2;

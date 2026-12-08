@@ -12,12 +12,21 @@
 // PUB  comunidade   PUB_PUBLICACAO
 // DEN  comunidade   DEN_DENUNCIA
 // MOD  comunidade   MOD_DECISAO_MODERACAO
+// CMN  comunicacao  CMN_COMUNICADO
+// DST  comunicacao  DST_DESTINATARIO
+// ENQ  comunicacao  ENQ_OPCAO, ENQ_VOTO
+// SGM  comunicacao  SGM_SEGUIMENTO
+// REP  financeiro   REP_REPASSE
+// ESP  espacos      ESP_ESPACO
+// LCC  espacos      LCC_LOCACAO
 //
 // Referências entre subdomínios, que atravessam os modelos e por isso ficam aqui:
 //
 // CHA_CHAMADO.PED_ID  > PED_PEDIDO.PED_ID   (atendimento > vendas)
 // CHA_CHAMADO.EVE_ID  > EVE_EVENTO.EVE_ID   (atendimento > eventos)
 // EVE_EVENTO.LOC_ID   > LOC_LOCAL.LOC_ID    (eventos > cadastro de locais)
+// CMN_COMUNICADO.EVE_ID > EVE_EVENTO.EVE_ID (comunicacao > eventos, sem chave estrangeira)
+// REP_REPASSE.EVE_ID  > EVE_EVENTO.EVE_ID   (financeiro > eventos)
 
 // Referências das funcionalidades 5 a 7. Interpretar junto aos modelos dos subdomínios.
 Ref: AUT_AUTORIZACAO_CATEGORIA.EVE_ID > EVE_EVENTO.EVE_ID

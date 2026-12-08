@@ -37,6 +37,15 @@ export class InicioComponent {
   protected readonly podeVerDenuncias = computed(
     () => this.servicoAutenticacao.autorizacoesDe('denuncia')?.buscar === true,
   );
+  protected readonly podeVerComunicados = computed(
+    () => this.servicoAutenticacao.autorizacoesDe('comunicado')?.buscar === true,
+  );
+  protected readonly podeVerRepasses = computed(
+    () => this.servicoAutenticacao.autorizacoesDe('repasse')?.buscar === true,
+  );
+  protected readonly podeVerLocacoes = computed(
+    () => this.servicoAutenticacao.autorizacoesDe('locacao')?.buscar === true,
+  );
   protected readonly ehOrganizador = computed(() => this.evento()?.incluir === true);
   protected readonly ehEquipe = computed(() => this.chamado()?.decidir === true);
   protected readonly ehComprador = computed(() => this.chamado()?.incluir === true);

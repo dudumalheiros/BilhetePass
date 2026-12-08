@@ -1,0 +1,57 @@
+Table CMN_COMUNICADO {
+  CMN_ID bigint [pk, increment]
+  EVE_ID varchar(40) [not null]
+  LOT_ID varchar(40) [note: 'Informado somente no comunicado por lote']
+  CMN_AUDIENCIA varchar(12) [not null]
+  CMN_AUTOR varchar(100) [not null]
+  CMN_ASSUNTO varchar(150) [not null]
+  CMN_TEXTO text [not null]
+  CMN_ENVIADO_EM timestamptz [not null]
+  checks {
+    `"CMN_AUDIENCIA" IN ('LOTE','SEGUIDORES')`
+    `("CMN_AUDIENCIA" = 'LOTE') = ("LOT_ID" IS NOT NULL)`
+  }
+}
+
+Table DST_DESTINATARIO {
+  CMN_ID bigint [not null]
+  DST_USUARIO varchar(100) [not null]
+  indexes {
+    (CMN_ID, DST_USUARIO) [pk]
+  }
+  Note: 'Destinatários fixados no envio'
+}
+
+Table ENQ_OPCAO {
+  CMN_ID bigint [not null]
+  ENQ_IX integer [not null]
+  ENQ_TEXTO varchar(255) [not null]
+  indexes {
+    (CMN_ID, ENQ_IX) [pk]
+  }
+  Note: 'Sem linhas quando o comunicado não tem enquete. Vale de 2 a 5 opções'
+}
+
+Table ENQ_VOTO {
+  CMN_ID bigint [not null]
+  VOT_USUARIO varchar(100) [not null]
+  VOT_OPCAO integer [not null]
+  indexes {
+    (CMN_ID, VOT_USUARIO) [pk]
+  }
+  Note: 'Um voto por destinatário'
+}
+
+Table SGM_SEGUIMENTO {
+  SGM_ID bigint [pk, increment]
+  SGM_SEGUIDOR varchar(100) [not null]
+  SGM_ORGANIZADOR varchar(100) [not null]
+  SGM_DESDE timestamptz [not null]
+  indexes {
+    (SGM_SEGUIDOR, SGM_ORGANIZADOR) [unique]
+  }
+}
+
+Ref: DST_DESTINATARIO.CMN_ID > CMN_COMUNICADO.CMN_ID
+Ref: ENQ_OPCAO.CMN_ID > CMN_COMUNICADO.CMN_ID
+Ref: ENQ_VOTO.CMN_ID > CMN_COMUNICADO.CMN_ID

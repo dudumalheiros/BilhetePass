@@ -1,0 +1,32 @@
+Table ESP_ESPACO {
+  ESP_ID varchar(40) [pk]
+  ESP_NM varchar(100) [not null]
+  ESP_CIDADE varchar(100) [not null]
+  ESP_CAPACIDADE integer [not null]
+  ESP_VALOR_HORA numeric(12,2) [not null]
+  Note: 'Catálogo de espaços, carregado como dado de apoio'
+}
+
+Table LCC_LOCACAO {
+  LCC_ID bigint [pk, increment]
+  ESP_ID varchar(40) [not null]
+  LCC_LOCATARIO varchar(100) [not null]
+  LCC_FINALIDADE varchar(200) [not null]
+  LCC_PUBLICO integer [not null]
+  LCC_INICIO timestamp [not null]
+  LCC_FIM timestamp [not null]
+  LCC_VALOR numeric(12,2) [not null]
+  LCC_SITUACAO varchar(24) [not null]
+  LCC_SOLICITADA_EM timestamptz [not null]
+  LCC_FORMA_PAGAMENTO varchar(10)
+  LCC_PROTOCOLO varchar(60)
+  LCC_REEMBOLSO numeric(12,2) [not null, default: 0]
+  checks {
+    `"LCC_SITUACAO" IN ('AGUARDANDO_PAGAMENTO','CONFIRMADA','CANCELADA')`
+    `"LCC_FIM" > "LCC_INICIO"`
+    `"LCC_PUBLICO" > 0`
+  }
+  Note: 'A ausência de períodos sobrepostos por espaço é garantida pelo serviço de domínio'
+}
+
+Ref: LCC_LOCACAO.ESP_ID > ESP_ESPACO.ESP_ID

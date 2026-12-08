@@ -19,6 +19,7 @@ import {
 import { resolvedorIngresso, resolvedorMeusIngressos } from './vendas/ingresso/servico-ingresso';
 import { resolvedorPesquisa as resolvedorPesquisaFila } from './vendas/fila-espera/servico-fila-espera';
 
+import { resolverComunicacao, resolverRepasses, resolverLocacoes } from './compartilhado/consultas-novos-subdominios';
 import { eventosPublicados, resolverOferta, resolverSolicitacoes, resolverAut, resolverConversa, resolverDenuncias, resolverHistorico } from './compartilhado/consultas';
 
 export const routes: Routes = [
@@ -63,6 +64,27 @@ export const routes: Routes = [
     runGuardsAndResolvers:'always',
     resolve:{recurso:resolverHistorico},
     loadComponent:()=>import('./comunidade/denuncia/historico.component').then(m=>m.HistoricoComponent)
+  },
+  {
+    path: 'comunicacao/comunicado/pesquisa',
+    canActivate: [guardaAutenticacao],
+    runGuardsAndResolvers: 'always',
+    resolve: { recurso: resolverComunicacao },
+    loadComponent: () => import('./comunicacao/comunicado/pesquisa.component').then(m => m.PesquisaComponent),
+  },
+  {
+    path: 'financeiro/repasse/pesquisa',
+    canActivate: [guardaAutenticacao],
+    runGuardsAndResolvers: 'always',
+    resolve: { recurso: resolverRepasses },
+    loadComponent: () => import('./financeiro/repasse/pesquisa.component').then(m => m.PesquisaComponent),
+  },
+  {
+    path: 'espacos/locacao/pesquisa',
+    canActivate: [guardaAutenticacao],
+    runGuardsAndResolvers: 'always',
+    resolve: { recurso: resolverLocacoes },
+    loadComponent: () => import('./espacos/locacao/pesquisa.component').then(m => m.PesquisaComponent),
   },
   {
     path: 'login',
