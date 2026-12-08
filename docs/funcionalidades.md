@@ -19,11 +19,15 @@ confirmada com o professor.
 | 8 | Comunicação | Comunicados por lote, enquetes e seguidores do organizador | comunicacao (F001) | A definir | Implementada, aguardando validação |
 | 9 | Repasse financeiro | Solicitação, cálculo com taxa de serviço, análise e pagamento simulado do repasse ao organizador | financeiro (F001) | A definir | Implementada, aguardando validação |
 | 10 | Locação de espaços | Reserva de espaço com conflito de agenda, pagamento simulado, cancelamento e reembolso | espacos (F001) | A definir | Implementada, aguardando validação |
+| 11 | Modelos de resposta | Cadastro de respostas prontas da equipe de atendimento, com título único e desativação (baixa) | atendimento (F003) | Eduardo Malheiros | Concluída |
+| 12 | Patrocinadores | Cadastro de patrocinadores com CNPJ válido e único, cota e site (baixa) | eventos (F003) | Eduardo Malheiros | Concluída |
 
 Lucas Souto e George Filho dividem as funcionalidades 5 a 8, duas para cada um.
 
 ## Pendências
 
+- [ ] Confirmar com o professor as funcionalidades 11 e 12, de baixa complexidade, como complemento das
+  funcionalidades 1 e 2 do Eduardo.
 - [ ] Definir o responsável pelas funcionalidades 5 a 8.
 - [x] A funcionalidade 8 ficou no subdomínio novo `comunicacao`, e as funcionalidades 9 e 10 nos
   subdomínios novos `financeiro` e `espacos`. Os três alteram o `pom.xml` da raiz e precisam ser

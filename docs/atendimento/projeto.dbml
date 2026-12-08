@@ -53,3 +53,11 @@ Table AUT_AUTORIZACAO_CATEGORIA {
   }
   Note: 'Cada novo envio gera uma linha, preservando a decisão anterior.'
 }
+
+Table MDR_MODELO_RESPOSTA {
+  MDR_ID bigint [pk, increment]
+  MDR_TITULO varchar(80) [not null, unique, note: 'Único sem distinção entre maiúsculas e minúsculas']
+  MDR_TIPO varchar(20) [not null, note: 'DUVIDA ou REEMBOLSO']
+  MDR_TEXTO varchar(1000) [not null]
+  MDR_ATIVO boolean [not null]
+}

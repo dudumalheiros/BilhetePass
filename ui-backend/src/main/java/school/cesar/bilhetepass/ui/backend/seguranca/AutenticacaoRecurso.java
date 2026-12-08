@@ -1,5 +1,7 @@
 package school.cesar.bilhetepass.ui.backend.seguranca;
 
+import school.cesar.bilhetepass.dominio.atendimento.modeloderesposta.ModeloDeResposta;
+import school.cesar.bilhetepass.dominio.eventos.patrocinador.Patrocinador;
 import school.cesar.bilhetepass.dominio.atendimento.autorizacaodecategoriaespecial.AutorizacaoDeCategoriaEspecial;
 import school.cesar.bilhetepass.dominio.comunidade.publicacao.Publicacao;
 import school.cesar.bilhetepass.dominio.comunidade.denuncia.Denuncia;
@@ -23,6 +25,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final AgregadoAutorizacoes<Comunicado> comunicado;
 	private final AgregadoAutorizacoes<Repasse> repasse;
 	private final AgregadoAutorizacoes<Locacao> locacao;
+	private final AgregadoAutorizacoes<ModeloDeResposta> modeloDeResposta;
+	private final AgregadoAutorizacoes<Patrocinador> patrocinador;
 	private final EventoAutorizacoes evento;
 	private final ChamadoAutorizacoes chamado;
 	private final PedidoAutorizacoes pedido;
@@ -35,7 +39,9 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			AgregadoAutorizacoes<Denuncia> denuncia,
 			AgregadoAutorizacoes<Comunicado> comunicado,
 			AgregadoAutorizacoes<Repasse> repasse,
-			AgregadoAutorizacoes<Locacao> locacao) {
+			AgregadoAutorizacoes<Locacao> locacao,
+			AgregadoAutorizacoes<ModeloDeResposta> modeloDeResposta,
+			AgregadoAutorizacoes<Patrocinador> patrocinador) {
 		super(usuario);
 
 		this.autorizacaoDeCategoriaEspecial = Objects.requireNonNull(autorizacaoDeCategoriaEspecial);
@@ -44,6 +50,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.comunicado = Objects.requireNonNull(comunicado);
 		this.repasse = Objects.requireNonNull(repasse);
 		this.locacao = Objects.requireNonNull(locacao);
+		this.modeloDeResposta = Objects.requireNonNull(modeloDeResposta);
+		this.patrocinador = Objects.requireNonNull(patrocinador);
 		this.evento = Objects.requireNonNull(evento);
 		this.chamado = Objects.requireNonNull(chamado);
 		this.pedido = Objects.requireNonNull(pedido);
@@ -88,5 +96,13 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public AgregadoAutorizacoes<Locacao> getLocacao() {
 		return locacao;
+	}
+
+	public AgregadoAutorizacoes<ModeloDeResposta> getModeloDeResposta() {
+		return modeloDeResposta;
+	}
+
+	public AgregadoAutorizacoes<Patrocinador> getPatrocinador() {
+		return patrocinador;
 	}
 }

@@ -10,6 +10,14 @@ import {
   resolvedorPesquisa as resolvedorPesquisaChamado,
   resolvedorVisualizacao as resolvedorVisualizacaoChamado,
 } from './atendimento/chamado/servico-chamado';
+import {
+  resolvedorAlteracao as resolvedorAlteracaoModelo,
+  resolvedorPesquisa as resolvedorPesquisaModelo,
+} from './atendimento/modelo-de-resposta/servico-modelo-de-resposta';
+import {
+  resolvedorAlteracao as resolvedorAlteracaoPatrocinador,
+  resolvedorPesquisa as resolvedorPesquisaPatrocinador,
+} from './eventos/patrocinador/servico-patrocinador';
 
 import {
   resolvedorEventos as resolvedorEventosCompra,
@@ -124,6 +132,54 @@ export const routes: Routes = [
         path: ':identificador/exclusao',
         resolve: { recurso: resolvedorExclusaoEvento },
         loadComponent: () => import('./eventos/evento/exclusao/exclusao.component').then(m => m.ExclusaoComponent),
+      },
+    ],
+  },
+  {
+    path: 'atendimento/modelo-de-resposta',
+    canActivate: [guardaAutenticacao],
+    children: [
+      { path: '', redirectTo: 'pesquisa', pathMatch: 'full' },
+      {
+        path: 'pesquisa',
+        resolve: { recurso: resolvedorPesquisaModelo },
+        runGuardsAndResolvers: 'always',
+        loadComponent: () =>
+          import('./atendimento/modelo-de-resposta/pesquisa/pesquisa.component').then(m => m.PesquisaComponent),
+      },
+      {
+        path: 'inclusao',
+        loadComponent: () =>
+          import('./atendimento/modelo-de-resposta/edicao/edicao.component').then(m => m.EdicaoComponent),
+      },
+      {
+        path: ':identificador/alteracao',
+        resolve: { recurso: resolvedorAlteracaoModelo },
+        loadComponent: () =>
+          import('./atendimento/modelo-de-resposta/edicao/edicao.component').then(m => m.EdicaoComponent),
+      },
+    ],
+  },
+  {
+    path: 'eventos/patrocinador',
+    canActivate: [guardaAutenticacao],
+    children: [
+      { path: '', redirectTo: 'pesquisa', pathMatch: 'full' },
+      {
+        path: 'pesquisa',
+        resolve: { recurso: resolvedorPesquisaPatrocinador },
+        runGuardsAndResolvers: 'always',
+        loadComponent: () =>
+          import('./eventos/patrocinador/pesquisa/pesquisa.component').then(m => m.PesquisaComponent),
+      },
+      {
+        path: 'inclusao',
+        loadComponent: () => import('./eventos/patrocinador/edicao/edicao.component').then(m => m.EdicaoComponent),
+      },
+      {
+        path: ':identificador/alteracao',
+        resolve: { recurso: resolvedorAlteracaoPatrocinador },
+        loadComponent: () => import('./eventos/patrocinador/edicao/edicao.component').then(m => m.EdicaoComponent),
       },
     ],
   },

@@ -67,3 +67,13 @@ Table CUP_CUPOM {
 Ref: TIP_TIPO_INGRESSO.EVE_ID > EVE_EVENTO.EVE_ID
 Ref: LOT_LOTE.(EVE_ID, TIP_CD) > TIP_TIPO_INGRESSO.(EVE_ID, TIP_CD)
 Ref: CUP_CUPOM.EVE_ID > EVE_EVENTO.EVE_ID
+
+Table PAT_PATROCINADOR {
+  PAT_ID bigint [pk, increment]
+  PAT_RAZAO_SOCIAL varchar(150) [not null]
+  PAT_NOME_FANTASIA varchar(100) [not null]
+  PAT_CNPJ char(14) [not null, unique]
+  PAT_COTA varchar(10) [not null, note: 'OURO, PRATA ou BRONZE']
+  PAT_SITE varchar(200) [null]
+  PAT_ATIVO boolean [not null]
+}
