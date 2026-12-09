@@ -20,15 +20,15 @@ confirmada com o professor.
 | 9 | Repasse financeiro | Solicitação, cálculo com taxa de serviço, análise e pagamento simulado do repasse ao organizador | financeiro (F001) | A definir | Implementada, aguardando validação |
 | 10 | Locação de espaços | Reserva de espaço com conflito de agenda, pagamento simulado, cancelamento e reembolso | espacos (F001) | A definir | Implementada, aguardando validação |
 | 11 | Gestão da programação do evento | Grade de atrações por palco, validação de horários, publicação e alterações | eventos (F003) | A definir | A desenvolver |
-| 12 | Modelos de resposta | Cadastro de respostas prontas da equipe de atendimento, com título único e desativação (baixa) | atendimento (F003) | Eduardo Malheiros | Concluída |
-| 13 | Patrocinadores | Cadastro de patrocinadores com CNPJ válido e único, cota e site (baixa) | eventos (F004) | Eduardo Malheiros | Concluída |
+| 12 | Modelos de resposta | Cadastro de respostas prontas da equipe de atendimento, com título único e desativação (complementar, fora da avaliação) | atendimento (F003) | Eduardo Malheiros | Concluída |
+| 13 | Patrocinadores | Cadastro de patrocinadores com CNPJ válido e único, cota e site (complementar, fora da avaliação) | eventos (F004) | Eduardo Malheiros | Concluída |
 
 Lucas Souto e George Filho dividem as funcionalidades 5 a 8, duas para cada um.
 
 ## Pendências
 
-- [ ] Confirmar com o professor as funcionalidades 12 e 13, de baixa complexidade, como complemento das
-  funcionalidades 1 e 2 do Eduardo.
+- [x] As funcionalidades 12 e 13 ficam como complemento das funcionalidades 1 e 2 do Eduardo, sem
+  vídeo e fora da avaliação; as funcionalidades avaliadas do Eduardo são as 1 e 2, validadas com o professor.
 - [ ] Definir o responsável pelas funcionalidades 5 a 8.
 - [x] A funcionalidade 8 ficou no subdomínio novo `comunicacao`, e as funcionalidades 9 e 10 nos
   subdomínios novos `financeiro` e `espacos`. Os três alteram o `pom.xml` da raiz e precisam ser
