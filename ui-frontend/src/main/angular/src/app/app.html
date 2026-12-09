@@ -38,7 +38,7 @@
       @if (servicoAutenticacao.autorizacoesDe('publicacao')?.buscar) {
       <a class="bp-link" routerLink="/comunidade/publicacao/pesquisa">Comunidade</a>
       }
-      @if (servicoAutenticacao.autorizacoesDe('denuncia')?.buscar) {
+      @if (servicoAutenticacao.autorizacoesDe('denuncia')?.buscar && podeGerenciarEventos()) {
       <a class="bp-link" routerLink="/comunidade/denuncia/pesquisa">Moderação</a>
       }
     </nav>
