@@ -142,3 +142,25 @@ Funcionalidade: Administrar a oferta de ingressos
     E que o Jazz já possui a campanha JAZZ10 com desconto de 10%
     Quando Lia tenta alterar a campanha JAZZ10 para valer até 15 de março
     Então a campanha JAZZ10 continua válida até 10 de março
+
+  @RN007
+  Cenário: Recusar cortesia para o próprio organizador
+    Dado que há uma vaga disponível no Jazz e duas cortesias na cota
+    Quando Lia tenta emitir uma cortesia para si mesma
+    Então nenhum ingresso é emitido e a cota permanece em duas cortesias
+
+  @RN005
+  Cenário: Campanha sem período vale durante todo o período de vendas
+    Dado que o Jazz vende o lote A de 1 a 10 de março e termina em 14 de março
+    Quando Lia cadastra a campanha JAZZ10 sem informar o período
+    Então a campanha JAZZ10 vale de 1 a 10 de março
+
+  @RN005
+  Cenário: Campanha com apenas o início vale até o fim das vendas
+    Dado que o Jazz vende o lote A de 1 a 10 de março e termina em 14 de março
+    Quando Lia cadastra a campanha JAZZ10 informando apenas o início em 5 de março
+    Então a campanha JAZZ10 vale de 5 a 10 de março
+
+  @RN005
+  Cenário: Campanha sem período exige lotes cadastrados
+    Então a campanha sem período é recusada porque o Jazz ainda não tem lotes

@@ -40,6 +40,17 @@ public interface IPublicacaoRepositorioJpa extends JpaRepository<PublicacaoJpa, 
 				and not exists (select 1 from PublicacaoJpa y join y.historico k
 					where y = p and index(k) > index(h) and k.acao = RESTAURAR))
 			""";
+	@Query("""
+			select p from PublicacaoJpa p
+			 where p.evento.identificador = :evento and p.tipo = 'AVALIACAO'
+			   and p.revertida = false and p.apagada = false and exists (
+				select 1 from PublicacaoJpa x join x.historico h where x = p and h.acao = OCULTAR
+				and not exists (select 1 from PublicacaoJpa y join y.historico k
+					where y = p and index(k) > index(h) and k.acao = RESTAURAR))
+			 order by p.id
+			""")
+	java.util.List<PublicacaoJpa> avaliacoesOcultas(String evento);
+
 	String FILTRO = " from PublicacaoJpa p where (:evento is null or p.evento.identificador = :evento) and " + VISIVEL;
 
 	@Query(value = """

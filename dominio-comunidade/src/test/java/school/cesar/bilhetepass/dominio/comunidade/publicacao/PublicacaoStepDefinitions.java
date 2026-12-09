@@ -24,7 +24,9 @@ public class PublicacaoStepDefinitions {
 	private final IPresencaConsulta portaria = mock(IPresencaConsulta.class);
 	private final IEquipeComunidadeConsulta equipe = mock(IEquipeComunidadeConsulta.class);
 	private final ISegurancaServico seguranca = mock(ISegurancaServico.class);
-	private final PublicacaoServico comunidade = new PublicacaoServico(seguranca, posts, portaria, equipe);
+	private final IEventoComunidadeConsulta agenda = mock(IEventoComunidadeConsulta.class);
+	private final PublicacaoServico comunidade = new PublicacaoServico(seguranca, posts, portaria, equipe, agenda,
+			Clock.fixed(Instant.parse("2027-03-10T18:00:00Z"), ZoneOffset.UTC));
 	private final DenunciaServico moderacao = new DenunciaServico(seguranca, casos, posts, equipe,
 			Clock.fixed(Instant.parse("2027-03-10T18:00:00Z"), ZoneOffset.UTC));
 	private final Map<PublicacaoIdentificador, Publicacao> historico = new LinkedHashMap<>();
@@ -33,6 +35,21 @@ public class PublicacaoStepDefinitions {
 	private PublicacaoIdentificador alvo;
 	private Publicacao resposta;
 	private Denuncia denuncia;
+
+	@Dado("que o Jazz já terminou")
+	public void encerrarJazz() {
+		when(agenda.encerrado(jazz)).thenReturn(true);
+	}
+
+	@Então("Ana não consegue perguntar nem comentar no Jazz")
+	public void conferirEventoEncerrado() {
+		usuario = "Ana";
+		var pergunta = assertThrows(IllegalStateException.class, () -> comunidade.perguntar(jazz, "Ainda vale?"));
+		assertEquals(PublicacaoServico.EVENTO_ENCERRADO, pergunta.getMessage());
+		var comentario = assertThrows(IllegalStateException.class, () -> comunidade.comentar(jazz, "Foi ótimo"));
+		assertEquals(PublicacaoServico.EVENTO_ENCERRADO, comentario.getMessage());
+		verify(posts, never()).incluir(any());
+	}
 
 	@Quando("o organizador responde à pergunta de Ana")
 	public void responderComoOrganizador() {
@@ -106,7 +123,7 @@ public class PublicacaoStepDefinitions {
 		assertEquals(acao, registro.acao());
 		assertEquals("Lia", registro.responsavel());
 		assertEquals(motivo, registro.motivo());
-		assertEquals(caso, registro.denuncia());
+		assertEquals(Optional.of(caso), registro.denuncia());
 		assertEquals(Optional.of(acao), denuncia.decisao());
 	}
 
@@ -361,22 +378,61 @@ public class PublicacaoStepDefinitions {
 		conferirDecisao(DecisaoModeracao.Acao.OCULTAR, "ofensa pessoal");
 	}
 
-	@Dado("que Lia é moderadora do Jazz e há uma avaliação pública denunciada")
-	public void avaliacaoDenunciada() {
+	@Dado("que Ana publicou uma avaliação no Jazz")
+	public void avaliacaoPublicada() {
 		avaliar("Ana", 3);
-		denunciar();
-		when(equipe.integraEquipe("Lia", jazz)).thenReturn(true);
 	}
 
-	@Quando("Lia decide manter a avaliação pelo motivo denúncia improcedente")
-	public void manterAvaliacao() {
-		decidir(DecisaoModeracao.Acao.MANTER, "denúncia improcedente");
-	}
-
-	@Então("a avaliação continua pública e o histórico registra a decisão de Lia e o motivo")
-	public void conferirManutencao() {
+	@Então("nem Bruno, nem a própria Ana, nem o organizador conseguem denunciá-la")
+	public void conferirAvaliacaoNaoDenunciavel() {
+		for (var denunciante : List.of("Bruno", "Ana", "Organizador")) {
+			usuario = denunciante;
+			when(seguranca.possuiAutorizacao("ADMINISTRADOR")).thenReturn(denunciante.equals("Organizador"));
+			var erro = assertThrows(NaoAutorizadoExcecao.class, () -> moderacao.denunciar(alvo, "Motivo"));
+			assertEquals(DenunciaServico.AVALIACAO_NAO_DENUNCIAVEL, erro.getMessage());
+		}
+		verify(casos, never()).incluir(any());
 		assertTrue(atual().visivel());
-		conferirDecisao(DecisaoModeracao.Acao.MANTER, "denúncia improcedente");
+	}
+
+	@Quando("o organizador responde à avaliação de Ana")
+	public void responderAvaliacao() {
+		usuario = "Organizador";
+		when(seguranca.possuiAutorizacao("ADMINISTRADOR")).thenReturn(true);
+		resposta = comunidade.responder(alvo, "Obrigado pela visita!", false);
+	}
+
+	@Então("a resposta do organizador fica vinculada à avaliação")
+	public void conferirRespostaAvaliacao() {
+		assertEquals(Optional.of(alvo), resposta.respostaA());
+		assertEquals(Publicacao.Tipo.RESPOSTA, resposta.tipo());
+	}
+
+	@Quando("Rui tenta ocultar a avaliação de Ana no Jazz")
+	public void ruiTentaOcultarAvaliacao() {
+		usuario = "Rui";
+		when(equipe.integraEquipe("Rui", rock)).thenReturn(true);
+		assertThrows(NaoAutorizadoExcecao.class,
+				() -> comunidade.moderarAvaliacao(alvo, DecisaoModeracao.Acao.OCULTAR, "ofensa"));
+	}
+
+	@Então("a avaliação de Ana continua pública e sem decisões")
+	public void conferirAvaliacaoIntacta() {
+		assertTrue(atual().visivel());
+		assertTrue(atual().historico().isEmpty());
+	}
+
+	private void moderarAvaliacao(DecisaoModeracao.Acao acao, String motivo) {
+		usuario = "Lia";
+		comunidade.moderarAvaliacao(alvo, acao, motivo);
+	}
+
+	private void conferirModeracaoDireta(DecisaoModeracao.Acao acao, String motivo) {
+		var registro = atual().historico().getLast();
+		assertEquals(acao, registro.acao());
+		assertEquals("Lia", registro.responsavel());
+		assertEquals(motivo, registro.motivo());
+		assertEquals(Optional.empty(), registro.denuncia());
 	}
 
 	@Dado("que Rui modera apenas o Rock e há uma denúncia no Jazz")
@@ -402,13 +458,14 @@ public class PublicacaoStepDefinitions {
 	@Dado("que o Jazz tem duas avaliações visíveis de notas 3 e 5")
 	public void duasNotasVisiveis() {
 		duasNotas();
-		denunciar();
 		when(equipe.integraEquipe("Lia", jazz)).thenReturn(true);
 	}
 
 	@Quando("a moderação oculta a avaliação de nota 5")
 	public void ocultarNotaCinco() {
-		decidir(DecisaoModeracao.Acao.OCULTAR, "ofensa");
+		moderarAvaliacao(DecisaoModeracao.Acao.OCULTAR, "ofensa");
+		assertFalse(atual().visivel());
+		conferirModeracaoDireta(DecisaoModeracao.Acao.OCULTAR, "ofensa");
 	}
 
 	@Então("a média pública do Jazz passa de 4 para 3")
@@ -425,7 +482,7 @@ public class PublicacaoStepDefinitions {
 
 	@Quando("a equipe restaura a avaliação de nota 5")
 	public void restaurarNota() {
-		decidir(DecisaoModeracao.Acao.RESTAURAR, "decisão revista");
+		moderarAvaliacao(DecisaoModeracao.Acao.RESTAURAR, "decisão revista");
 	}
 
 	@Então("a avaliação volta a ser pública e a média do Jazz passa a 4 com duas avaliações")
@@ -433,7 +490,7 @@ public class PublicacaoStepDefinitions {
 		assertTrue(atual().visivel());
 		assertEquals(4, media());
 		assertEquals(2, historico.size());
-		conferirDecisao(DecisaoModeracao.Acao.RESTAURAR, "decisão revista");
+		conferirModeracaoDireta(DecisaoModeracao.Acao.RESTAURAR, "decisão revista");
 	}
 
 	@Dado("que Ana e Bruno publicaram notas 3 e 5 no Jazz")

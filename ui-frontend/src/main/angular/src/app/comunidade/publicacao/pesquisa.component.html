@@ -27,6 +27,12 @@
   @if (dados().evento) {
     <fieldset [disabled]="ocupado()">
       @if (auth.autenticado() && dados().evento && !dados().permissoes.organizador) {
+        @if (dados().permissoes.encerrado) {
+          <section class="bp-card">
+            <h2>Publicar no evento</h2>
+            <p>Este evento já terminou: não é possível enviar novas perguntas ou comentários.</p>
+          </section>
+        } @else {
         <section class="bp-card">
           <h2>Publicar no evento</h2>
           <form #post="ngForm" (ngSubmit)="publicar()">
@@ -47,6 +53,7 @@
             </button>
           </form>
         </section>
+        }
         <section class="bp-card">
           <h2>Minha avaliação</h2>
           @if (dados().minha; as m) {
@@ -114,14 +121,17 @@
               @if (p.tipo === 'PERGUNTA' && p.autor === auth.usuarioAtual()) {
                 <button type="button" class="bp-link" (click)="apagar(p)" [disabled]="ocupado()">Apagar</button>
               } @else {
-              @if (!dados().permissoes.organizador || p.tipo === 'PERGUNTA') {
+              @if (!dados().permissoes.organizador || p.tipo === 'PERGUNTA' || p.tipo === 'AVALIACAO') {
                 <button type="button" class="bp-link" (click)="abrir(p, 'responder')">
                 Responder
               </button>
               }
-              @if (!dados().permissoes.organizador || (p.tipo !== 'PERGUNTA' && !(p.tipo === 'RESPOSTA' && p.autor === auth.usuarioAtual()))) {
+              @if (p.tipo !== 'AVALIACAO' && (!dados().permissoes.organizador || (p.tipo !== 'PERGUNTA' && !(p.tipo === 'RESPOSTA' && p.autor === auth.usuarioAtual())))) {
                 <button type="button" class="bp-link" (click)="abrir(p, 'denunciar')">Denunciar</button>
               }
+              }
+              @if (p.tipo === 'AVALIACAO' && dados().permissoes.equipe && p.evento === dados().evento) {
+                <button type="button" class="bp-link" (click)="abrir(p, 'ocultar')">Ocultar avaliação</button>
               }
               @if (p.autor === auth.usuarioAtual() && p.tipo !== 'AVALIACAO') {
                 <button type="button" class="bp-link" (click)="abrir(p, 'editar')">Editar</button>
@@ -133,7 +143,9 @@
                   >{{
                     acao === 'denunciar'
                       ? 'Motivo da denúncia'
-                      : acao === 'editar'
+                      : acao === 'ocultar'
+                        ? 'Motivo da ocultação'
+                        : acao === 'editar'
                         ? 'Editar texto'
                         : 'Sua resposta'
                   }}<textarea
@@ -183,6 +195,38 @@
           </button>
         </nav>
       </section>
+      @if (dados().permissoes.equipe && ocultas().length) {
+        <section class="bp-card">
+          <h2>Avaliações ocultadas</h2>
+          <p class="bp-ajuda">Visíveis apenas para a equipe do evento. Restaurar devolve a nota à média.</p>
+          @for (o of ocultas(); track o.identificador) {
+            <article>
+              <strong>{{ o.autor }}</strong> · {{ o.nota }} / 5
+              <p>{{ o.comentario }}</p>
+              @if (restaurando === o.identificador) {
+                <form #restForm="ngForm" (ngSubmit)="restaurar(o)">
+                  <label
+                    >Motivo da restauração<textarea
+                      class="bp-entrada"
+                      name="motivoRestauracao"
+                      required
+                      [(ngModel)]="motivoRestauracao"
+                    ></textarea>
+                  </label>
+                  <button class="bp-btn bp-btn-primario" [disabled]="restForm.invalid || ocupado()">
+                    Confirmar
+                  </button>
+                </form>
+                <button type="button" class="bp-link" (click)="restaurando = null">Cancelar</button>
+              } @else {
+                <button type="button" class="bp-link" (click)="restaurando = o.identificador">
+                  Restaurar avaliação
+                </button>
+              }
+            </article>
+          }
+        </section>
+      }
     </fieldset>
   }
   @if (erro()) {

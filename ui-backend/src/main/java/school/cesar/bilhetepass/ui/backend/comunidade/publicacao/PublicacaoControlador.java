@@ -27,12 +27,13 @@ public class PublicacaoControlador extends AgregadoControladorAbstrato<Publicaca
 		return consultas.eventosDisponiveis();
 	}
 
-	public record Participacao(boolean equipe, boolean compareceu, boolean organizador) {}
+	public record Participacao(boolean equipe, boolean compareceu, boolean organizador, boolean encerrado) {}
 
 	@GetMapping("evento/{evento}/participacao")
 	public Participacao participacao(@PathVariable EventoIdentificador evento) {
 		consultas.exigirEventoDisponivel(evento.toString());
-		return new Participacao(servico.integraEquipe(evento), servico.compareceu(evento), servico.organizador());
+		return new Participacao(servico.integraEquipe(evento), servico.compareceu(evento), servico.organizador(),
+				servico.encerrado(evento));
 	}
 
 	public record Mensagem(String texto) {}
@@ -73,6 +74,27 @@ public class PublicacaoControlador extends AgregadoControladorAbstrato<Publicaca
 	@PostMapping("{id}/responder")
 	public PublicacaoIdentificador responder(@PathVariable PublicacaoIdentificador id, @RequestBody Resposta r) {
 		return servico.responder(id, r.texto(), r.oficial()).getIdentificador().orElseThrow();
+	}
+
+	public record Moderacao(String motivo) {}
+
+	public record AvaliacaoOculta(PublicacaoIdentificador identificador, String autor, int nota, String comentario) {}
+
+	@PostMapping("{id}/ocultar-avaliacao")
+	public void ocultarAvaliacao(@PathVariable PublicacaoIdentificador id, @RequestBody Moderacao r) {
+		servico.moderarAvaliacao(id, DecisaoModeracao.Acao.OCULTAR, r.motivo());
+	}
+
+	@PostMapping("{id}/restaurar-avaliacao")
+	public void restaurarAvaliacao(@PathVariable PublicacaoIdentificador id, @RequestBody Moderacao r) {
+		servico.moderarAvaliacao(id, DecisaoModeracao.Acao.RESTAURAR, r.motivo());
+	}
+
+	@GetMapping("evento/{evento}/avaliacoes-ocultas")
+	public java.util.List<AvaliacaoOculta> avaliacoesOcultas(@PathVariable EventoIdentificador evento) {
+		consultas.exigirEventoDisponivel(evento.toString());
+		return servico.avaliacoesOcultas(evento).stream().map(p -> new AvaliacaoOculta(p.identificador().orElseThrow(),
+				p.autor(), p.nota().orElseThrow(), p.texto())).toList();
 	}
 
 	@PostMapping("{id}/apagar")

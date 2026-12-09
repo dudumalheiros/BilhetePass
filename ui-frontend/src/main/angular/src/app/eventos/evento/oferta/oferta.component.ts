@@ -50,13 +50,21 @@ export class OfertaComponent extends PaginaOperacao<Oferta> {
       termino: instante(this.dados().termino),
     };
   }
-  campanhaForaDoPeriodo() {
+  readonly semPeriodoDeVendas = 'Cadastre um lote ou informe o início e o fim da campanha.';
+  /** Datas em branco acompanham o período de vendas, como o backend faz. */
+  campanhaSemPeriodo() {
     const { inicio, fim } = this.campanha;
-    if (!inicio || !fim) return false;
     const p = this.periodoDoCupom();
-    const i = new Date(inicio).getTime();
+    return (!inicio && p.inicioVendas === null) || (!fim && p.fimVendas === null);
+  }
+  campanhaForaDoPeriodo() {
+    const p = this.periodoDoCupom();
+    const i = this.campanha.inicio ? new Date(this.campanha.inicio).getTime() : p.inicioVendas;
+    const f = this.campanha.fim ? new Date(this.campanha.fim).getTime() : p.fimVendas;
+    if (i === null || f === null) return false;
     return (
-      new Date(fim).getTime() > p.termino ||
+      i >= f ||
+      f > p.termino ||
       (p.inicioVendas !== null && i < p.inicioVendas) ||
       (p.fimVendas !== null && i >= p.fimVendas)
     );
@@ -150,7 +158,7 @@ export class OfertaComponent extends PaginaOperacao<Oferta> {
     this.editandoCampanha = true;
   }
   salvarCampanha() {
-    if (this.campanhaForaDoPeriodo()) return;
+    if (this.campanhaSemPeriodo() || this.campanhaForaDoPeriodo()) return;
     const c = this.campanha;
     return this.acao(
       'campanhas/' + (this.editandoCampanha ? 'alterar' : 'cadastrar'),
@@ -160,7 +168,7 @@ export class OfertaComponent extends PaginaOperacao<Oferta> {
         valorDesconto: c.tipo === 'VALOR' ? { valor: c.valor } : null,
         percentualDesconto: c.tipo === 'PERCENTUAL' ? c.valor : null,
         limiteDeUsos: c.limite,
-        vigencia: { inicio: c.inicio, fim: c.fim },
+        vigencia: { inicio: c.inicio || null, fim: c.fim || null },
       },
       'Campanha salva.',
       () => this.novaCampanha(),

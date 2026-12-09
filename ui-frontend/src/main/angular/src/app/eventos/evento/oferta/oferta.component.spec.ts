@@ -117,5 +117,16 @@ describe('Oferta do evento', () => {
 
     componente.campanha = { ...componente.campanha, inicio: '2026-12-10T00:00', fim: '2026-12-20T23:00' };
     expect(componente.campanhaForaDoPeriodo()).toBe(false);
+
+    componente.campanha = { ...componente.campanha, inicio: '', fim: '' };
+    expect(componente.campanhaSemPeriodo()).toBe(false);
+    expect(componente.campanhaForaDoPeriodo()).toBe(false);
+    await componente.salvarCampanha();
+    expect(enviar).toHaveBeenCalledWith(
+      'backend/eventos/evento/E1/oferta/campanhas/cadastrar',
+      expect.objectContaining({ vigencia: { inicio: null, fim: null } }),
+      expect.any(String),
+      expect.any(Function),
+    );
   });
 });

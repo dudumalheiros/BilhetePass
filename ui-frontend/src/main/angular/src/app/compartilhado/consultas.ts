@@ -71,6 +71,13 @@ export interface Post {
   nota: number | null;
   oficial: boolean;
 }
+/** Avaliação ocultada pela equipe do evento, que pode restaurá-la. */
+export interface AvaliacaoOculta {
+  identificador: string;
+  autor: string;
+  nota: number;
+  comentario: string;
+}
 export interface Denuncia {
   identificador: string;
   evento: string;
@@ -106,6 +113,8 @@ export const resolverHistorico: ResolveFn<DetalheDenuncia> = (r) => {
 };
 interface Participacao {
   organizador: boolean;
+  /** O término do evento já passou: não aceita perguntas nem comentários novos. */
+  encerrado: boolean;
   equipe: boolean;
   compareceu: boolean;
 }
@@ -203,7 +212,7 @@ export const resolverConversa: ResolveFn<Conversa> = (r) => {
         minha:
           logado && evento ? http.get<Avaliacao | null>(prefixo + '/minha-avaliacao') : of(null),
         permissoes:
-          logado && evento ? participacao(http, evento) : of({ equipe: false, compareceu: false, organizador: false }),
+          logado && evento ? participacao(http, evento) : of({ equipe: false, compareceu: false, organizador: false, encerrado: false }),
       });
     }),
   );

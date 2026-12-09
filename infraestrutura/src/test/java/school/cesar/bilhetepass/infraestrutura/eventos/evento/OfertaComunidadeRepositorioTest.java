@@ -114,7 +114,7 @@ class OfertaComunidadeRepositorioTest {
 		assertTrue(Publicacao.mediaPublica(id, List.of(salvo)).isEmpty());
 		assertEquals(4, salvo.nota().orElseThrow());
 		assertEquals(List.of(decisao), salvo.historico());
-		assertEquals(Optional.of(decisao.acao()), denuncias.buscarPorIdentificador(decisao.denuncia()).decisao());
+		assertEquals(Optional.of(decisao.acao()), denuncias.buscarPorIdentificador(decisao.denuncia().orElseThrow()).decisao());
 	}
 
 	@Test

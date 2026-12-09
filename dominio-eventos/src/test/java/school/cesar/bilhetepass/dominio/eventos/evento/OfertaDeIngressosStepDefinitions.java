@@ -320,6 +320,29 @@ public class OfertaDeIngressosStepDefinitions {
 		ofertas.cadastrarCampanha(jazz, comVigencia(new Periodo(INICIO, INICIO.plusDays(13))));
 	}
 
+	@Quando("Lia cadastra a campanha JAZZ10 sem informar o período")
+	public void cadastrarCampanhaSemPeriodo() {
+		ofertas.cadastrarCampanha(jazz, comVigencia(ofertas.vigenciaDeCampanha(jazz, Optional.empty(), Optional.empty())));
+	}
+
+	@Quando("Lia cadastra a campanha JAZZ10 informando apenas o início em 5 de março")
+	public void cadastrarCampanhaSomenteInicio() {
+		ofertas.cadastrarCampanha(jazz,
+				comVigencia(ofertas.vigenciaDeCampanha(jazz, Optional.of(INICIO.plusDays(4)), Optional.empty())));
+	}
+
+	@Então("a campanha JAZZ10 vale de {int} a 10 de março")
+	public void conferirVigenciaPadrao(int dia) {
+		assertEquals(new Periodo(INICIO.withDayOfMonth(dia), VIGENCIA.getFim()), campanha().getVigencia());
+	}
+
+	@Então("a campanha sem período é recusada porque o Jazz ainda não tem lotes")
+	public void recusarCampanhaSemLotes() {
+		var erro = assertThrows(IllegalArgumentException.class,
+				() -> ofertas.vigenciaDeCampanha(jazz, Optional.empty(), Optional.empty()));
+		assertEquals(Evento.CUPOM_SEM_PERIODO_DE_VENDAS, erro.getMessage());
+	}
+
 	@Então("o Jazz não possui campanhas")
 	public void conferirSemCampanhas() {
 		assertTrue(ofertas.consultar(jazz).getCupons().isEmpty());
@@ -450,6 +473,12 @@ public class OfertaDeIngressosStepDefinitions {
 		assertTrue(titularesCortesia.isEmpty());
 		assertEquals(0, evento.getCortesiasEmitidas());
 		assertEquals(2, evento.getCotaCortesias());
+	}
+
+	@Quando("Lia tenta emitir uma cortesia para si mesma")
+	public void emitirParaSiMesma() {
+		var erro = assertThrows(IllegalArgumentException.class, () -> ofertas.emitirCortesia(jazz, "Lia"));
+		assertEquals(OfertaDeIngressosServico.CORTESIA_PARA_SI_MESMO, erro.getMessage());
 	}
 
 	@Dado("que o Jazz tem três vagas disponíveis e cota de cortesias esgotada")

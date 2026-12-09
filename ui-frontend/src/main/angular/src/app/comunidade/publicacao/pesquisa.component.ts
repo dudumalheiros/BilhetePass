@@ -1,9 +1,9 @@
-import { Component, inject, linkedSignal } from '@angular/core';
+import { Component, effect, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ServicoAutenticacao } from '../../../d5';
-import { PUB, DEN, Conversa, Post } from '../../compartilhado/consultas';
+import { PUB, DEN, AvaliacaoOculta, Conversa, Post } from '../../compartilhado/consultas';
 import { PaginaOperacao, idUrl } from '../../compartilhado/pagina-operacao';
 @Component({
   selector: 'app-comunidade',
@@ -14,6 +14,33 @@ import { PaginaOperacao, idUrl } from '../../compartilhado/pagina-operacao';
 export class PesquisaComponent extends PaginaOperacao<Conversa> {
   auth = inject(ServicoAutenticacao);
   filtro = linkedSignal(() => this.dados().evento);
+  /** Avaliações ocultadas no evento, visíveis apenas para a equipe, que pode restaurá-las. */
+  readonly ocultas = signal<AvaliacaoOculta[]>([]);
+  restaurando: string | null = null;
+  motivoRestauracao = '';
+  constructor() {
+    super();
+    effect(() => {
+      const d = this.dados();
+      this.ocultas.set([]);
+      if (d.evento && d.permissoes.equipe) {
+        this.http
+          .get<AvaliacaoOculta[]>(PUB + '/evento/' + idUrl(d.evento) + '/avaliacoes-ocultas')
+          .subscribe({ next: (lista) => this.ocultas.set(lista), error: () => this.ocultas.set([]) });
+      }
+    });
+  }
+  restaurar(avaliacao: AvaliacaoOculta) {
+    return this.enviar(
+      PUB + '/' + idUrl(avaliacao.identificador) + '/restaurar-avaliacao',
+      { motivo: this.motivoRestauracao.trim() },
+      'Avaliação restaurada.',
+      () => {
+        this.restaurando = null;
+        this.motivoRestauracao = '';
+      },
+    );
+  }
   texto = '';
   tipo = 'perguntar';
   nota = 5;
@@ -82,6 +109,14 @@ export class PesquisaComponent extends PaginaOperacao<Conversa> {
     if (!this.alvo) return;
     const id = this.alvo.identificador,
       denuncia = this.acao === 'denunciar';
+    if (this.acao === 'ocultar') {
+      return this.enviar(
+        PUB + '/' + idUrl(id) + '/ocultar-avaliacao',
+        { motivo: this.resposta.trim() },
+        'Avaliação ocultada.',
+        () => this.fechar(),
+      );
+    }
     const url = denuncia ? DEN + '/denunciar' : PUB + '/' + idUrl(id) + '/' + this.acao;
     const body = denuncia
       ? { publicacao: id, motivo: this.resposta.trim() }

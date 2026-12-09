@@ -41,7 +41,7 @@ Table DEN_DENUNCIA {
 Table MOD_DECISAO_MODERACAO {
   PUB_ID bigint [not null]
   MOD_IX integer [not null]
-  DEN_ID bigint [not null]
+  DEN_ID bigint [note: 'Denúncia que originou a decisão; vazio quando a equipe oculta ou restaura uma avaliação diretamente']
   MOD_ACAO varchar(10) [not null]
   MOD_RESPONSAVEL varchar(100) [not null]
   MOD_MOTIVO text [not null]

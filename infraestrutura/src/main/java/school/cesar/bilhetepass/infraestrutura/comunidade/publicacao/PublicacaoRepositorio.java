@@ -55,6 +55,12 @@ public class PublicacaoRepositorio extends AgregadoRepositorioAbstrato<Publicaca
 				Optional.ofNullable(j.nota), j.oficial, j.revertida, j.historico.stream().map(RegistroModeracaoJpa::dominio).toList(), j.apagada);
 	}
 	@Override
+	public java.util.List<Publicacao> buscarAvaliacoesOcultas(school.cesar.bilhetepass.dominio.eventos.evento.EventoIdentificador evento) {
+		java.util.Objects.requireNonNull(evento);
+		return dados.avaliacoesOcultas(evento.toString()).stream().map(this::paraAgregado).toList();
+	}
+
+	@Override
 	public void apagarPergunta(PublicacaoIdentificador id) {
 		dados.apagarPergunta(paraIdentificadorJpa(id));
 	}

@@ -44,9 +44,14 @@ public final class DenunciaServico extends AgregadoServicoAbstrato<DenunciaIdent
 		return new AgregadoAutorizacoes<>(false, podeAnalisar, false, false);
 	}
 
+	public static final String AVALIACAO_NAO_DENUNCIAVEL = "Avaliações não podem ser denunciadas: a equipe do evento pode ocultá-las ou restaurá-las";
+
 	public Denuncia denunciar(PublicacaoIdentificador id, String motivo) {
 		var publicacao = publicacoes.buscarPorIdentificador(id);
 		var usuario = getSegurancaServico().getUsuario();
+		if (publicacao.tipo() == Tipo.AVALIACAO) {
+			throw new NaoAutorizadoExcecao(AVALIACAO_NAO_DENUNCIAVEL);
+		}
 		if (publicacao.perguntaDe(usuario)) {
 			throw new NaoAutorizadoExcecao("Você não pode denunciar a própria pergunta");
 		}

@@ -32,12 +32,15 @@ public class EventoControlador extends
 	private final OfertaDeIngressosServico oferta;
 	private final ILocalAplicacaoRepositorio locais;
 	private final school.cesar.bilhetepass.ui.backend.seguranca.UsuariosCadastrados usuarios;
+	private final dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico seguranca;
 
 	public EventoControlador(EventoServico servico, EventoAplicacaoServico servicoAplicacao,
 			ILocalAplicacaoRepositorio locais, OfertaDeIngressosServico oferta,
-			school.cesar.bilhetepass.ui.backend.seguranca.UsuariosCadastrados usuarios) {
+			school.cesar.bilhetepass.ui.backend.seguranca.UsuariosCadastrados usuarios,
+			dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico seguranca) {
 		super(servico, servicoAplicacao);
 
+		this.seguranca = Objects.requireNonNull(seguranca);
 		this.usuarios = Objects.requireNonNull(usuarios);
 		this.oferta = Objects.requireNonNull(oferta);
 		this.servico = Objects.requireNonNull(servico);
@@ -97,13 +100,24 @@ public class EventoControlador extends
 			return Lote.doTipo(codigoTipo, identificador, nome, quantidade, preco, vigencia);
 		}
 	}
+	/** Datas opcionais da campanha: a ausente acompanha o período de vendas do evento. */
+	public record VigenciaInformada(java.util.Optional<java.time.LocalDateTime> inicio,
+			java.util.Optional<java.time.LocalDateTime> fim) {}
+
 	public record Campanha(CupomCodigo codigo, TipoDesconto tipoDesconto,
 			java.util.Optional<Dinheiro> valorDesconto, java.util.Optional<java.math.BigDecimal> percentualDesconto,
-			int limiteDeUsos, Periodo vigencia) {
-		Cupom cupom() {
+			int limiteDeUsos, java.util.Optional<VigenciaInformada> vigencia) {
+		Cupom cupom(Periodo vigenciaEfetiva) {
 			return new Cupom(codigo, tipoDesconto, valorDesconto, percentualDesconto, limiteDeUsos,
-					java.util.Optional.empty(), vigencia);
+					java.util.Optional.empty(), vigenciaEfetiva);
 		}
+	}
+
+	private Cupom cupom(EventoIdentificador id, Campanha r) {
+		var informada = r.vigencia();
+		var vigencia = oferta.vigenciaDeCampanha(id, informada.flatMap(VigenciaInformada::inicio),
+				informada.flatMap(VigenciaInformada::fim));
+		return r.cupom(vigencia);
 	}
 
 	public record Redistribuicao(LoteIdentificador origem, LoteIdentificador destino, int quantidade) {}
@@ -157,12 +171,12 @@ public class EventoControlador extends
 
 	@PostMapping("{id}/oferta/campanhas/cadastrar")
 	public void cadastrarCampanha(@PathVariable EventoIdentificador id, @RequestBody Campanha r) {
-		oferta.cadastrarCampanha(id, r.cupom());
+		oferta.cadastrarCampanha(id, cupom(id, r));
 	}
 
 	@PostMapping("{id}/oferta/campanhas/alterar")
 	public void alterarCampanha(@PathVariable EventoIdentificador id, @RequestBody Campanha r) {
-		oferta.alterarCampanha(id, r.cupom());
+		oferta.alterarCampanha(id, cupom(id, r));
 	}
 
 	@PostMapping("{id}/oferta/campanhas/{codigo}/desativar")
@@ -175,11 +189,15 @@ public class EventoControlador extends
 		oferta.definirCota(id, r.quantidade());
 	}
 
-	/** Logins que podem receber uma cortesia; restrito ao organizador responsável pelo evento. */
+	/**
+	 * Logins que podem receber uma cortesia: as contas cadastradas, menos a do
+	 * próprio organizador. Restrito ao organizador responsável pelo evento.
+	 */
 	@GetMapping("{id}/oferta/cortesias/titulares")
 	public List<String> titularesDeCortesia(@PathVariable EventoIdentificador id) {
 		oferta.consultar(id);
-		return usuarios.logins();
+		var organizador = seguranca.getUsuario();
+		return usuarios.logins().stream().filter(login -> !login.equalsIgnoreCase(organizador)).toList();
 	}
 
 	@PostMapping("{id}/oferta/cortesias/emitir")

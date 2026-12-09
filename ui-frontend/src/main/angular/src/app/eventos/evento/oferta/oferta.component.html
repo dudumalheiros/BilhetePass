@@ -237,31 +237,30 @@
                 required
                 min="1" /></label
             ><label
-              >Início<input
+              >Início (opcional)<input
                 class="bp-entrada"
                 name="campanha_inicio"
                 type="datetime-local"
                 [(ngModel)]="campanha.inicio"
-                [min]="campoData(periodoDoCupom().inicioVendas)"
-                required /></label
+                [min]="campoData(periodoDoCupom().inicioVendas)" /></label
             ><label
-              >Fim<input
+              >Fim (opcional)<input
                 class="bp-entrada"
                 name="campanha_fim"
                 type="datetime-local"
                 [(ngModel)]="campanha.fim"
-                [max]="campoData(periodoDoCupom().termino)"
-                required /></label
+                [max]="campoData(periodoDoCupom().termino)" /></label
             ><button
               class="bp-btn bp-btn-primario"
               [disabled]="
-                cupomForm.invalid || ocupado() || campanha.fim <= campanha.inicio || campanhaForaDoPeriodo()
+                cupomForm.invalid || ocupado() || campanhaSemPeriodo() || campanhaForaDoPeriodo()
               "
             >
               Salvar campanha
             </button>
           </form>
           <p class="bp-ajuda">
+            Deixe Início e Fim em branco para a campanha valer durante todo o período de vendas.
             O cupom deve começar
             @if (periodoDoCupom().inicioVendas !== null) {
               entre {{ periodoDoCupom().inicioVendas | date: 'dd/MM/yyyy HH:mm' }} e
@@ -271,6 +270,9 @@
             }
             e vencer até o término do evento, em {{ periodoDoCupom().termino | date: 'dd/MM/yyyy HH:mm' }}.
           </p>
+          @if (campanhaSemPeriodo()) {
+            <p role="alert">{{ semPeriodoDeVendas }}</p>
+          }
           @if (campanhaForaDoPeriodo()) {
             <p role="alert">{{ validadeForaDoPeriodo }}</p>
           }

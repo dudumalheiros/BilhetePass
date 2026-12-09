@@ -2,7 +2,6 @@ package school.cesar.bilhetepass.ui.backend.eventos.evento;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
@@ -45,14 +44,24 @@ class CortesiaControladorTest {
 	}
 
 	@Test
-	void organizadorRecebeSomenteOsLoginsCadastrados() throws Exception {
+	void organizadorRecebeOsLoginsCadastradosMenosOProprio() throws Exception {
 		mvc.perform(get(OFERTA + "/cortesias/titulares").with(httpBasic("a", "a"))).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasItems("a", "u"))).andExpect(jsonPath("$", not(hasItem("fantasma"))));
+				.andExpect(jsonPath("$", hasItem("u"))).andExpect(jsonPath("$", not(hasItem("a"))))
+				.andExpect(jsonPath("$", not(hasItem("fantasma"))));
 	}
 
 	@Test
 	void participanteNaoListaOsLogins() throws Exception {
 		mvc.perform(get(OFERTA + "/cortesias/titulares").with(httpBasic("u", "u"))).andExpect(status().isForbidden());
+	}
+
+	@Test
+	void organizadorNaoEmiteCortesiaParaSiMesmo() throws Exception {
+		enviar("/cortesias/cota", "{\"quantidade\":1}").andExpect(status().is2xxSuccessful());
+
+		enviar("/cortesias/emitir", "{\"titular\":\"a\"}").andExpect(status().is(422))
+				.andExpect(jsonPath("$.mensagem", containsString("si mesmo")));
+		mvc.perform(get(OFERTA).with(httpBasic("a", "a"))).andExpect(jsonPath("$.cortesiasEmitidas").value(0));
 	}
 
 	@Test

@@ -84,11 +84,22 @@ Funcionalidade: Participar da comunidade do evento e moderar publicações
     Quando Lia oculta o comentário pelo motivo ofensa pessoal
     Então o comentário sai da consulta pública e o histórico preserva o conteúdo, a ação, Lia e o motivo
 
+  @RN005
+  Cenário: Avaliações não podem ser denunciadas
+    Dado que Ana publicou uma avaliação no Jazz
+    Então nem Bruno, nem a própria Ana, nem o organizador conseguem denunciá-la
+
   @RN006
-  Cenário: Manter publicação após análise
-    Dado que Lia é moderadora do Jazz e há uma avaliação pública denunciada
-    Quando Lia decide manter a avaliação pelo motivo denúncia improcedente
-    Então a avaliação continua pública e o histórico registra a decisão de Lia e o motivo
+  Cenário: Organizador responde a uma avaliação
+    Dado que Ana publicou uma avaliação no Jazz
+    Quando o organizador responde à avaliação de Ana
+    Então a resposta do organizador fica vinculada à avaliação
+
+  @RN006
+  Cenário: Impedir moderação de avaliação por equipe de outro evento
+    Dado que Ana publicou uma avaliação no Jazz
+    Quando Rui tenta ocultar a avaliação de Ana no Jazz
+    Então a avaliação de Ana continua pública e sem decisões
 
   @RN006
   Cenário: Impedir moderação por equipe de outro evento
@@ -122,3 +133,7 @@ Funcionalidade: Participar da comunidade do evento e moderar publicações
   Cenário: Ações na própria pergunta
     Dado que Ana publicou uma pergunta visível no Jazz
     Então Ana pode apagar sua pergunta e não pode responder ou denunciá-la
+
+  Cenário: Recusar perguntas e comentários depois do término do evento
+    Dado que o Jazz já terminou
+    Então Ana não consegue perguntar nem comentar no Jazz

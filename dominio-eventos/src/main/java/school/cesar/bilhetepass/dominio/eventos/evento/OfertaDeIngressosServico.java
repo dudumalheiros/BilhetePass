@@ -1,6 +1,8 @@
 package school.cesar.bilhetepass.dominio.eventos.evento;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 import org.apache.commons.lang3.Validate;
@@ -74,6 +76,15 @@ public final class OfertaDeIngressosServico {
 		alterar(id, e -> e.redistribuir(origem, destino, quantidade, movimento.contarComprometidas(origem)));
 	}
 
+	/**
+	 * Validade efetiva de uma campanha cujas datas são opcionais: o que não for
+	 * informado acompanha o período de vendas do evento.
+	 */
+	public Periodo vigenciaDeCampanha(EventoIdentificador id, Optional<LocalDateTime> inicio,
+			Optional<LocalDateTime> fim) {
+		return consultar(id).vigenciaDeCampanha(inicio, fim);
+	}
+
 	public void cadastrarCampanha(EventoIdentificador id, Cupom cupom) {
 		alterar(id, e -> e.comCampanha(cupom, false));
 	}
@@ -90,9 +101,12 @@ public final class OfertaDeIngressosServico {
 		alterar(id, e -> e.comCota(cota));
 	}
 
+	public static final String CORTESIA_PARA_SI_MESMO = "O organizador não pode emitir uma cortesia para si mesmo";
+
 	public void emitirCortesia(EventoIdentificador id, String titular) {
 		autorizar(id);
 		Validate.notBlank(titular, "Informe o titular da cortesia");
+		Validate.isTrue(!titular.strip().equalsIgnoreCase(seguranca.getUsuario()), CORTESIA_PARA_SI_MESMO);
 		movimento.emitirCortesia(id, titular, e -> e.consumirCortesia(movimento.vagasDisponiveis(id)));
 	}
 }

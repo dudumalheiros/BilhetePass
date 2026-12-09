@@ -16,6 +16,7 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 	public static final String CAPACIDADE_EXCEDIDA_MODELO = "A soma dos lotes %s excede a capacidade do local %s";
 	public static final String JA_PUBLICADO_MODELO = "O evento %s já foi publicado";
 	public static final String NAO_PUBLICADO_MODELO = "O evento %s não está publicado";
+	public static final String CUPOM_SEM_PERIODO_DE_VENDAS = "Cadastre um lote ou informe o início e o fim da campanha.";
 	public static final String CUPOM_FORA_DO_PERIODO_DE_VENDAS = "A validade do cupom deve estar dentro do período de vendas do evento.";
 	public static final String JA_CANCELADO_MODELO = "O evento %s já está cancelado";
 	public static final String VIGENCIA_INCOMPATIVEL_MODELO = "A nova data é incompatível com a vigência do lote %s";
@@ -257,6 +258,24 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 		anterior.ifPresent(lista::remove);
 		lista.add(nova.comHistorico(anterior.map(Cupom::getUsos).orElse(0), anterior.map(Cupom::isAtivo).orElse(true)));
 		return oferta(tipos, lotes, lista, cotaCortesias, cortesiasEmitidas);
+	}
+
+	/**
+	 * Completa a validade informada para uma campanha: o início ausente passa a ser
+	 * o início das vendas e o fim ausente, o fim das vendas. Sem nenhuma das datas,
+	 * a campanha vale durante todo o período de vendas do evento.
+	 */
+	public Periodo vigenciaDeCampanha(Optional<LocalDateTime> inicio, Optional<LocalDateTime> fim) {
+		Objects.requireNonNull(inicio);
+		Objects.requireNonNull(fim);
+
+		var inicioDasVendas = lotes.stream().map(l -> l.getVigencia().getInicio()).min(LocalDateTime::compareTo);
+		var terminoDasVendas = getTerminoDasVendas();
+		var inicioEfetivo = inicio.or(() -> inicioDasVendas);
+		var fimEfetivo = fim.or(() -> terminoDasVendas);
+		Validate.isTrue(inicioEfetivo.isPresent() && fimEfetivo.isPresent(), CUPOM_SEM_PERIODO_DE_VENDAS);
+		Validate.isTrue(inicioEfetivo.orElseThrow().isBefore(fimEfetivo.orElseThrow()), CUPOM_FORA_DO_PERIODO_DE_VENDAS);
+		return new Periodo(inicioEfetivo.orElseThrow(), fimEfetivo.orElseThrow());
 	}
 
 	/**
