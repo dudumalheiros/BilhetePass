@@ -187,6 +187,13 @@ public class RepasseStepDefinitions {
 		tentar(() -> servico.pagar(alvo()));
 	}
 
+	@Quando("Lia, mesmo sendo administradora, tenta pagar o próprio repasse")
+	public void pagarSendoAdministradoraDaEquipe() {
+		usuario = "Lia";
+		administrador = true;
+		tentar(() -> servico.pagar(alvo()));
+	}
+
 	@Então("a análise é recusada por falta de autorização")
 	public void conferirAnaliseNegada() {
 		assertInstanceOf(NaoAutorizadoExcecao.class, falha);

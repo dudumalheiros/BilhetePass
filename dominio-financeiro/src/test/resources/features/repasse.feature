@@ -69,3 +69,9 @@ Funcionalidade: Repassar a arrecadação do evento ao organizador
     E que Ada pagou o repasse
     Quando Ada tenta recusar o repasse pago
     Então a análise é recusada porque o repasse já foi analisado
+
+  @RN006
+  Cenário: Administradora da equipe não analisa o próprio repasse
+    Dado que Lia já solicitou o repasse do Jazz
+    Quando Lia, mesmo sendo administradora, tenta pagar o próprio repasse
+    Então a análise é recusada por falta de autorização

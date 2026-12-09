@@ -14,16 +14,20 @@ import school.cesar.bilhetepass.aplicacao.financeiro.repasse.RepasseOrdenacao;
 import school.cesar.bilhetepass.aplicacao.financeiro.repasse.RepasseProjecao;
 import school.cesar.bilhetepass.aplicacao.financeiro.repasse.spi.IRepasseAplicacaoRepositorio;
 import school.cesar.bilhetepass.dominio.Autorizacao;
+import school.cesar.bilhetepass.dominio.financeiro.repasse.spi.IEventoFinanceiroConsulta;
 
 public class RepasseAplicacaoRepositorio
 		extends AgregadoAplicacaoRepositorioAbstrato<RepasseProjecao, RepasseOrdenacao, RepasseConsulta>
 		implements IRepasseAplicacaoRepositorio {
 	private final IRepasseRepositorioJpa dados;
 	private final ISegurancaServico seguranca;
+	private final IEventoFinanceiroConsulta eventos;
 
-	public RepasseAplicacaoRepositorio(IRepasseRepositorioJpa dados, ISegurancaServico seguranca) {
+	public RepasseAplicacaoRepositorio(IRepasseRepositorioJpa dados, ISegurancaServico seguranca,
+			IEventoFinanceiroConsulta eventos) {
 		this.dados = Objects.requireNonNull(dados);
 		this.seguranca = Objects.requireNonNull(seguranca);
+		this.eventos = Objects.requireNonNull(eventos);
 	}
 
 	@Override
@@ -31,8 +35,11 @@ public class RepasseAplicacaoRepositorio
 		if (pagina.getSort().isUnsorted()) {
 			pagina = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), Sort.by(Sort.Direction.DESC, "id"));
 		}
-		var todos = seguranca.possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
-		return dados.pesquisar(todos, seguranca.getUsuario(), pagina);
+		var usuario = seguranca.getUsuario();
+		// Só o administrador sem vínculo com equipes vê todos os repasses (RN006).
+		var todos = seguranca.possuiAutorizacao(Autorizacao.ADMINISTRADOR.name())
+				&& !eventos.integraAlgumaEquipe(usuario);
+		return dados.pesquisar(todos, usuario, pagina);
 	}
 
 	@Override
