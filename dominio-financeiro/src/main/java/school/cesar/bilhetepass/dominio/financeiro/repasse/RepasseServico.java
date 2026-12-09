@@ -37,9 +37,9 @@ public final class RepasseServico
 	@Override
 	public AgregadoAutorizacoes<Repasse> criarAutorizacoes(Optional<RepasseIdentificador> identificador) {
 		var usuario = getSegurancaServico().getUsuario();
-		boolean administrador = administrador();
 		boolean organizador = eventos.integraAlgumaEquipe(usuario);
-		return new AgregadoAutorizacoes<>(organizador, organizador || administrador, administrador, false);
+		boolean analista = analista();
+		return new AgregadoAutorizacoes<>(organizador, organizador || analista, analista, false);
 	}
 
 	@Override
@@ -50,7 +50,7 @@ public final class RepasseServico
 	@Override
 	public Repasse buscar(RepasseIdentificador id) {
 		var repasse = repositorio.buscarPorIdentificador(id);
-		if (!administrador() && !repasse.organizador().equals(getSegurancaServico().getUsuario())) {
+		if (!analista() && !repasse.organizador().equals(getSegurancaServico().getUsuario())) {
 			throw new NaoAutorizadoExcecao("O repasse pertence a outro organizador");
 		}
 		return repasse;
@@ -83,13 +83,17 @@ public final class RepasseServico
 		repositorio.alterar(repasse.recusar(getSegurancaServico().getUsuario(), motivo, relogio.instant()));
 	}
 
-	private boolean administrador() {
-		return getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
+	// RN006: quem integra a equipe de algum evento é parte interessada e não analisa repasses, mesmo sendo administrador.
+	private boolean analista() {
+		var usuario = getSegurancaServico().getUsuario();
+		return getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name())
+				&& !eventos.integraAlgumaEquipe(usuario);
 	}
 
 	private void exigirAdministrador() {
-		if (!administrador()) {
-			throw new NaoAutorizadoExcecao("A análise do repasse exige perfil de administrador");
+		if (!analista()) {
+			throw new NaoAutorizadoExcecao(
+					"A análise do repasse exige perfil de administrador sem vínculo com equipes de eventos");
 		}
 	}
 }

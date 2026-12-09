@@ -43,6 +43,9 @@ export class InicioComponent {
   protected readonly podeVerRepasses = computed(
     () => this.servicoAutenticacao.autorizacoesDe('repasse')?.buscar === true,
   );
+  protected readonly podeAnalisarRepasses = computed(
+    () => this.servicoAutenticacao.autorizacoesDe('repasse')?.alterar === true,
+  );
   protected readonly podeVerLocacoes = computed(
     () => this.servicoAutenticacao.autorizacoesDe('locacao')?.buscar === true,
   );
