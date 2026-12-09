@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { NotificacoesComponent } from '../d5/bootstrap/notificacoes.component';
 import { ServicoAutenticacao } from '../d5';
+import { EventoAutorizacoes } from './eventos/evento/evento';
 import { PedidoAutorizacoes } from './vendas/pedido/pedido';
 
 @Component({
@@ -20,6 +21,10 @@ export class App {
     this.router.events
       .pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
       .subscribe(evento => this.trilha.set(this.nomeDaTrilha(evento.urlAfterRedirects)));
+  }
+
+  protected podeGerenciarEventos(): boolean {
+    return this.servicoAutenticacao.autorizacoesDe<EventoAutorizacoes>('evento')?.incluir === true;
   }
 
   protected podeConsultarIngresso(): boolean {
