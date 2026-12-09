@@ -2,3 +2,16 @@
 .programacao-evento {
   margin-bottom: 2rem;
 }
+
+.meia-entrada {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.opcao-meia {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 600;
+}

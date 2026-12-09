@@ -27,12 +27,12 @@ public class PublicacaoControlador extends AgregadoControladorAbstrato<Publicaca
 		return consultas.eventosDisponiveis();
 	}
 
-	public record Participacao(boolean equipe, boolean compareceu) {}
+	public record Participacao(boolean equipe, boolean compareceu, boolean organizador) {}
 
 	@GetMapping("evento/{evento}/participacao")
 	public Participacao participacao(@PathVariable EventoIdentificador evento) {
 		consultas.exigirEventoDisponivel(evento.toString());
-		return new Participacao(servico.integraEquipe(evento), servico.compareceu(evento));
+		return new Participacao(servico.integraEquipe(evento), servico.compareceu(evento), servico.organizador());
 	}
 
 	public record Mensagem(String texto) {}
@@ -73,6 +73,11 @@ public class PublicacaoControlador extends AgregadoControladorAbstrato<Publicaca
 	@PostMapping("{id}/responder")
 	public PublicacaoIdentificador responder(@PathVariable PublicacaoIdentificador id, @RequestBody Resposta r) {
 		return servico.responder(id, r.texto(), r.oficial()).getIdentificador().orElseThrow();
+	}
+
+	@PostMapping("{id}/apagar")
+	public void apagar(@PathVariable PublicacaoIdentificador id) {
+		servico.apagar(id);
 	}
 
 	@PostMapping("{id}/editar")

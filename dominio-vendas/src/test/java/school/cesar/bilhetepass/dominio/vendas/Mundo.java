@@ -180,6 +180,16 @@ public final class Mundo {
 		}).when(pedidoRepositorio).excluir(any());
 		when(pedidoRepositorio.contarUnidadesComprometidas(any()))
 				.thenAnswer(chamada -> contarComprometidas(chamada.getArgument(0)));
+		when(pedidoRepositorio.contarIngressosDaCategoria(any(), any(), any())).thenAnswer(chamada -> (int) pedidos
+				.values().stream()
+				.filter(p -> p.getComprador().equals(chamada.getArgument(0))
+						&& p.getEvento().equals(chamada.getArgument(1))
+						&& p.getSituacao() != school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoPedido.EXPIRADO)
+				.flatMap(p -> p.getIngressos().stream())
+				.filter(i -> i.getCategoria().equals(java.util.Optional.of((String) chamada.getArgument(2)))
+						&& (i.getSituacao() == school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoIngresso.VALIDO
+								|| i.getSituacao() == school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoIngresso.UTILIZADO))
+				.count());
 	}
 
 	private void configurarFila() {

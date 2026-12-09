@@ -1,5 +1,7 @@
-import { Routes } from '@angular/router';
-import { guardaAutenticacao } from '../d5';
+import { inject } from '@angular/core';
+import { PedidoAutorizacoes } from './vendas/pedido/pedido';
+import { Router, Routes } from '@angular/router';
+import { guardaAutenticacao, ServicoAutenticacao } from '../d5';
 import {
   resolvedorAlteracao as resolvedorAlteracaoEvento,
   resolvedorExclusao as resolvedorExclusaoEvento,
@@ -21,7 +23,7 @@ import { resolvedorPesquisa as resolvedorPesquisaFila } from './vendas/fila-espe
 
 import { resolverRascunho } from './eventos/programacao-do-evento/programacao';
 import { resolverComunicacao, resolverRepasses, resolverLocacoes } from './compartilhado/consultas-novos-subdominios';
-import { eventosPublicados, resolverOferta, resolverSolicitacoes, resolverAut, resolverConversa, resolverDenuncias, resolverHistorico } from './compartilhado/consultas';
+import { eventosNaoEncerrados, resolverOferta, resolverSolicitacoes, resolverAut, resolverConversa, resolverDenuncias, resolverHistorico } from './compartilhado/consultas';
 
 export const routes: Routes = [
   {
@@ -43,7 +45,7 @@ export const routes: Routes = [
     path:'atendimento/autorizacao-de-categoria-especial/pesquisa',
     canActivate:[guardaAutenticacao],
     runGuardsAndResolvers:'always',
-    resolve:{recurso:resolverSolicitacoes,eventos:eventosPublicados},
+    resolve:{recurso:resolverSolicitacoes,eventos:eventosNaoEncerrados},
     loadComponent:()=>import('./atendimento/autorizacao-de-categoria-especial/pesquisa.component').then(m=>m.PesquisaComponent)
   },
   {
@@ -172,6 +174,8 @@ export const routes: Routes = [
       },
       {
         path: 'comprar',
+        canActivate: [() => inject(ServicoAutenticacao).autorizacoesDe<PedidoAutorizacoes>('pedido')?.reservar === true
+          || inject(Router).createUrlTree(['/inicio'])],
         resolve: { eventos: resolvedorEventosCompra },
         loadComponent: () => import('./vendas/pedido/comprar/comprar.component').then(m => m.ComprarComponent),
       },

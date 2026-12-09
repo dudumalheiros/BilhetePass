@@ -46,10 +46,21 @@ public final class PublicacaoServico extends AgregadoServicoAbstrato<PublicacaoI
 
 	public Publicacao responder(PublicacaoIdentificador origem, String texto, boolean oficial) {
 		var conversa = buscar(origem);
+		if (conversa.perguntaDe(getSegurancaServico().getUsuario())) {
+			throw new NaoAutorizadoExcecao("Você não pode responder à própria pergunta");
+		}
+		Validate.validState(!conversa.apagada(), "Pergunta apagada");
+		if (organizador() && conversa.tipo() != Publicacao.Tipo.PERGUNTA) {
+			throw new NaoAutorizadoExcecao("O organizador só pode responder perguntas");
+		}
 		if (oficial && !equipe.integraEquipe(getSegurancaServico().getUsuario(), conversa.evento())) {
 			throw new NaoAutorizadoExcecao("Resposta oficial restrita à equipe do evento");
 		}
 		return publicar(conversa.evento(), Publicacao.Tipo.RESPOSTA, texto, Optional.of(origem), Optional.empty(), oficial);
+	}
+
+	public boolean organizador() {
+		return getSegurancaServico().possuiAutorizacao(school.cesar.bilhetepass.dominio.Autorizacao.ADMINISTRADOR.name());
 	}
 
 	public boolean integraEquipe(EventoIdentificador evento) {
@@ -73,8 +84,18 @@ public final class PublicacaoServico extends AgregadoServicoAbstrato<PublicacaoI
 
 	private Publicacao publicar(EventoIdentificador evento, Publicacao.Tipo tipo, String texto,
 			Optional<PublicacaoIdentificador> origem, Optional<Integer> nota, boolean oficial) {
+		if (tipo != Publicacao.Tipo.RESPOSTA && organizador()) {
+			throw new NaoAutorizadoExcecao("O organizador só pode responder perguntas");
+		}
 		return repositorio.incluir(new Publicacao(Optional.empty(), evento, getSegurancaServico().getUsuario(),
 				tipo, texto, origem, nota, oficial, false, List.of()));
+	}
+
+	public void apagar(PublicacaoIdentificador id) {
+		if (!buscar(id).perguntaDe(getSegurancaServico().getUsuario())) {
+			throw new NaoAutorizadoExcecao("Somente o autor pode apagar a pergunta");
+		}
+		repositorio.apagarPergunta(id);
 	}
 
 	public void editar(PublicacaoIdentificador id, String texto) {

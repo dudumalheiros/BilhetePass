@@ -46,6 +46,11 @@ export class PesquisaComponent extends PaginaOperacao<Conversa> {
       () => (this.texto = ''),
     );
   }
+  async apagar(pergunta: Post): Promise<void> {
+    if (window.confirm('Apagar esta pergunta da comunidade?')) {
+      await this.enviar(PUB + '/' + idUrl(pergunta.identificador) + '/apagar', {}, 'Pergunta apagada.', () => this.fechar());
+    }
+  }
   avaliar() {
     const minha = this.dados().minha;
     return this.enviar(

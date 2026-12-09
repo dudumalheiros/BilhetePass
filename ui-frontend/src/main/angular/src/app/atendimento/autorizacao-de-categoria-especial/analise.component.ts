@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { ServicoAutenticacao } from '../../../d5';
+import { PedidoAutorizacoes } from '../../vendas/pedido/pedido';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -14,6 +16,11 @@ export class AnaliseComponent extends PaginaOperacao<{
   detalhe: DetalheAut;
   permissoes: { equipe: boolean };
 }> {
+  protected readonly auth = inject(ServicoAutenticacao);
+  protected podeReservar(comprador: string) {
+    return comprador === this.auth.usuarioAtual() &&
+      this.auth.autorizacoesDe<PedidoAutorizacoes>('pedido')?.reservar === true;
+  }
   motivo = '';
   private get url() {
     return AUT + '/' + idUrl(this.dados().detalhe.agregado.identificador);

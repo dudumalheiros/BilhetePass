@@ -152,6 +152,16 @@ public class PedidoRepositorio extends AgregadoRepositorioAbstrato<PedidoIdentif
 	}
 
 	@Override
+	public int contarIngressosDaCategoria(String comprador,
+			school.cesar.bilhetepass.dominio.vendas.pedido.EventoIdentificador evento, String categoria) {
+		Objects.requireNonNull(comprador);
+		Objects.requireNonNull(evento);
+		Objects.requireNonNull(categoria);
+
+		return repositorioJpa.contarIngressosDaCategoria(comprador, evento.toString(), categoria);
+	}
+
+	@Override
 	public List<PedidoIdentificador> listarReservasVencidas(Instant agora) {
 		Objects.requireNonNull(agora);
 

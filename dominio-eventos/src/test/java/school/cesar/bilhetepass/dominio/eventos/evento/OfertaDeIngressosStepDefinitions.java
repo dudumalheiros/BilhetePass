@@ -284,6 +284,57 @@ public class OfertaDeIngressosStepDefinitions {
 		assertEquals(40, lote(b).getQuantidade());
 	}
 
+	private Cupom comVigencia(Periodo vigencia) {
+		return new Cupom(codigo, TipoDesconto.PERCENTUAL, Optional.empty(), Optional.of(BigDecimal.TEN), 10,
+				Optional.empty(), vigencia);
+	}
+
+	private void recusarValidade(Runnable acao) {
+		var erro = assertThrows(IllegalArgumentException.class, acao::run);
+		assertEquals(Evento.CUPOM_FORA_DO_PERIODO_DE_VENDAS, erro.getMessage());
+	}
+
+	@Dado("que o Jazz vende o lote A de 1 a 10 de março e termina em 14 de março")
+	public void prepararPeriodoDeVendas() {
+		tipoPista();
+		ofertas.cadastrarLote(jazz, criarLote(a, 30, 50, VIGENCIA));
+	}
+
+	@Quando("Lia tenta cadastrar a campanha JAZZ10 válida até 15 de março")
+	public void cadastrarCampanhaAposTermino() {
+		recusarValidade(() -> ofertas.cadastrarCampanha(jazz, comVigencia(new Periodo(INICIO, INICIO.plusDays(14)))));
+	}
+
+	@Quando("Lia tenta cadastrar a campanha JAZZ10 válida a partir de 28 de fevereiro")
+	public void cadastrarCampanhaAntesDasVendas() {
+		recusarValidade(() -> ofertas.cadastrarCampanha(jazz, comVigencia(new Periodo(INICIO.minusDays(1), INICIO.plusDays(5)))));
+	}
+
+	@Quando("Lia tenta alterar a campanha JAZZ10 para valer até 15 de março")
+	public void alterarCampanhaAposTermino() {
+		recusarValidade(() -> ofertas.alterarCampanha(jazz, comVigencia(new Periodo(INICIO, INICIO.plusDays(14)))));
+	}
+
+	@Quando("Lia cadastra a campanha JAZZ10 válida de 1 a 14 de março")
+	public void cadastrarCampanhaNoLimite() {
+		ofertas.cadastrarCampanha(jazz, comVigencia(new Periodo(INICIO, INICIO.plusDays(13))));
+	}
+
+	@Então("o Jazz não possui campanhas")
+	public void conferirSemCampanhas() {
+		assertTrue(ofertas.consultar(jazz).getCupons().isEmpty());
+	}
+
+	@Então("a campanha JAZZ10 continua válida até 10 de março")
+	public void conferirVigenciaOriginal() {
+		assertEquals(VIGENCIA, campanha().getVigencia());
+	}
+
+	@Então("a campanha JAZZ10 é cadastrada")
+	public void conferirCampanhaCadastrada() {
+		assertEquals(codigo, campanha().getIdentificador().orElseThrow());
+	}
+
 	@Dado("que o Jazz já possui a campanha JAZZ10 com desconto de 10%")
 	public void prepararCampanha() {
 		ofertas.cadastrarCampanha(jazz, percentual(10, 0));

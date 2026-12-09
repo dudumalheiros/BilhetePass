@@ -34,6 +34,33 @@ public class PublicacaoStepDefinitions {
 	private Publicacao resposta;
 	private Denuncia denuncia;
 
+	@Quando("o organizador responde à pergunta de Ana")
+	public void responderComoOrganizador() {
+		usuario = "Organizador";
+		when(seguranca.possuiAutorizacao("ADMINISTRADOR")).thenReturn(true);
+		resposta = comunidade.responder(alvo, "Às 16h", false);
+	}
+
+	@Então("sua resposta é registrada e ele não pode abrir uma pergunta")
+	public void conferirRestricaoOrganizador() {
+		assertEquals(Optional.of(alvo), resposta.respostaA());
+		assertThrows(NaoAutorizadoExcecao.class, () -> moderacao.denunciar(alvo, "Motivo"));
+		assertThrows(NaoAutorizadoExcecao.class, () -> moderacao.denunciar(resposta.identificador().orElseThrow(), "Motivo"));
+		assertThrows(NaoAutorizadoExcecao.class, () -> comunidade.perguntar(jazz, "Outra pergunta?"));
+		assertEquals(2, historico.size());
+	}
+
+	@Então("Ana pode apagar sua pergunta e não pode responder ou denunciá-la")
+	public void conferirAcoesDaAutora() {
+		assertThrows(NaoAutorizadoExcecao.class, () -> comunidade.responder(alvo, "Resposta", false));
+		assertThrows(NaoAutorizadoExcecao.class, () -> moderacao.denunciar(alvo, "Motivo"));
+		usuario = "Bruno";
+		assertThrows(NaoAutorizadoExcecao.class, () -> comunidade.apagar(alvo));
+		usuario = "Ana";
+		comunidade.apagar(alvo);
+		verify(posts).apagarPergunta(alvo);
+	}
+
 	private void pergunta() {
 		usuario = "Ana";
 		alvo = comunidade.perguntar(jazz, "Que horas abre?").identificador().orElseThrow();

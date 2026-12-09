@@ -8,6 +8,8 @@ import school.cesar.bilhetepass.dominio.comunidade.publicacao.PublicacaoIdentifi
 import school.cesar.bilhetepass.dominio.eventos.evento.EventoIdentificador;
 
 public interface IPublicacaoRepositorio extends IAgregadoRepositorio<PublicacaoIdentificador, Publicacao> {
+	void apagarPergunta(PublicacaoIdentificador id);
+
 	// A implementação garante a unicidade de avaliação por titular e evento também na inclusão concorrente.
 	Optional<Publicacao> buscarAvaliacao(EventoIdentificador evento, String titular);
 }

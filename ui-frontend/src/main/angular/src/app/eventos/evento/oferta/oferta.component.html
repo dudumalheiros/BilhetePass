@@ -4,7 +4,7 @@
   <a routerLink="/eventos/evento/pesquisa">Voltar aos eventos</a>
   <nav class="abas" aria-label="Seções da oferta">
     @for (s of secoes; track s) {
-      <button class="bp-btn" [class.bp-btn-primario]="secao === s" (click)="secao = s">
+      <button class="bp-btn" [class.bp-btn-primario]="secao === s" (click)="mostrar(s)">
         {{ s }}
       </button>
     }
@@ -242,6 +242,7 @@
                 name="campanha_inicio"
                 type="datetime-local"
                 [(ngModel)]="campanha.inicio"
+                [min]="campoData(periodoDoCupom().inicioVendas)"
                 required /></label
             ><label
               >Fim<input
@@ -249,14 +250,30 @@
                 name="campanha_fim"
                 type="datetime-local"
                 [(ngModel)]="campanha.fim"
+                [max]="campoData(periodoDoCupom().termino)"
                 required /></label
             ><button
               class="bp-btn bp-btn-primario"
-              [disabled]="cupomForm.invalid || ocupado() || campanha.fim <= campanha.inicio"
+              [disabled]="
+                cupomForm.invalid || ocupado() || campanha.fim <= campanha.inicio || campanhaForaDoPeriodo()
+              "
             >
               Salvar campanha
             </button>
           </form>
+          <p class="bp-ajuda">
+            O cupom deve começar
+            @if (periodoDoCupom().inicioVendas !== null) {
+              entre {{ periodoDoCupom().inicioVendas | date: 'dd/MM/yyyy HH:mm' }} e
+              {{ periodoDoCupom().fimVendas | date: 'dd/MM/yyyy HH:mm' }}
+            } @else {
+              no período de vendas dos lotes
+            }
+            e vencer até o término do evento, em {{ periodoDoCupom().termino | date: 'dd/MM/yyyy HH:mm' }}.
+          </p>
+          @if (campanhaForaDoPeriodo()) {
+            <p role="alert">{{ validadeForaDoPeriodo }}</p>
+          }
           <button type="button" class="bp-link" (click)="novaCampanha()">Nova campanha</button>
         }
         @case ('Cortesias') {
@@ -280,12 +297,14 @@
           </form>
           <form #cortesiaForm="ngForm" (ngSubmit)="emitir()">
             <label
-              >Usuário titular<input
-                class="bp-entrada"
-                name="titular"
-                type="text"
-                [(ngModel)]="titular"
-                required /></label
+              >Usuário titular<select class="bp-entrada" name="titular" [(ngModel)]="titular" required>
+                <option value="" disabled>
+                  {{ titulares() === null ? 'Carregando contas…' : 'Selecione uma conta cadastrada' }}
+                </option>
+                @for (login of titulares() ?? []; track login) {
+                  <option [value]="login">{{ login }}</option>
+                }
+              </select></label
             ><button
               class="bp-btn bp-btn-primario"
               [disabled]="

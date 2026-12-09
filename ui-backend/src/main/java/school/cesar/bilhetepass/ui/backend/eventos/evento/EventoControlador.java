@@ -31,11 +31,14 @@ public class EventoControlador extends
 	private final EventoServico servico;
 	private final OfertaDeIngressosServico oferta;
 	private final ILocalAplicacaoRepositorio locais;
+	private final school.cesar.bilhetepass.ui.backend.seguranca.UsuariosCadastrados usuarios;
 
 	public EventoControlador(EventoServico servico, EventoAplicacaoServico servicoAplicacao,
-			ILocalAplicacaoRepositorio locais, OfertaDeIngressosServico oferta) {
+			ILocalAplicacaoRepositorio locais, OfertaDeIngressosServico oferta,
+			school.cesar.bilhetepass.ui.backend.seguranca.UsuariosCadastrados usuarios) {
 		super(servico, servicoAplicacao);
 
+		this.usuarios = Objects.requireNonNull(usuarios);
 		this.oferta = Objects.requireNonNull(oferta);
 		this.servico = Objects.requireNonNull(servico);
 		this.locais = Objects.requireNonNull(locais);
@@ -164,6 +167,13 @@ public class EventoControlador extends
 	@PostMapping("{id}/oferta/cortesias/cota")
 	public void definirCota(@PathVariable EventoIdentificador id, @RequestBody Cota r) {
 		oferta.definirCota(id, r.quantidade());
+	}
+
+	/** Logins que podem receber uma cortesia; restrito ao organizador responsável pelo evento. */
+	@GetMapping("{id}/oferta/cortesias/titulares")
+	public List<String> titularesDeCortesia(@PathVariable EventoIdentificador id) {
+		oferta.consultar(id);
+		return usuarios.logins();
 	}
 
 	@PostMapping("{id}/oferta/cortesias/emitir")

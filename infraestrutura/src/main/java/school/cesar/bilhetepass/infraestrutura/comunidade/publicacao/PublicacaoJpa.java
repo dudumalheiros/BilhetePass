@@ -32,6 +32,9 @@ public class PublicacaoJpa implements IAgregadoJpa<Publicacao> {
 	@Column(name = "PUB_NOTA")
 	@Nullable Integer nota;
 
+	@Column(name = "PUB_APAGADA", nullable = false, columnDefinition = "boolean default false", updatable = false)
+	boolean apagada;
+
 	@Column(name = "PUB_OFICIAL")
 	@NotNull
 	boolean oficial;

@@ -81,7 +81,8 @@ public class MovimentacaoOferta implements IMovimentacaoOferta {
 
 	@Override
 	public void emitirCortesia(EventoIdentificador id, String titular, UnaryOperator<Evento> consumirCota) {
-		var email = contatos.buscarEmail(titular).orElseThrow(() -> new IllegalArgumentException("Titular sem contato"));
+		var email = contatos.buscarEmail(titular)
+				.orElseThrow(() -> new IllegalArgumentException("Usuário titular inexistente: " + titular));
 		alterarOferta(id, consumirCota);
 		var ingresso = new PedidoIngressoJpa(null, "CORTESIA", "CORTESIA", BigDecimal.ZERO, titular, email.toString(),
 				CodigoValidacao.gerar().toString(), false, SituacaoIngresso.VALIDO, List.of(), List.of());

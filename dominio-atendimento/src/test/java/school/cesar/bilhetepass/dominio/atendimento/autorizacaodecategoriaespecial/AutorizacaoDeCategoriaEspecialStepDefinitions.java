@@ -18,7 +18,7 @@ import school.cesar.bilhetepass.dominio.vendas.pedido.spi.*;
 public class AutorizacaoDeCategoriaEspecialStepDefinitions {
 	private static final Instant INICIO = Instant.parse("2027-03-01T00:00:00Z");
 	private static final Instant FIM = Instant.parse("2027-03-10T18:00:00Z");
-	private static final String MEIA = "meia-entrada";
+	private static final String MEIA = AutorizacaoDeCategoriaEspecialServico.MEIA_ENTRADA;
 	private final EventoIdentificador jazz = new EventoIdentificador("Jazz");
 	private final IAutorizacaoDeCategoriaEspecialRepositorio repositorio = mock(IAutorizacaoDeCategoriaEspecialRepositorio.class);
 	private final IEquipeConsulta equipe = mock(IEquipeConsulta.class);
@@ -37,6 +37,30 @@ public class AutorizacaoDeCategoriaEspecialStepDefinitions {
 	private AutorizacaoIdentificador id;
 	private AutorizacaoDeCategoriaEspecial consulta;
 	private LoteVenda lote;
+
+	@Dado("que o Jazz já terminou")
+	public void encerrarJazz() {
+		when(repositorio.terminoDoEventoPublicado(jazz)).thenReturn(INICIO.minusSeconds(1));
+	}
+
+	@Dado("que Ana escolheu a categoria {string} no Jazz")
+	public void escolherCategoria(String outra) {
+		categoria = outra;
+	}
+
+	@Então("a solicitação é recusada com a mensagem {string}")
+	public void conferirRecusa(String mensagem) {
+		var erro = assertThrows(RuntimeException.class, this::solicitar);
+		assertEquals(mensagem, erro.getMessage());
+		verify(repositorio, never()).incluir(any());
+	}
+
+	@Então("o organizador não consegue enviar uma solicitação")
+	public void impedirSolicitacaoDoOrganizador() {
+		when(seguranca.possuiAutorizacao("ADMINISTRADOR")).thenReturn(true);
+		assertThrows(NaoAutorizadoExcecao.class, () -> servico.solicitar(jazz, MEIA, comprovante));
+		verify(repositorio, never()).incluir(any());
+	}
 
 	private void solicitar() {
 		usuario = "Ana";
@@ -83,6 +107,7 @@ public class AutorizacaoDeCategoriaEspecialStepDefinitions {
 			registros.put(chave, salva);
 			return salva;
 		});
+		when(repositorio.terminoDoEventoPublicado(any())).thenReturn(FIM);
 		when(repositorio.buscarPorIdentificador(any())).thenAnswer(i -> registros.get((AutorizacaoIdentificador)i.getArgument(0)));
 		doAnswer(i -> {
 			AutorizacaoDeCategoriaEspecial a = i.getArgument(0);

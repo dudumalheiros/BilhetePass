@@ -24,14 +24,25 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 		autorizacao.requestMatchers(BACKEND).authenticated();
 	}
 
-	@Bean
-	UserDetailsService usuarios(PasswordEncoder codificadorSenha) {
+	private static java.util.List<org.springframework.security.core.userdetails.UserDetails> contas(
+			PasswordEncoder codificadorSenha) {
 		var administrador = User.withUsername("a").password(codificadorSenha.encode("a"))
 				.authorities(Autorizacao.ADMINISTRADOR.name()).build();
 
 		var usuario = User.withUsername("u").password(codificadorSenha.encode("u"))
 				.authorities(Autorizacao.USUARIO.name()).build();
 
-		return new InMemoryUserDetailsManager(administrador, usuario);
+		return java.util.List.of(administrador, usuario);
+	}
+
+	@Bean
+	UserDetailsService usuarios(PasswordEncoder codificadorSenha) {
+		return new InMemoryUserDetailsManager(contas(codificadorSenha));
+	}
+
+	@Bean
+	UsuariosCadastrados usuariosCadastrados(PasswordEncoder codificadorSenha) {
+		return new UsuariosCadastrados(contas(codificadorSenha).stream()
+				.map(org.springframework.security.core.userdetails.UserDetails::getUsername).toList());
 	}
 }

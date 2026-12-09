@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -24,6 +24,8 @@ export class OfertaComponent extends PaginaOperacao<Oferta> {
   vagas = 1;
   cota = this.dados().cotaCortesias;
   titular = '';
+  /** Logins cadastrados, carregados ao abrir a aba Cortesias. */
+  readonly titulares = signal<string[] | null>(null);
   private loteVazio() {
     return {
       identificador: '',
@@ -34,8 +36,49 @@ export class OfertaComponent extends PaginaOperacao<Oferta> {
       vigencia: { inicio: '', fim: '' },
     };
   }
+  readonly validadeForaDoPeriodo = 'A validade do cupom deve estar dentro do período de vendas do evento.';
+  /**
+   * Um cupom começa a valer dentro do período de vendas (do início do primeiro lote
+   * ao fim do último) e vence até o término do evento; o backend aplica a mesma regra.
+   */
+  periodoDoCupom() {
+    const instante = (t: string) => new Date(t).getTime();
+    const lotes = this.dados().lotes;
+    return {
+      inicioVendas: lotes.length ? Math.min(...lotes.map((l) => instante(l.vigencia.inicio))) : null,
+      fimVendas: lotes.length ? Math.max(...lotes.map((l) => instante(l.vigencia.fim))) : null,
+      termino: instante(this.dados().termino),
+    };
+  }
+  campanhaForaDoPeriodo() {
+    const { inicio, fim } = this.campanha;
+    if (!inicio || !fim) return false;
+    const p = this.periodoDoCupom();
+    const i = new Date(inicio).getTime();
+    return (
+      new Date(fim).getTime() > p.termino ||
+      (p.inicioVendas !== null && i < p.inicioVendas) ||
+      (p.fimVendas !== null && i >= p.fimVendas)
+    );
+  }
+  /** Valores min/max dos campos de data, no formato do datetime-local. */
+  campoData(instante: number | null) {
+    if (instante === null) return null;
+    const d = new Date(instante);
+    const dois = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}T${dois(d.getHours())}:${dois(d.getMinutes())}`;
+  }
   private campanhaVazia() {
     return { codigo: '', tipo: 'PERCENTUAL', valor: 10, limite: 1, inicio: '', fim: '' };
+  }
+  mostrar(secao: string) {
+    this.secao = secao;
+    if (secao === 'Cortesias' && this.titulares() === null) {
+      this.http.get<string[]>(ofertaUrl(this.dados().identificador) + '/cortesias/titulares').subscribe({
+        next: (logins) => this.titulares.set(logins),
+        error: () => this.titulares.set([]),
+      });
+    }
   }
   private acao(path: string, body: unknown, msg: string, ok?: () => void) {
     return this.enviar(ofertaUrl(this.dados().identificador) + '/' + path, body, msg, ok);
@@ -107,6 +150,7 @@ export class OfertaComponent extends PaginaOperacao<Oferta> {
     this.editandoCampanha = true;
   }
   salvarCampanha() {
+    if (this.campanhaForaDoPeriodo()) return;
     const c = this.campanha;
     return this.acao(
       'campanhas/' + (this.editandoCampanha ? 'alterar' : 'cadastrar'),
@@ -133,7 +177,7 @@ export class OfertaComponent extends PaginaOperacao<Oferta> {
   emitir() {
     return this.acao(
       'cortesias/emitir',
-      { titular: this.titular.trim() },
+      { titular: this.titular },
       'Cortesia emitida.',
       () => (this.titular = ''),
     );

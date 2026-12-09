@@ -146,6 +146,17 @@ Funcionalidade: Comprar ingressos
     Então a reserva é criada com sucesso
     E o subtotal do pedido é 50,00
 
+  Cenário: A autorização de meia-entrada vale para um único ingresso
+    Dado que possuo autorização para a categoria "Meia-entrada"
+    Quando eu tento reservar 2 ingresso de meia-entrada do lote "Pista"
+    Então a reserva é rejeitada porque a autorização para a categoria "Meia-entrada" vale para um único ingresso
+
+  Cenário: A autorização de meia-entrada não pode ser usada em duas reservas
+    Dado que possuo autorização para a categoria "Meia-entrada"
+    E que reservei 1 ingresso de meia-entrada do lote "Pista"
+    Quando eu tento reservar 1 ingresso de meia-entrada do lote "Pista"
+    Então a reserva é rejeitada porque a autorização para a categoria "Meia-entrada" já foi usada
+
   Cenário: Não é possível reservar meia-entrada sem autorização
     Quando eu tento reservar 1 ingresso de meia-entrada do lote "Pista"
     Então a reserva é rejeitada porque o comprador não possui autorização para a categoria "Meia-entrada"
@@ -163,11 +174,11 @@ Funcionalidade: Comprar ingressos
   Cenário: Aplicar um cupom percentual ao pedido
     Dado que existe o cupom "AMIGO10" de 10% ativo e dentro da validade
     E que possuo autorização para a categoria "Meia-entrada"
-    E que reservei 1 ingresso de meia-entrada do lote "Pista" e 1 ingresso de meia-entrada do lote "VIP"
+    E que reservei 1 ingresso de meia-entrada do lote "Pista" e 1 ingresso inteiro do lote "VIP"
     Quando aplico o cupom "AMIGO10"
-    Então o subtotal do pedido é 150,00
-    E o desconto do pedido é 15,00
-    E o total a pagar é 135,00
+    Então o subtotal do pedido é 250,00
+    E o desconto do pedido é 25,00
+    E o total a pagar é 225,00
 
   Cenário: Aplicar um cupom de valor fixo ao pedido
     Dado que existe o cupom "DEZREAIS" de 10,00 ativo e dentro da validade

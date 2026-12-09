@@ -16,6 +16,7 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 	public static final String CAPACIDADE_EXCEDIDA_MODELO = "A soma dos lotes %s excede a capacidade do local %s";
 	public static final String JA_PUBLICADO_MODELO = "O evento %s já foi publicado";
 	public static final String NAO_PUBLICADO_MODELO = "O evento %s não está publicado";
+	public static final String CUPOM_FORA_DO_PERIODO_DE_VENDAS = "A validade do cupom deve estar dentro do período de vendas do evento.";
 	public static final String JA_CANCELADO_MODELO = "O evento %s já está cancelado";
 	public static final String VIGENCIA_INCOMPATIVEL_MODELO = "A nova data é incompatível com a vigência do lote %s";
 	public static final String TERMINO_ANTERIOR_AO_INICIO = "O término do evento não pode ser anterior ao início";
@@ -249,12 +250,26 @@ public final class Evento implements IAgregado<EventoIdentificador> {
 	}
 
 	Evento comCampanha(Cupom nova, boolean alterar) {
+		Validate.isTrue(dentroDoPeriodoDeVendas(nova.getVigencia()), CUPOM_FORA_DO_PERIODO_DE_VENDAS);
 		var anterior = cupons.stream().filter(c -> c.getIdentificador().equals(nova.getIdentificador())).findFirst();
 		Validate.validState(anterior.isPresent() == alterar, "Código de campanha incompatível com a operação");
 		var lista = new ArrayList<>(cupons);
 		anterior.ifPresent(lista::remove);
 		lista.add(nova.comHistorico(anterior.map(Cupom::getUsos).orElse(0), anterior.map(Cupom::isAtivo).orElse(true)));
 		return oferta(tipos, lotes, lista, cotaCortesias, cortesiasEmitidas);
+	}
+
+	/**
+	 * O cupom começa a valer dentro do período de vendas, que vai do início do
+	 * primeiro lote ao fim do último, e vence até o término do evento. Sem lotes,
+	 * ainda não há período de vendas e vale apenas o limite do término.
+	 */
+	private boolean dentroDoPeriodoDeVendas(Periodo vigencia) {
+		var inicioDasVendas = lotes.stream().map(l -> l.getVigencia().getInicio()).min(LocalDateTime::compareTo);
+		var terminoDasVendas = getTerminoDasVendas();
+		return !vigencia.getFim().isAfter(termino)
+				&& inicioDasVendas.map(inicio -> !vigencia.getInicio().isBefore(inicio)).orElse(true)
+				&& terminoDasVendas.map(fim -> vigencia.getInicio().isBefore(fim)).orElse(true);
 	}
 
 	Evento desativarCampanha(CupomCodigo codigo) {

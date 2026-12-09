@@ -93,3 +93,16 @@ Funcionalidade: Conceder autorização de categoria especial por evento
     Dado que o Jazz possui três vagas livres e Ana aguarda decisão
     Quando a equipe aprova a solicitação de Ana
     Então o Jazz mantém as três vagas e Ana não recebe ingresso nem cupom
+
+  Cenário: Organizador atua apenas na análise
+    Então o organizador não consegue enviar uma solicitação
+
+  @RN001
+  Cenário: Recusar solicitação para evento encerrado
+    Dado que o Jazz já terminou
+    Então a solicitação é recusada com a mensagem "O evento já terminou: não é possível solicitar categoria especial"
+
+  @RN001
+  Cenário: Aceitar somente meia-entrada
+    Dado que Ana escolheu a categoria "Idoso" no Jazz
+    Então a solicitação é recusada com a mensagem "A categoria especial disponível é somente a meia-entrada"

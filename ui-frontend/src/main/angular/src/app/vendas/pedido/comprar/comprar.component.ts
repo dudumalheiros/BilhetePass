@@ -10,6 +10,7 @@ import { ServicoPedido } from '../servico-pedido';
 import { HttpClient } from '@angular/common/http';
 import { ListaProgramacaoComponent } from '../../../eventos/programacao-do-evento/lista/lista-programacao.component';
 import { Apresentacao, programacaoPublicada } from '../../../eventos/programacao-do-evento/programacao';
+import { MEIA_ENTRADA, Solicitacao, solicitacoesDoEvento } from '../../../compartilhado/consultas';
 
 const MAXIMO_POR_LOTE = 10;
 
@@ -34,20 +35,35 @@ export class ComprarComponent {
   protected readonly lotes = signal<LoteDisponivel[]>([]);
   protected readonly programacao = signal<Apresentacao[]>([]);
   protected readonly quantidades = signal<Record<string, number>>({});
-  protected readonly categoria = signal('');
+  /** Autorizações de meia-entrada do usuário para o evento escolhido. */
+  protected readonly solicitacoes = signal<Solicitacao[]>([]);
+  protected readonly meiaAprovada = computed(() => {
+    const agora = Date.now();
+    return this.solicitacoes().find(
+      s =>
+        s.situacao === 'APROVADA' &&
+        !!s.vencimento &&
+        new Date(s.vencimento).getTime() > agora &&
+        (!s.inicio || new Date(s.inicio).getTime() <= agora),
+    );
+  });
+  protected readonly meiaEmAnalise = computed(() => this.solicitacoes().some(s => s.situacao === 'EM_ANALISE'));
+  protected readonly usarMeia = signal(false);
+  /** Categoria enviada na reserva: só a meia-entrada aprovada e escolhida pelo comprador. */
+  protected readonly categoria = computed(() => (this.usarMeia() && this.meiaAprovada() ? MEIA_ENTRADA : ''));
   protected readonly enviando = signal(false);
 
   protected readonly selecoes = computed<Selecao[]>(() =>
     Object.entries(this.quantidades())
       .filter(([, quantidade]) => quantidade > 0)
-      .map(([lote, quantidade]) => ({ lote, quantidade, categoria: this.categoria().trim() || null })),
+      .map(([lote, quantidade]) => ({ lote, quantidade, categoria: this.categoria() || null })),
   );
   protected readonly totalIngressos = computed(() =>
     this.selecoes().reduce((soma, selecao) => soma + selecao.quantidade, 0),
   );
   protected readonly totalValor = computed(() => {
     const quantidades = this.quantidades();
-    return this.lotes().reduce((soma, lote) => soma + lote.preco * (quantidades[lote.identificador] ?? 0), 0);
+    return this.lotes().reduce((soma, lote) => soma + this.precoUnitario(lote) * (quantidades[lote.identificador] ?? 0), 0);
   });
   protected readonly eventoSelecionado = computed(() => this.eventos().find(e => e.identificador === this.evento()));
 
@@ -55,24 +71,44 @@ export class ComprarComponent {
     const inicial = this.rota.snapshot.queryParamMap.get('evento');
     if (inicial) {
       this.selecionarEvento(inicial);
-      this.categoria.set(this.rota.snapshot.queryParamMap.get('categoria') ?? '');
+      this.usarMeia.set(this.rota.snapshot.queryParamMap.get('categoria') === MEIA_ENTRADA);
     }
   }
 
   protected selecionarEvento(evento: string) {
     this.evento.set(evento);
-    this.categoria.set('');
+    this.usarMeia.set(false);
+    this.solicitacoes.set([]);
     this.lotes.set([]);
     this.programacao.set([]);
     this.quantidades.set({});
     if (evento) {
       this.servico.lotes(evento).subscribe(lotes => this.lotes.set(lotes));
       programacaoPublicada(this.http, evento).subscribe(programacao => this.programacao.set(programacao));
+      solicitacoesDoEvento(this.http, evento).subscribe(solicitacoes => this.solicitacoes.set(solicitacoes));
     }
   }
 
+  /** Com a meia-entrada aprovada e escolhida, cada ingresso sai pela metade do preço do lote. */
+  protected precoUnitario(lote: LoteDisponivel): number {
+    return this.categoria() ? Math.round(lote.preco * 50) / 100 : lote.preco;
+  }
+
   protected maximo(lote: LoteDisponivel): number {
-    return Math.min(lote.livres, MAXIMO_POR_LOTE);
+    const limite = Math.min(lote.livres, MAXIMO_POR_LOTE);
+    if (!this.categoria()) return limite;
+    // A meia-entrada aprovada vale para um único ingresso na reserva inteira.
+    const outros = Object.entries(this.quantidades())
+      .filter(([identificador]) => identificador !== lote.identificador)
+      .reduce((soma, [, quantidade]) => soma + quantidade, 0);
+    return Math.min(limite, Math.max(0, 1 - outros));
+  }
+
+  protected alternarMeia(usar: boolean) {
+    this.usarMeia.set(usar);
+    if (usar && this.totalIngressos() > 1) {
+      this.quantidades.set({});
+    }
   }
 
   protected alterarQuantidade(lote: LoteDisponivel, valor: number) {

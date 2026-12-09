@@ -16,7 +16,7 @@ async function abrir(logado: boolean, compareceu: boolean, minha: Conversa['minh
     eventoIndisponivel: false,
     evento: 'E1',
     media: { media: null },
-    permissoes: { equipe: false, compareceu },
+    permissoes: { equipe: false, compareceu, organizador: false },
     minha,
   };
   await TestBed.configureTestingModule({

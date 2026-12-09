@@ -52,8 +52,13 @@ public class PublicacaoRepositorio extends AgregadoRepositorioAbstrato<Publicaca
 		return new Publicacao(Optional.of(new PublicacaoIdentificador(j.identificador().toString())),
 				new EventoIdentificador(j.evento.getIdentificador()), j.autor, Publicacao.Tipo.valueOf(j.tipo), j.texto,
 				Optional.ofNullable(j.origem).map(o -> new PublicacaoIdentificador(o.identificador().toString())),
-				Optional.ofNullable(j.nota), j.oficial, j.revertida, j.historico.stream().map(RegistroModeracaoJpa::dominio).toList());
+				Optional.ofNullable(j.nota), j.oficial, j.revertida, j.historico.stream().map(RegistroModeracaoJpa::dominio).toList(), j.apagada);
 	}
+	@Override
+	public void apagarPergunta(PublicacaoIdentificador id) {
+		dados.apagarPergunta(paraIdentificadorJpa(id));
+	}
+
 	@Override
 	public Optional<Publicacao> buscarAvaliacao(EventoIdentificador evento, String titular) {
 		return dados.findByEventoIdentificadorAndAvaliador(evento.toString(), titular).map(this::paraAgregado);

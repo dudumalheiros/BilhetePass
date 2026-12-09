@@ -77,9 +77,9 @@ class FuncionalidadesRestTest {
 		sql.update("update EVE_EVENTO set EVE_TERMINO=? where EVE_ID='E1'", termino);
 
 		mvc.perform(get(AUTORIZACAO + "/pesquisa")).andExpect(status().isUnauthorized());
-		var id = id(enviar("u", AUTORIZACAO + "/solicitar", "{\"evento\":\"E1\",\"categoria\":\"MEIA\",\"comprovante\":\"doc-1\"}"));
+		var id = id(enviar("u", AUTORIZACAO + "/solicitar", "{\"evento\":\"E1\",\"categoria\":\"Meia-entrada\",\"comprovante\":\"doc-1\"}"));
 		enviar("u", AUTORIZACAO + "/" + id + "/recusar", "{\"motivo\":\"teste\"}").andExpect(status().isForbidden());
-		enviar("u", AUTORIZACAO + "/solicitar", "{\"evento\":\"inexistente\",\"categoria\":\"MEIA\",\"comprovante\":\"doc\"}")
+		enviar("u", AUTORIZACAO + "/solicitar", "{\"evento\":\"inexistente\",\"categoria\":\"Meia-entrada\",\"comprovante\":\"doc\"}")
 				.andExpect(status().isNotFound());
 		enviar("a", AUTORIZACAO + "/" + id + "/aprovar", "{}").andExpect(status().is2xxSuccessful());
 		mvc.perform(get(AUTORIZACAO + "/" + id + "/alteracao").with(httpBasic("u","u")))
@@ -89,18 +89,18 @@ class FuncionalidadesRestTest {
 
 	@Test
 	void titularComCheckinPodeAvaliarERevisarANota(@Autowired org.springframework.jdbc.core.JdbcTemplate sql) throws Exception {
-		sql.update("update ING_INGRESSO set ING_TITULAR_EMAIL='a@exemplo.com', ING_SITUACAO='UTILIZADO' where ING_ID=1");
+		sql.update("update ING_INGRESSO set ING_TITULAR_EMAIL='u@exemplo.com', ING_SITUACAO='UTILIZADO' where ING_ID=1");
 		sql.update("insert into CHK_CHECKIN (ING_ID,CHK_IX,CHK_REGISTRADO_EM,CHK_OPERADOR) values (1,0,current_timestamp,'a')");
 		var evento = PUBLICACAO + "/evento/E1";
-		var avaliacao = id(enviar("a", evento + "/avaliar", "{\"nota\":4,\"comentario\":\"Bom\"}"));
-		enviar("a", evento + "/avaliar", "{\"nota\":2,\"comentario\":\"Segunda\"}").andExpect(status().isConflict());
+		var avaliacao = id(enviar("u", evento + "/avaliar", "{\"nota\":4,\"comentario\":\"Bom\"}"));
+		enviar("u", evento + "/avaliar", "{\"nota\":2,\"comentario\":\"Segunda\"}").andExpect(status().isConflict());
 		mvc.perform(get(evento + "/media")).andExpect(jsonPath("$.media").value(4.0));
-		enviar("a", PUBLICACAO + "/" + avaliacao + "/revisar-avaliacao", "{\"nota\":5,\"comentario\":\"Ótimo\"}").andExpect(status().is2xxSuccessful());
+		enviar("u", PUBLICACAO + "/" + avaliacao + "/revisar-avaliacao", "{\"nota\":5,\"comentario\":\"Ótimo\"}").andExpect(status().is2xxSuccessful());
 		mvc.perform(get(evento + "/media")).andExpect(jsonPath("$.media").value(5.0));
 		enviar("a", "/backend/vendas/pedido/checkin/reverter", "{\"codigo\":\"VAL-0001\",\"confirmado\":true}")
 				.andExpect(status().is2xxSuccessful());
 		mvc.perform(get(evento + "/media")).andExpect(jsonPath("$.media").doesNotExist());
-		mvc.perform(get(evento + "/minha-avaliacao").with(httpBasic("a","a"))).andExpect(status().isOk())
+		mvc.perform(get(evento + "/minha-avaliacao").with(httpBasic("u","u"))).andExpect(status().isOk())
 				.andExpect(jsonPath("$.nota").value(5)).andExpect(jsonPath("$.visivel").value(false));
 		mvc.perform(get(evento + "/minha-avaliacao")).andExpect(status().isUnauthorized());
 	}

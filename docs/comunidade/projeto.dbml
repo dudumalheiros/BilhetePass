@@ -9,6 +9,7 @@ Table PUB_PUBLICACAO {
   PUB_NOTA integer
   PUB_AUTOR_AVALIACAO varchar(100) [note: 'Recebe o autor somente nas avaliações para garantir unicidade por evento']
   PUB_PRESENCA_REVERTIDA boolean [not null, default: false]
+  PUB_APAGADA boolean [not null, default: false, note: 'Pergunta apagada pelo próprio autor; deixa de ser exibida e não pode ser editada, respondida nem restaurada']
   indexes {
     (EVE_ID, PUB_ID) [unique]
     (EVE_ID, PUB_AUTOR_AVALIACAO) [unique]

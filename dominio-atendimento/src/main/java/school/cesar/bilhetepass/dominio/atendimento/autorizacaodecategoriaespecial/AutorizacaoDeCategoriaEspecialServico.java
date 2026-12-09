@@ -1,9 +1,12 @@
 package school.cesar.bilhetepass.dominio.atendimento.autorizacaodecategoriaespecial;
 
+import school.cesar.bilhetepass.dominio.Autorizacao;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
+
+import org.apache.commons.lang3.Validate;
 
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
@@ -14,6 +17,11 @@ import school.cesar.bilhetepass.dominio.atendimento.chamado.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.atendimento.chamado.spi.IEquipeConsulta;
 
 public abstract class AutorizacaoDeCategoriaEspecialServico extends AgregadoServicoAbstrato<AutorizacaoIdentificador, AutorizacaoDeCategoriaEspecial, AgregadoAutorizacoes<AutorizacaoDeCategoriaEspecial>> {
+	/** Única categoria especial oferecida; é o nome que vendas usa para cobrar metade do preço. */
+	public static final String MEIA_ENTRADA = "Meia-entrada";
+	public static final String SOMENTE_MEIA_ENTRADA = "A categoria especial disponível é somente a meia-entrada";
+	public static final String EVENTO_ENCERRADO = "O evento já terminou: não é possível solicitar categoria especial";
+
 	private final IAutorizacaoDeCategoriaEspecialRepositorio repositorio;
 	private final IEquipeConsulta equipe;
 	private final Clock relogio;
@@ -43,9 +51,16 @@ public abstract class AutorizacaoDeCategoriaEspecialServico extends AgregadoServ
 	}
 
 	public AutorizacaoDeCategoriaEspecial solicitar(EventoIdentificador evento, String categoria, String comprovante) {
-		repositorio.terminoDoEventoPublicado(evento);
+		if (getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name())) {
+			throw new NaoAutorizadoExcecao("O organizador pode apenas analisar solicitações de categoria especial");
+		}
+		Objects.requireNonNull(evento, "Informe o evento");
+		Validate.notBlank(categoria, "Informe a categoria");
+		Validate.isTrue(MEIA_ENTRADA.equalsIgnoreCase(categoria.strip()), SOMENTE_MEIA_ENTRADA);
+		var termino = repositorio.terminoDoEventoPublicado(evento);
+		Validate.validState(relogio.instant().isBefore(termino), EVENTO_ENCERRADO);
 		return repositorio.incluir(new AutorizacaoDeCategoriaEspecial(Optional.empty(), evento,
-				getSegurancaServico().getUsuario(), categoria, comprovante, Optional.empty()));
+				getSegurancaServico().getUsuario(), MEIA_ENTRADA, comprovante, Optional.empty()));
 	}
 
 	public void aprovar(AutorizacaoIdentificador id) {

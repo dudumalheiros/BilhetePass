@@ -38,7 +38,13 @@
         @for (lote of lotes(); track lote.identificador) {
         <tr>
           <td class="bp-tabela-nome">{{ lote.nome }}</td>
-          <td>{{ lote.preco | currency: 'BRL' }}</td>
+          <td>
+            @if (categoria()) {
+            <s class="bp-ajuda">{{ lote.preco | currency: 'BRL' }}</s> {{ precoUnitario(lote) | currency: 'BRL' }}
+            } @else {
+            {{ lote.preco | currency: 'BRL' }}
+            }
+          </td>
           <td>{{ lote.vigenciaFim | date: 'dd/MM/yyyy HH:mm' }}</td>
           <td>{{ lote.livres }}</td>
           <td>
@@ -64,10 +70,23 @@
       </tbody>
     </table>
 
-    <label class="bp-campo">Categoria especial da reserva (opcional)
-      <input class="bp-entrada" name="categoria" [ngModel]="categoria()" (ngModelChange)="categoria.set($event)" placeholder="Categoria aprovada para este evento">
-    </label>
-    <a class="bp-link" routerLink="/atendimento/autorizacao-de-categoria-especial/pesquisa" [queryParams]="{evento:evento()}">Consultar ou solicitar autorização</a>
+    <section class="meia-entrada" aria-labelledby="titulo-meia">
+      <h3 class="bp-campo-rotulo" id="titulo-meia">Meia-entrada</h3>
+      @if (meiaAprovada(); as aprovada) {
+      <label class="opcao-meia">
+        <input type="checkbox" name="usarMeia" [ngModel]="usarMeia()" (ngModelChange)="alternarMeia($event)">
+        Usar minha meia-entrada aprovada (50% de desconto)
+      </label>
+      <p class="bp-ajuda">Autorização válida até {{ aprovada.vencimento | date: 'dd/MM/yyyy HH:mm' }}. A autorização vale para
+        um único ingresso, que sai pela metade do preço.</p>
+      } @else if (meiaEmAnalise()) {
+      <p class="bp-ajuda">Sua solicitação de meia-entrada para este evento está em análise.</p>
+      } @else {
+      <p class="bp-ajuda">Tem direito a meia-entrada? Solicite a autorização para este evento antes de reservar.</p>
+      }
+      <a class="bp-link" routerLink="/atendimento/autorizacao-de-categoria-especial/pesquisa"
+        [queryParams]="{evento:evento()}">Ir para Categoria especial</a>
+    </section>
     <div class="bp-acoes" style="margin-top: 1.5rem">
       <button class="bp-btn bp-btn-primario" type="button" [disabled]="totalIngressos() === 0 || enviando()"
         (click)="reservar()">

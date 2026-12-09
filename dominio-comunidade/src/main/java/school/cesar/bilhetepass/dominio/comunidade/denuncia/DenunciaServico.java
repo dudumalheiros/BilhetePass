@@ -1,5 +1,7 @@
 package school.cesar.bilhetepass.dominio.comunidade.denuncia;
 
+import school.cesar.bilhetepass.dominio.Autorizacao;
+import school.cesar.bilhetepass.dominio.comunidade.publicacao.Publicacao.Tipo;
 import java.time.Clock;
 import java.util.Objects;
 import java.util.Optional;
@@ -44,8 +46,17 @@ public final class DenunciaServico extends AgregadoServicoAbstrato<DenunciaIdent
 
 	public Denuncia denunciar(PublicacaoIdentificador id, String motivo) {
 		var publicacao = publicacoes.buscarPorIdentificador(id);
+		var usuario = getSegurancaServico().getUsuario();
+		if (publicacao.perguntaDe(usuario)) {
+			throw new NaoAutorizadoExcecao("Você não pode denunciar a própria pergunta");
+		}
+		boolean propriaResposta = publicacao.tipo() == Tipo.RESPOSTA && publicacao.autor().equals(usuario);
+		if ((publicacao.tipo() == Tipo.PERGUNTA || propriaResposta)
+				&& getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name())) {
+			throw new NaoAutorizadoExcecao("O organizador não pode denunciar perguntas ou suas próprias respostas");
+		}
 		Validate.validState(publicacao.visivel(), "A publicação não está visível");
-		return repositorio.incluir(new Denuncia(Optional.empty(), id, getSegurancaServico().getUsuario(), motivo,
+		return repositorio.incluir(new Denuncia(Optional.empty(), id, usuario, motivo,
 				relogio.instant(), Optional.empty()));
 	}
 

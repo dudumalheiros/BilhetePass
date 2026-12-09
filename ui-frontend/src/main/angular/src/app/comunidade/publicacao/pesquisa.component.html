@@ -26,7 +26,7 @@
   }
   @if (dados().evento) {
     <fieldset [disabled]="ocupado()">
-      @if (auth.autenticado() && dados().evento) {
+      @if (auth.autenticado() && dados().evento && !dados().permissoes.organizador) {
         <section class="bp-card">
           <h2>Publicar no evento</h2>
           <form #post="ngForm" (ngSubmit)="publicar()">
@@ -111,12 +111,18 @@
             </div>
             <p>{{ p.texto }}</p>
             @if (auth.autenticado()) {
-              <button type="button" class="bp-link" (click)="abrir(p, 'responder')">
+              @if (p.tipo === 'PERGUNTA' && p.autor === auth.usuarioAtual()) {
+                <button type="button" class="bp-link" (click)="apagar(p)" [disabled]="ocupado()">Apagar</button>
+              } @else {
+              @if (!dados().permissoes.organizador || p.tipo === 'PERGUNTA') {
+                <button type="button" class="bp-link" (click)="abrir(p, 'responder')">
                 Responder
               </button>
-              <button type="button" class="bp-link" (click)="abrir(p, 'denunciar')">
-                Denunciar
-              </button>
+              }
+              @if (!dados().permissoes.organizador || (p.tipo !== 'PERGUNTA' && !(p.tipo === 'RESPOSTA' && p.autor === auth.usuarioAtual()))) {
+                <button type="button" class="bp-link" (click)="abrir(p, 'denunciar')">Denunciar</button>
+              }
+              }
               @if (p.autor === auth.usuarioAtual() && p.tipo !== 'AVALIACAO') {
                 <button type="button" class="bp-link" (click)="abrir(p, 'editar')">Editar</button>
               }

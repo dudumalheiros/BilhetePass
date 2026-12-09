@@ -15,6 +15,20 @@ public interface IPedidoRepositorioJpa extends JpaRepository<PedidoJpa, Long> {
 			""")
 	int contarUnidadesComprometidas(String lote);
 
+	@Query("""
+			select count(i)
+			  from PedidoJpa p
+			  join p.ingressos i
+			 where p.comprador = :comprador
+			   and p.evento = :evento
+			   and i.categoria = :categoria
+			   and i.invalido = false
+			   and i.situacao in (school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoIngresso.VALIDO,
+			                      school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoIngresso.UTILIZADO)
+			   and p.situacao <> school.cesar.bilhetepass.dominio.vendas.pedido.SituacaoPedido.EXPIRADO
+			""")
+	int contarIngressosDaCategoria(String comprador, String evento, String categoria);
+
 	@Query("select count(i) > 0 from PedidoJpa p join p.ingressos i join i.checkins c where p.evento=:evento and lower(i.titularContato)=lower(:email) and c.revertidoEm is null")
 	boolean compareceu(String evento, String email);
 

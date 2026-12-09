@@ -12,11 +12,13 @@
       @if (d.vigencia; as v) {
         <strong>Aprovada</strong>
         <p>Válida de {{ v.inicio | date: 'short' }} até {{ v.vencimento | date: 'short' }}.</p>
+        @if (podeReservar(s.comprador)) {
         <a
           routerLink="/vendas/pedido/comprar"
           [queryParams]="{ evento: s.evento, categoria: s.categoria }"
           >Reservar com esta categoria</a
         >
+        }
       } @else {
         <strong>Recusada</strong>
         <p>{{ d.motivoRecusa }}</p>

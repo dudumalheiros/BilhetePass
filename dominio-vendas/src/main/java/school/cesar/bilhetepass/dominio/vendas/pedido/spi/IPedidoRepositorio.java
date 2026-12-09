@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import dev.sauloaraujo.d5.framework.dominio.spi.IAgregadoRepositorio;
 import school.cesar.bilhetepass.dominio.vendas.pedido.CodigoValidacao;
+import school.cesar.bilhetepass.dominio.vendas.pedido.EventoIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.LoteIdentificador;
 import school.cesar.bilhetepass.dominio.vendas.pedido.Pedido;
 import school.cesar.bilhetepass.dominio.vendas.pedido.PedidoIdentificador;
@@ -28,4 +29,11 @@ public interface IPedidoRepositorio extends IAgregadoRepositorio<PedidoIdentific
 	 * ingresso com o código de validação informado.
 	 */
 	Optional<Pedido> buscarPorCodigoValidacao(CodigoValidacao codigo);
+
+	/**
+	 * Conta os ingressos válidos ou utilizados da categoria que o comprador possui
+	 * no evento, em pedidos não expirados. Cada autorização de categoria especial
+	 * vale para um único ingresso.
+	 */
+	int contarIngressosDaCategoria(String comprador, EventoIdentificador evento, String categoria);
 }

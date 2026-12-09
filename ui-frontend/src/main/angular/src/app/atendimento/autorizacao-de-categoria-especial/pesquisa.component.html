@@ -1,5 +1,6 @@
 <main class="bp-pagina">
   <h1 class="bp-titulo">Categoria especial</h1>
+  @if (podeSolicitar()) {
   <fieldset [disabled]="ocupado()">
     <section class="bp-card">
       <h2>Solicitar autorização</h2>
@@ -8,18 +9,18 @@
           <select class="bp-entrada" name="evento" [(ngModel)]="evento" required>
             <option value="" disabled>Selecione um evento</option>
             @for (e of eventos; track e.identificador) {
-              <option [value]="e.identificador">{{ e.identificador }}</option>
+              <option [value]="e.identificador">{{ e.nome }} ({{ e.identificador }})</option>
             }
           </select>
         </label>
-        @if (!eventos.length) { <p>Nenhum evento publicado disponível.</p> }
+        @if (!eventos.length) { <p>Nenhum evento com data futura disponível.</p> }
         <label
           >Categoria do ingresso<input
             class="bp-entrada"
             name="categoria"
             type="text"
-            [(ngModel)]="categoria"
-            required /></label
+            [value]="categoria"
+            readonly /></label
         ><label
           >Referência do comprovante<input
             class="bp-entrada"
@@ -34,6 +35,7 @@
       </form>
     </section>
   </fieldset>
+  }
   <section class="bp-card">
     <h2>Solicitações</h2>
     @for (s of dados().resultado.projecoes; track s.identificador) {

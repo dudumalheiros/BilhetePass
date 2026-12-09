@@ -14,8 +14,18 @@ import school.cesar.bilhetepass.dominio.eventos.evento.EventoIdentificador;
 
 public record Publicacao(Optional<PublicacaoIdentificador> identificador, EventoIdentificador evento, String autor,
 		Tipo tipo, String texto, Optional<PublicacaoIdentificador> respostaA, Optional<Integer> nota,
-		boolean oficial, boolean presencaRevertida, List<DecisaoModeracao> historico) implements IAgregado<PublicacaoIdentificador> {
+		boolean oficial, boolean presencaRevertida, List<DecisaoModeracao> historico, boolean apagada) implements IAgregado<PublicacaoIdentificador> {
 	public enum Tipo { PERGUNTA, COMENTARIO, RESPOSTA, AVALIACAO }
+
+	public Publicacao(Optional<PublicacaoIdentificador> identificador, EventoIdentificador evento, String autor,
+			Tipo tipo, String texto, Optional<PublicacaoIdentificador> respostaA, Optional<Integer> nota,
+			boolean oficial, boolean presencaRevertida, List<DecisaoModeracao> historico) {
+		this(identificador, evento, autor, tipo, texto, respostaA, nota, oficial, presencaRevertida, historico, false);
+	}
+
+	public boolean perguntaDe(String usuario) {
+		return tipo == Tipo.PERGUNTA && autor.equals(usuario);
+	}
 
 	public Publicacao {
 		Objects.requireNonNull(identificador);
@@ -31,7 +41,7 @@ public record Publicacao(Optional<PublicacaoIdentificador> identificador, Evento
 	}
 
 	public boolean visivel() {
-		if (presencaRevertida) {
+		if (apagada || presencaRevertida) {
 			return false;
 		}
 		return historico.stream().filter(d -> d.acao() != DecisaoModeracao.Acao.MANTER)
@@ -40,6 +50,7 @@ public record Publicacao(Optional<PublicacaoIdentificador> identificador, Evento
 	}
 
 	public Publicacao editar(String usuario, String novoTexto, Optional<Integer> novaNota) {
+		Validate.validState(!apagada, "Pergunta apagada");
 		Validate.validState(autor.equals(usuario), "Somente o autor pode editar a publicação");
 		return new Publicacao(identificador, evento, autor, tipo, novoTexto, respostaA, novaNota, oficial,
 				presencaRevertida, historico);
@@ -47,11 +58,11 @@ public record Publicacao(Optional<PublicacaoIdentificador> identificador, Evento
 
 	public Publicacao moderar(DecisaoModeracao decisao) {
 		if (decisao.acao() == DecisaoModeracao.Acao.RESTAURAR) {
-			Validate.validState(!visivel() && !presencaRevertida, "Publicação indisponível para restauração");
+			Validate.validState(!apagada && !visivel() && !presencaRevertida, "Publicação indisponível para restauração");
 		}
 		var decisoes = new ArrayList<>(historico);
 		decisoes.add(decisao);
-		return new Publicacao(identificador, evento, autor, tipo, texto, respostaA, nota, oficial, presencaRevertida, decisoes);
+		return new Publicacao(identificador, evento, autor, tipo, texto, respostaA, nota, oficial, presencaRevertida, decisoes, apagada);
 	}
 
 	public Publicacao retirarPorReversaoDeCheckin() {

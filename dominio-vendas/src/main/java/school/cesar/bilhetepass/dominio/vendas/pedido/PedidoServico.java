@@ -1,6 +1,7 @@
 package school.cesar.bilhetepass.dominio.vendas.pedido;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,6 +37,8 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 	public static final String EQUIPE_DO_EVENTO = "Somente a equipe de entrada do evento pode validar ingressos";
 	public static final String REVERSAO_SEM_CONFIRMACAO = "A reversão exige confirmação";
 	public static final String CATEGORIA_NAO_AUTORIZADA_MODELO = "O comprador não possui autorização para a categoria %s";
+	public static final String CATEGORIA_UM_INGRESSO_MODELO = "A autorização para a categoria %s vale para um único ingresso";
+	public static final String CATEGORIA_JA_UTILIZADA_MODELO = "A autorização para a categoria %s neste evento já foi usada em outra reserva";
 
 	private final IPedidoRepositorio repositorio;
 	private final IEventoConsulta eventoConsulta;
@@ -71,7 +74,7 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 		var comprador = usuario && pedido.map(this::compradorDoPedido).orElse(true);
 		var titular = usuario && pedido.map(this::titularDoPedido).orElse(true);
 		var equipe = pedido.map(this::equipeDoEvento).orElseGet(this::equipeDeAlgumEvento);
-		return new PedidoAutorizacoes(false, comprador || administrador, false, false, usuario, comprador, comprador,
+		return new PedidoAutorizacoes(false, comprador || administrador, false, false, usuario && !administrador, comprador, comprador,
 				comprador, comprador, administrador, administrador, administrador, administrador,
 				comprador || titular, comprador, comprador, comprador, equipe, equipe);
 	}
@@ -128,11 +131,10 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 					livres);
 		}
 
+		validarCategorias(selecoes, comprador, eventos.getFirst(), agora);
+
 		var ingressos = new ArrayList<PedidoIngresso>();
 		for (var selecao : selecoes) {
-			selecao.getCategoria().ifPresent(categoria -> Validate.validState(
-					categoriaEspecialConsulta.possuiAutorizacao(comprador, categoria, eventos.getFirst(), agora),
-					CATEGORIA_NAO_AUTORIZADA_MODELO, categoria));
 			var lote = Objects.requireNonNull(lotes.get(selecao.getLote()));
 			for (var i = 0; i < selecao.getQuantidade(); i++) {
 				ingressos.add(PedidoIngresso.reservar(lote, selecao.getCategoria()));
@@ -140,6 +142,22 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 		}
 
 		return repositorio.incluir(Pedido.reservar(comprador, eventos.getFirst(), ingressos, agora));
+	}
+
+	/** Cada autorização de categoria especial permite reservar um único ingresso no evento. */
+	private void validarCategorias(List<SelecaoIngresso> selecoes, String comprador, EventoIdentificador evento,
+			Instant agora) {
+		var quantidades = new LinkedHashMap<String, Integer>();
+		for (var selecao : selecoes) {
+			selecao.getCategoria().ifPresent(categoria -> quantidades.merge(categoria, selecao.getQuantidade(), Integer::sum));
+		}
+		quantidades.forEach((categoria, quantidade) -> {
+			Validate.validState(categoriaEspecialConsulta.possuiAutorizacao(comprador, categoria, evento, agora),
+					CATEGORIA_NAO_AUTORIZADA_MODELO, categoria);
+			Validate.validState(quantidade == 1, CATEGORIA_UM_INGRESSO_MODELO, categoria);
+			Validate.validState(repositorio.contarIngressosDaCategoria(comprador, evento, categoria) == 0,
+					CATEGORIA_JA_UTILIZADA_MODELO, categoria);
+		});
 	}
 
 	private void validarEventoPublicado(EventoIdentificador evento) {

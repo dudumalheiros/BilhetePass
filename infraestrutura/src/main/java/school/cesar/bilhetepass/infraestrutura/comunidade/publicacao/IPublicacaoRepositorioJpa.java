@@ -30,8 +30,12 @@ public interface IPublicacaoRepositorioJpa extends JpaRepository<PublicacaoJpa, 
 	@Query("update PublicacaoJpa p set p.revertida=true where p.evento.identificador=:evento and p.avaliador=:autor")
 	int retirarPorReversao(String evento, String autor);
 
+	@Modifying(flushAutomatically=true, clearAutomatically=true)
+	@Query("update PublicacaoJpa p set p.apagada=true where p.id=:id and p.tipo='PERGUNTA'")
+	void apagarPergunta(Long id);
+
 	String VISIVEL = """
-			p.evento.situacao = PUBLICADO and p.revertida = false and not exists (
+			p.apagada = false and p.evento.situacao = PUBLICADO and p.revertida = false and not exists (
 				select 1 from PublicacaoJpa x join x.historico h where x = p and h.acao = OCULTAR
 				and not exists (select 1 from PublicacaoJpa y join y.historico k
 					where y = p and index(k) > index(h) and k.acao = RESTAURAR))

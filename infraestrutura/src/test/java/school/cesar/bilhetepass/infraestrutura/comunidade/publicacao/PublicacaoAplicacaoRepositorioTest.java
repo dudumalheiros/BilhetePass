@@ -35,6 +35,10 @@ class PublicacaoAplicacaoRepositorioTest {
 		assertEquals(2, repo.pesquisar(consulta).getTotal());
 		assertEquals(1.5, repo.media("E1").orElseThrow());
 		assertTrue(repo.media("E2").isEmpty());
+		sql.update("insert into PUB_PUBLICACAO (PUB_ID,EVE_ID,PUB_AUTOR,PUB_TIPO,PUB_TEXTO,PUB_OFICIAL,PUB_PRESENCA_REVERTIDA) values (5,'E1','ana','PERGUNTA','Qual o horário?',false,false)");
+		assertEquals(3, repo.pesquisar(consulta).getTotal());
+		dados.apagarPergunta(5L);
+		assertEquals(2, repo.pesquisar(consulta).getTotal());
 	}
 
 	private void decidir(int indice, String acao) {

@@ -86,6 +86,30 @@ public final class PedidoStepDefinitions {
 		atualizar(pedido);
 	}
 
+	@Dado("que reservei {int} ingresso de meia-entrada do lote {string} e {int} ingresso inteiro do lote {string}")
+	public void reserveiMeiaEInteira(int quantidade1, String lote1, int quantidade2, String lote2) {
+		var pedido = mundo().pedidoServico.reservar(List.of(
+				new SelecaoIngresso(new LoteIdentificador(lote1), quantidade1, Optional.of(MEIA)),
+				new SelecaoIngresso(new LoteIdentificador(lote2), quantidade2, Optional.empty())));
+		mundo().pedidoAtual = pedido.getIdentificador().orElseThrow();
+		atualizar(pedido);
+	}
+
+	@Dado("que reservei {int} ingresso de meia-entrada do lote {string}")
+	public void reserveiMeia(int quantidade, String lote) {
+		reservar(quantidade, lote, Optional.of(MEIA));
+	}
+
+	@Entao("a reserva é rejeitada porque a autorização para a categoria {string} vale para um único ingresso")
+	public void rejeitadaMaisDeUmIngresso(String categoria) {
+		rejeitada(IllegalStateException.class, String.format(PedidoServico.CATEGORIA_UM_INGRESSO_MODELO, categoria));
+	}
+
+	@Entao("a reserva é rejeitada porque a autorização para a categoria {string} já foi usada")
+	public void rejeitadaAutorizacaoUsada(String categoria) {
+		rejeitada(IllegalStateException.class, String.format(PedidoServico.CATEGORIA_JA_UTILIZADA_MODELO, categoria));
+	}
+
 	@Quando("eu reservo {int} ingresso de meia-entrada do lote {string}")
 	public void reservoMeiaEntrada(int quantidade, String lote) {
 		mundo().tentar(() -> reservar(quantidade, lote, Optional.of(MEIA)));

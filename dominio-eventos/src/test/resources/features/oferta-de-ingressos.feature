@@ -117,3 +117,28 @@ Funcionalidade: Administrar a oferta de ingressos
     Dado que o Jazz tem três vagas disponíveis e cota de cortesias esgotada
     Quando Lia tenta emitir uma cortesia para Ana
     Então nenhum ingresso é emitido e as três vagas permanecem disponíveis
+
+  @RN005
+  Cenário: Recusar cupom que vence depois do término do evento
+    Dado que o Jazz vende o lote A de 1 a 10 de março e termina em 14 de março
+    Quando Lia tenta cadastrar a campanha JAZZ10 válida até 15 de março
+    Então o Jazz não possui campanhas
+
+  @RN005
+  Cenário: Recusar cupom que começa antes do período de vendas
+    Dado que o Jazz vende o lote A de 1 a 10 de março e termina em 14 de março
+    Quando Lia tenta cadastrar a campanha JAZZ10 válida a partir de 28 de fevereiro
+    Então o Jazz não possui campanhas
+
+  @RN005
+  Cenário: Aceitar cupom que vence no término do evento
+    Dado que o Jazz vende o lote A de 1 a 10 de março e termina em 14 de março
+    Quando Lia cadastra a campanha JAZZ10 válida de 1 a 14 de março
+    Então a campanha JAZZ10 é cadastrada
+
+  @RN005
+  Cenário: Recusar edição que leva a validade para fora do período de vendas
+    Dado que o Jazz vende o lote A de 1 a 10 de março e termina em 14 de março
+    E que o Jazz já possui a campanha JAZZ10 com desconto de 10%
+    Quando Lia tenta alterar a campanha JAZZ10 para valer até 15 de março
+    Então a campanha JAZZ10 continua válida até 10 de março

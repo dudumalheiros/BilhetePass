@@ -113,3 +113,12 @@ Funcionalidade: Participar da comunidade do evento e moderar publicações
     Dado que Ana e Bruno publicaram notas 3 e 5 no Jazz
     Quando Ana edita sua nota para 5
     Então a média passa a 5 e o Jazz continua com duas avaliações
+
+  Cenário: Organizador responde sem abrir uma pergunta
+    Dado que Ana publicou uma pergunta visível no Jazz
+    Quando o organizador responde à pergunta de Ana
+    Então sua resposta é registrada e ele não pode abrir uma pergunta
+
+  Cenário: Ações na própria pergunta
+    Dado que Ana publicou uma pergunta visível no Jazz
+    Então Ana pode apagar sua pergunta e não pode responder ou denunciá-la
