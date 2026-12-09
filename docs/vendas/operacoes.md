@@ -22,7 +22,7 @@ Prefixo de todas as rotas: `/backend`. Autenticação e CSRF como nas demais fun
 |---|---|---|
 | `GET meus-ingressos` | Ingressos emitidos que o usuário comprou ou dos quais é titular (identificado pelo e-mail) | autenticado |
 | `GET {id}/ingressos/{n}` | Ingresso com código de validação, situação e histórico de check-in | comprador ou titular do ingresso |
-| `POST {id}/ingressos/{n}/corrigir-titular` | Corrige nome e e-mail do titular, preservando o código. Corpo: `{"nome","contato"}` | comprador |
+| `POST {id}/ingressos/{n}/corrigir-titular` | Corrige o nome do titular, preservando o e-mail e o código. Corpo: `{"nome"}` | comprador |
 | `POST {id}/ingressos/{n}/transferir` | Passa o ingresso a novo titular e troca o código. Corpo: `{"nome","contato"}` | comprador |
 | `POST {id}/ingressos/{n}/cancelar` | Cancela o ingresso, devolve a unidade ao lote e oferece a vaga à fila | comprador |
 | `GET evento/{evento}/participantes` | Ingressos do evento, sem código, para conferência | equipe do evento |

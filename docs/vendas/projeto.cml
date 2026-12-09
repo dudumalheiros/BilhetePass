@@ -139,7 +139,7 @@ BoundedContext vendas implements vendas {
 				@Pedido confirmarPix(@PedidoIdentificador identificador);
 				@Pedido expirar(@PedidoIdentificador identificador);
 				@PedidoIngresso consultarIngresso(@PedidoIdentificador identificador, int ingresso);
-				@Pedido corrigirTitular(@PedidoIdentificador identificador, int ingresso, @Titular titular);
+				@Pedido corrigirNomeDoTitular(@PedidoIdentificador identificador, int ingresso, String nome);
 				@Pedido transferirIngresso(@PedidoIdentificador identificador, int ingresso, @Titular novoTitular);
 				@Pedido cancelarIngresso(@PedidoIdentificador identificador, int ingresso);
 				@LeituraIngresso registrarCheckin(@CodigoValidacao codigo);
