@@ -25,7 +25,7 @@ class DenunciaAplicacaoRepositorioTest {
 		var repo = new DenunciaAplicacaoRepositorio(dados, seguranca);
 		var consulta = new DenunciaConsulta(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 		for (String evento : java.util.List.of("E1", "E2")) {
-			sql.update("insert into PUB_PUBLICACAO (EVE_ID,PUB_AUTOR,PUB_TIPO,PUB_TEXTO,PUB_OFICIAL,PUB_PRESENCA_REVERTIDA) values (?,'ana','COMENTARIO','Texto',false,false)", evento);
+			sql.update("insert into PUB_PUBLICACAO (EVE_ID,PUB_AUTOR,PUB_TIPO,PUB_TEXTO,PUB_OFICIAL,PUB_PRESENCA_REVERTIDA) values (?,'ana','PERGUNTA','Texto',false,false)", evento);
 		}
 		sql.update("insert into DEN_DENUNCIA (PUB_ID,DEN_DENUNCIANTE,DEN_MOTIVO,DEN_RECEBIDA_EM) select PUB_ID,'ana','motivo',current_timestamp from PUB_PUBLICACAO");
 		when(seguranca.getUsuario()).thenReturn("ana");

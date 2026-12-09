@@ -18,7 +18,7 @@ import school.cesar.bilhetepass.dominio.comunidade.publicacao.spi.IPublicacaoRep
 import school.cesar.bilhetepass.dominio.eventos.evento.EventoIdentificador;
 
 public final class PublicacaoServico extends AgregadoServicoAbstrato<PublicacaoIdentificador, Publicacao, AgregadoAutorizacoes<Publicacao>> {
-	public static final String EVENTO_ENCERRADO = "O evento já terminou: não é possível enviar perguntas ou comentários";
+	public static final String EVENTO_ENCERRADO = "O evento já terminou: não é possível enviar perguntas";
 
 	private final IPublicacaoRepositorio repositorio;
 	private final IEventoComunidadeConsulta eventos;
@@ -47,11 +47,6 @@ public final class PublicacaoServico extends AgregadoServicoAbstrato<PublicacaoI
 	public Publicacao perguntar(EventoIdentificador evento, String texto) {
 		exigirEventoEmAndamento(evento);
 		return publicar(evento, Publicacao.Tipo.PERGUNTA, texto, Optional.empty(), Optional.empty(), false);
-	}
-
-	public Publicacao comentar(EventoIdentificador evento, String texto) {
-		exigirEventoEmAndamento(evento);
-		return publicar(evento, Publicacao.Tipo.COMENTARIO, texto, Optional.empty(), Optional.empty(), false);
 	}
 
 	public Publicacao responder(PublicacaoIdentificador origem, String texto, boolean oficial) {
@@ -98,7 +93,7 @@ public final class PublicacaoServico extends AgregadoServicoAbstrato<PublicacaoI
 		return repositorio.buscarAvaliacoesOcultas(evento);
 	}
 
-	/** Perguntas e comentários novos só são aceitos até o término do evento. */
+	/** Perguntas novas só são aceitos até o término do evento. */
 	private void exigirEventoEmAndamento(EventoIdentificador evento) {
 		Validate.validState(!eventos.encerrado(evento), EVENTO_ENCERRADO);
 	}

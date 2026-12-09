@@ -41,13 +41,11 @@ public class PublicacaoStepDefinitions {
 		when(agenda.encerrado(jazz)).thenReturn(true);
 	}
 
-	@Então("Ana não consegue perguntar nem comentar no Jazz")
+	@Então("Ana não consegue perguntar no Jazz")
 	public void conferirEventoEncerrado() {
 		usuario = "Ana";
 		var pergunta = assertThrows(IllegalStateException.class, () -> comunidade.perguntar(jazz, "Ainda vale?"));
 		assertEquals(PublicacaoServico.EVENTO_ENCERRADO, pergunta.getMessage());
-		var comentario = assertThrows(IllegalStateException.class, () -> comunidade.comentar(jazz, "Foi ótimo"));
-		assertEquals(PublicacaoServico.EVENTO_ENCERRADO, comentario.getMessage());
 		verify(posts, never()).incluir(any());
 	}
 
@@ -341,17 +339,17 @@ public class PublicacaoStepDefinitions {
 		assertEquals(Optional.of(3), atual().nota());
 	}
 
-	@Dado("que há um comentário público de Ana no Jazz")
+	@Dado("que há uma pergunta pública de Ana no Jazz")
 	public void criarComentario() {
-		alvo = comunidade.comentar(jazz, "Comentário").identificador().orElseThrow();
+		alvo = comunidade.perguntar(jazz, "Pergunta").identificador().orElseThrow();
 	}
 
-	@Quando("Bruno denuncia o comentário pelo motivo conteúdo ofensivo")
+	@Quando("Bruno denuncia a pergunta pelo motivo conteúdo ofensivo")
 	public void denunciarComentario() {
 		denunciar();
 	}
 
-	@Então("a denúncia identifica o comentário e o motivo, fica disponível para análise e o comentário continua visível")
+	@Então("a denúncia identifica a pergunta e o motivo, fica disponível para análise e a pergunta continua visível")
 	public void conferirDenuncia() {
 		assertEquals(alvo, denuncia.publicacao());
 		assertEquals("conteúdo ofensivo", denuncia.motivo());
@@ -359,22 +357,22 @@ public class PublicacaoStepDefinitions {
 		assertTrue(atual().visivel());
 	}
 
-	@Dado("que Lia é moderadora do Jazz e há uma denúncia sobre um comentário público do evento")
+	@Dado("que Lia é moderadora do Jazz e há uma denúncia sobre uma pergunta pública do evento")
 	public void comentarioDenunciado() {
 		criarComentario();
 		denunciar();
 		when(equipe.integraEquipe("Lia", jazz)).thenReturn(true);
 	}
 
-	@Quando("Lia oculta o comentário pelo motivo ofensa pessoal")
+	@Quando("Lia oculta a pergunta pelo motivo ofensa pessoal")
 	public void ocultarComentario() {
 		decidir(DecisaoModeracao.Acao.OCULTAR, "ofensa pessoal");
 	}
 
-	@Então("o comentário sai da consulta pública e o histórico preserva o conteúdo, a ação, Lia e o motivo")
+	@Então("a pergunta sai da consulta pública e o histórico preserva o conteúdo, a ação, Lia e o motivo")
 	public void conferirOcultacao() {
 		assertFalse(atual().visivel());
-		assertEquals("Comentário", atual().texto());
+		assertEquals("Pergunta", atual().texto());
 		conferirDecisao(DecisaoModeracao.Acao.OCULTAR, "ofensa pessoal");
 	}
 

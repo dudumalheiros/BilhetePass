@@ -56,9 +56,8 @@ describe('Comunidade do evento', () => {
     expect(pagina.textContent).toContain('Entrar para participar');
     expect(pagina.querySelector('[name="nota"]')).toBeNull();
   });
-  it('não aceita perguntas nem comentários depois do término do evento', async () => {
+  it('não aceita perguntas depois do término do evento', async () => {
     const pagina = await abrir(true, true, null, true);
-    expect(pagina.querySelector('select[name="tipo"]')).toBeNull();
     expect(pagina.querySelector('textarea[name="texto"]')).toBeNull();
     expect(pagina.textContent).toContain('Este evento já terminou');
     expect(pagina.querySelector('[name="nota"]')).not.toBeNull();
@@ -79,9 +78,11 @@ describe('Comunidade do evento', () => {
     expect(botoes).not.toContain('Denunciar');
     expect(botoes).not.toContain('Ocultar avaliação');
   });
-  it('oferece perguntas e comentários enquanto o evento não termina', async () => {
+  it('oferece somente perguntas enquanto o evento não termina', async () => {
     const pagina = await abrir(true, false);
-    expect(pagina.querySelector('select[name="tipo"]')).not.toBeNull();
+    expect(pagina.querySelector('textarea[name="texto"]')).not.toBeNull();
+    expect(pagina.querySelector('select[name="tipo"]')).toBeNull();
+    expect(pagina.textContent).not.toContain('Comentário');
   });
   it('abre o formulário de avaliação para o titular com presença', async () => {
     const pagina = await abrir(true, true);

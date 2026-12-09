@@ -107,7 +107,7 @@ class FuncionalidadesRestTest {
 		mvc.perform(get(PUBLICACAO + "/eventos")).andExpect(status().isOk())
 				.andExpect(jsonPath("$[?(@.identificador == 'E1')].nome").isNotEmpty());
 		mvc.perform(get(PUBLICACAO + "/pesquisa?evento=inexistente")).andExpect(status().isNotFound());
-		enviar("u", PUBLICACAO + "/evento/inexistente/comentar", "{\"texto\":\"Teste\"}")
+		enviar("u", PUBLICACAO + "/evento/inexistente/perguntar", "{\"texto\":\"Teste\"}")
 				.andExpect(status().isNotFound());
 	}
 
@@ -116,9 +116,9 @@ class FuncionalidadesRestTest {
 		var pesquisa = PUBLICACAO + "/pesquisa?evento=E1";
 		mvc.perform(get(pesquisa)).andExpect(status().isOk());
 		mvc.perform(get(PUBLICACAO + "/evento/E1/media")).andExpect(status().isOk());
-		var post = id(enviar("u", PUBLICACAO + "/evento/E1/comentar", "{\"texto\":\"Música ao vivo\"}"));
+		var post = id(enviar("u", PUBLICACAO + "/evento/E1/perguntar", "{\"texto\":\"Música ao vivo?\"}"));
 		enviar("u", PUBLICACAO + "/evento/E1/avaliar", "{\"nota\":5,\"comentario\":\"show\"}").andExpect(status().isConflict());
-		var denuncia = id(enviar("u", DENUNCIA + "/denunciar", "{\"publicacao\":\"" + post + "\",\"motivo\":\"Revisar\"}"));
+		var denuncia = id(enviar("m", DENUNCIA + "/denunciar", "{\"publicacao\":\"" + post + "\",\"motivo\":\"Revisar\"}"));
 		var decidir = DENUNCIA + "/" + denuncia + "/decidir";
 		enviar("a", decidir, "{\"acao\":\"OCULTAR\",\"motivo\":\"Revisado\"}").andExpect(status().is2xxSuccessful());
 		assertFalse(mvc.perform(get(pesquisa)).andReturn().getResponse().getContentAsString().contains("ao vivo"));

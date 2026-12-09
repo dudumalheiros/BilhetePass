@@ -42,7 +42,6 @@ export class PesquisaComponent extends PaginaOperacao<Conversa> {
     );
   }
   texto = '';
-  tipo = 'perguntar';
   nota = 5;
   comentario = '';
   alvo: Post | null = null;
@@ -67,9 +66,9 @@ export class PesquisaComponent extends PaginaOperacao<Conversa> {
   }
   publicar() {
     return this.enviar(
-      this.url + '/' + this.tipo,
+      this.url + '/perguntar',
       { texto: this.texto.trim() },
-      'Publicação enviada.',
+      'Pergunta enviada.',
       () => (this.texto = ''),
     );
   }

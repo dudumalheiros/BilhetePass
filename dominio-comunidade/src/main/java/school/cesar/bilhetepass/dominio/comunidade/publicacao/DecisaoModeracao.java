@@ -10,7 +10,7 @@ import dev.sauloaraujo.d5.framework.dominio.IObjetoValor;
 import school.cesar.bilhetepass.dominio.comunidade.denuncia.DenunciaIdentificador;
 
 /**
- * Decisão de moderação sobre uma publicação. Comentários, perguntas e respostas
+ * Decisão de moderação sobre uma publicação. Perguntas e respostas
  * são moderados a partir de uma denúncia; avaliações não podem ser denunciadas e
  * são ocultadas ou restauradas diretamente pela equipe do evento, sem denúncia.
  */

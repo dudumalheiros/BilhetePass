@@ -113,7 +113,7 @@ export const resolverHistorico: ResolveFn<DetalheDenuncia> = (r) => {
 };
 interface Participacao {
   organizador: boolean;
-  /** O término do evento já passou: não aceita perguntas nem comentários novos. */
+  /** O término do evento já passou: não aceita perguntas novas. */
   encerrado: boolean;
   equipe: boolean;
   compareceu: boolean;

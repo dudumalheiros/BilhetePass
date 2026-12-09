@@ -33,7 +33,7 @@ Base `/comunidade/publicacao`. GET `pesquisa?evento=E1&indicePagina=0&tamanhoPag
 
 | POST | Exemplo |
 |---|---|
-| `evento/E1/perguntar`, `evento/E1/comentar`, `1/editar` | `{"texto":"Qual é o horário de abertura?"}` |
+| `evento/E1/perguntar`, `1/editar` | `{"texto":"Qual é o horário de abertura?"}` |
 | `1/responder` | `{"texto":"Às 19h","oficial":true}` |
 | `evento/E1/avaliar`, `1/revisar-avaliacao` | `{"nota":5,"comentario":"Ótima apresentação"}` |
 

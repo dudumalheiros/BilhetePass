@@ -59,12 +59,6 @@ public class PublicacaoControlador extends AgregadoControladorAbstrato<Publicaca
 		return servico.perguntar(evento, r.texto()).getIdentificador().orElseThrow();
 	}
 
-	@PostMapping("evento/{evento}/comentar")
-	public PublicacaoIdentificador comentar(@PathVariable EventoIdentificador evento, @RequestBody Mensagem r) {
-		consultas.exigirEventoDisponivel(evento.toString());
-		return servico.comentar(evento, r.texto()).getIdentificador().orElseThrow();
-	}
-
 	@PostMapping("evento/{evento}/avaliar")
 	public PublicacaoIdentificador avaliar(@PathVariable EventoIdentificador evento, @RequestBody Avaliacao r) {
 		consultas.exigirEventoDisponivel(evento.toString());

@@ -15,7 +15,7 @@ import school.cesar.bilhetepass.dominio.eventos.evento.EventoIdentificador;
 public record Publicacao(Optional<PublicacaoIdentificador> identificador, EventoIdentificador evento, String autor,
 		Tipo tipo, String texto, Optional<PublicacaoIdentificador> respostaA, Optional<Integer> nota,
 		boolean oficial, boolean presencaRevertida, List<DecisaoModeracao> historico, boolean apagada) implements IAgregado<PublicacaoIdentificador> {
-	public enum Tipo { PERGUNTA, COMENTARIO, RESPOSTA, AVALIACAO }
+	public enum Tipo { PERGUNTA, RESPOSTA, AVALIACAO }
 
 	public Publicacao(Optional<PublicacaoIdentificador> identificador, EventoIdentificador evento, String autor,
 			Tipo tipo, String texto, Optional<PublicacaoIdentificador> respostaA, Optional<Integer> nota,

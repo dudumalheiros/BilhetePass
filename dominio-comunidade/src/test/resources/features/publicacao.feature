@@ -74,15 +74,15 @@ Funcionalidade: Participar da comunidade do evento e moderar publicações
 
   @RN005
   Cenário: Receber denúncia sem ocultar automaticamente
-    Dado que há um comentário público de Ana no Jazz
-    Quando Bruno denuncia o comentário pelo motivo conteúdo ofensivo
-    Então a denúncia identifica o comentário e o motivo, fica disponível para análise e o comentário continua visível
+    Dado que há uma pergunta pública de Ana no Jazz
+    Quando Bruno denuncia a pergunta pelo motivo conteúdo ofensivo
+    Então a denúncia identifica a pergunta e o motivo, fica disponível para análise e a pergunta continua visível
 
   @RN006
   Cenário: Ocultar preservando o histórico
-    Dado que Lia é moderadora do Jazz e há uma denúncia sobre um comentário público do evento
-    Quando Lia oculta o comentário pelo motivo ofensa pessoal
-    Então o comentário sai da consulta pública e o histórico preserva o conteúdo, a ação, Lia e o motivo
+    Dado que Lia é moderadora do Jazz e há uma denúncia sobre uma pergunta pública do evento
+    Quando Lia oculta a pergunta pelo motivo ofensa pessoal
+    Então a pergunta sai da consulta pública e o histórico preserva o conteúdo, a ação, Lia e o motivo
 
   @RN005
   Cenário: Avaliações não podem ser denunciadas
@@ -134,6 +134,6 @@ Funcionalidade: Participar da comunidade do evento e moderar publicações
     Dado que Ana publicou uma pergunta visível no Jazz
     Então Ana pode apagar sua pergunta e não pode responder ou denunciá-la
 
-  Cenário: Recusar perguntas e comentários depois do término do evento
+  Cenário: Recusar perguntas depois do término do evento
     Dado que o Jazz já terminou
-    Então Ana não consegue perguntar nem comentar no Jazz
+    Então Ana não consegue perguntar no Jazz

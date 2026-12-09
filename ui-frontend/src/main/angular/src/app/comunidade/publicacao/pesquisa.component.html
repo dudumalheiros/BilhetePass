@@ -29,27 +29,22 @@
       @if (auth.autenticado() && dados().evento && !dados().permissoes.organizador) {
         @if (dados().permissoes.encerrado) {
           <section class="bp-card">
-            <h2>Publicar no evento</h2>
-            <p>Este evento já terminou: não é possível enviar novas perguntas ou comentários.</p>
+            <h2>Fazer uma pergunta</h2>
+            <p>Este evento já terminou: não é possível enviar novas perguntas.</p>
           </section>
         } @else {
         <section class="bp-card">
-          <h2>Publicar no evento</h2>
+          <h2>Fazer uma pergunta</h2>
           <form #post="ngForm" (ngSubmit)="publicar()">
             <label
-              >Tipo de publicação<select class="bp-entrada" name="tipo" [(ngModel)]="tipo" required>
-                <option value="perguntar">Pergunta</option>
-                <option value="comentar">Comentário</option>
-              </select></label
-            ><label
-              >Texto<textarea
+              >Pergunta<textarea
                 name="texto"
                 class="bp-entrada"
                 required
                 [(ngModel)]="texto"
               ></textarea></label
             ><button class="bp-btn bp-btn-primario" [disabled]="post.invalid || ocupado()">
-              Publicar
+              Enviar pergunta
             </button>
           </form>
         </section>
