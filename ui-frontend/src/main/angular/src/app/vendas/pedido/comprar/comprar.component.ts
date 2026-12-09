@@ -104,6 +104,7 @@ export class ComprarComponent {
   }
 
   protected entrarNaFila(lote: LoteDisponivel) {
+    this.servicoNotificacao.limparTodas();
     this.servicoFila.entrar(lote.identificador).subscribe(() => {
       this.servicoNotificacao.publicar('sucesso', `Você entrou na fila de espera do lote ${lote.nome}.`);
       this.roteador.navigate(['/vendas/fila-espera/pesquisa']);

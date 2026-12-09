@@ -192,6 +192,7 @@ BoundedContext vendas implements vendas {
 				@FilaEspera ofertarVaga(@LoteIdentificador lote);
 				@Pedido aceitarOferta(@FilaEsperaIdentificador identificador);
 				@FilaEspera recusarOferta(@FilaEsperaIdentificador identificador);
+				@FilaEspera sairDaFila(@FilaEsperaIdentificador identificador);
 				@FilaEspera expirarOferta(@FilaEsperaIdentificador identificador);
 			}
 		}

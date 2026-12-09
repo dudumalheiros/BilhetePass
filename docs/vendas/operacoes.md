@@ -41,6 +41,7 @@ Titular: nos ambientes de demonstração o e-mail do usuário é derivado do log
 | `GET {id}/posicao` | Posição atual na fila | dono da entrada |
 | `POST {id}/aceitar` | Aceita a oferta e devolve o `identificador` do pedido reservado | dono da entrada |
 | `POST {id}/recusar` | Recusa a oferta e passa a vaga adiante | dono da entrada |
+| `POST {id}/sair` | Sai da fila, aguardando ou com oferta pendente; se havia oferta, a vaga passa ao próximo | dono da entrada |
 | `GET pesquisa` | Lista paginada (filtros `comprador`, `lote`, `situacao`) | dono vê só as próprias; administrador vê todas |
 
 ## Operações do sistema

@@ -32,6 +32,10 @@ export class ServicoFilaEspera {
     return this.http.post<{ identificador: string }>(`${CAMINHO}/${identificador}/aceitar`, {});
   }
 
+  sair(identificador: string): Observable<void> {
+    return this.http.post<void>(`${CAMINHO}/${identificador}/sair`, {});
+  }
+
   recusar(identificador: string): Observable<void> {
     return this.http.post<void>(`${CAMINHO}/${identificador}/recusar`, {});
   }
