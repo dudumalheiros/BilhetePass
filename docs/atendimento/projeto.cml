@@ -171,5 +171,31 @@ BoundedContext atendimento implements atendimento {
 				void recusar(@AutorizacaoIdentificador identificador, String motivo);
 			}
 		}
+
+		Aggregate ModeloDeResposta {
+			Entity ModeloDeResposta {
+				aggregateRoot
+
+				-ModeloDeRespostaIdentificador identificador key
+				String titulo
+				-TipoChamado tipo
+				String texto
+				boolean ativo
+
+				Repository ModeloDeRespostaRepository {
+					@ModeloDeResposta incluir(@ModeloDeResposta agregado);
+					boolean existePorIdentificador(@ModeloDeRespostaIdentificador identificador);
+					@ModeloDeResposta buscarPorIdentificador(@ModeloDeRespostaIdentificador identificador);
+					boolean existePorTitulo(String titulo, @ModeloDeRespostaIdentificador identificadorIgnorado);
+					void alterar(@ModeloDeResposta agregado);
+					void excluir(@ModeloDeRespostaIdentificador identificador);
+				}
+			}
+
+			// artificial
+			ValueObject ModeloDeRespostaIdentificador {
+				String valor
+			}
+		}
 	}
 }

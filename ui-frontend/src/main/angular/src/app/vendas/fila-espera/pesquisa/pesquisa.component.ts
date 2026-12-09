@@ -52,6 +52,16 @@ export class PesquisaComponent {
     });
   }
 
+  protected sair(entrada: FilaEsperaProjecao) {
+    this.servico.sair(entrada.identificador).subscribe({
+      next: () => {
+        this.servicoNotificacao.publicar('sucesso', 'Você saiu da fila de espera.');
+        this.recarregar();
+      },
+      error: () => this.recarregar(),
+    });
+  }
+
   private recarregar() {
     this.servico.pesquisa({}).subscribe(recurso => this.aplicar(recurso));
   }

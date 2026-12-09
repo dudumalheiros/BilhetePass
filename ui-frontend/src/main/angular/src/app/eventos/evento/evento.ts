@@ -23,6 +23,8 @@ export interface Lote {
   quantidade: number;
   preco: Dinheiro;
   vigencia: Periodo;
+  codigoTipo: string;
+  encerrado: boolean;
 }
 
 export interface Cupom {
@@ -44,6 +46,14 @@ export interface Evento {
   situacao: SituacaoEvento;
   lotes: Lote[];
   cupons: Cupom[];
+  tipos: TipoIngresso[];
+  cotaCortesias: number;
+  cortesiasEmitidas: number;
+}
+
+export interface TipoIngresso {
+  codigo: string;
+  nome: string;
 }
 
 export interface EventoAutorizacoes {
@@ -137,6 +147,9 @@ export function eventoVazio(): Evento {
     situacao: 'RASCUNHO',
     lotes: [],
     cupons: [],
+    tipos: [{ codigo: 'GERAL', nome: 'GERAL' }],
+    cotaCortesias: 0,
+    cortesiasEmitidas: 0,
   };
 }
 
@@ -147,6 +160,8 @@ export function loteVazio(): Lote {
     quantidade: 0,
     preco: { valor: 0 },
     vigencia: { inicio: '', fim: '' },
+    codigoTipo: 'GERAL',
+    encerrado: false,
   };
 }
 

@@ -226,5 +226,41 @@ BoundedContext eventos implements eventos {
 				void cancelarReservasPendentesDoEvento(@EventoIdentificador evento);
 			}
 		}
+
+		Aggregate Patrocinador {
+			Entity Patrocinador {
+				aggregateRoot
+
+				-PatrocinadorIdentificador identificador key
+				String razaoSocial
+				String nomeFantasia
+				-Cnpj cnpj
+				-CotaPatrocinio cota
+				String site nullable
+				boolean ativo
+
+				Repository PatrocinadorRepository {
+					@Patrocinador incluir(@Patrocinador agregado);
+					boolean existePorIdentificador(@PatrocinadorIdentificador identificador);
+					@Patrocinador buscarPorIdentificador(@PatrocinadorIdentificador identificador);
+					boolean existePorCnpj(@Cnpj cnpj, @PatrocinadorIdentificador identificadorIgnorado);
+					void alterar(@Patrocinador agregado);
+					void excluir(@PatrocinadorIdentificador identificador);
+				}
+			}
+
+			// artificial
+			ValueObject PatrocinadorIdentificador {
+				String valor
+			}
+
+			ValueObject Cnpj {
+				String valor
+			}
+
+			enum CotaPatrocinio {
+				OURO, PRATA, BRONZE
+			}
+		}
 	}
 }

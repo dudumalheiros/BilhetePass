@@ -58,7 +58,7 @@
       } @else {
       @if (acao() === null) {
       <div class="bp-acoes">
-        <button class="bp-btn" type="button" (click)="escolher('corrigir')">Corrigir titular</button>
+        <button class="bp-btn" type="button" (click)="escolher('corrigir')">Corrigir nome do titular</button>
         @if (ingresso().transferivel) {
         <button class="bp-btn bp-btn-primario" type="button" (click)="escolher('transferir')">
           Transferir ingresso
@@ -79,22 +79,27 @@
 
       @if (acao() === 'corrigir' || acao() === 'transferir') {
       <div class="bp-bloco">
-        <p class="bp-rotulo">{{ acao() === 'corrigir' ? 'Corrigir titular' : 'Novo titular' }}</p>
+        <p class="bp-rotulo">{{ acao() === 'corrigir' ? 'Corrigir nome do titular' : 'Novo titular' }}</p>
         <div class="bp-campo">
           <label class="bp-campo-rotulo" for="nome">Nome completo</label>
           <input id="nome" class="bp-entrada" name="nome" maxlength="100" [ngModel]="nome()"
             (ngModelChange)="nome.set($event)" />
         </div>
+        @if (acao() === 'transferir') {
         <div class="bp-campo">
           <label class="bp-campo-rotulo" for="contato">E-mail</label>
           <input id="contato" class="bp-entrada" type="email" name="contato" [ngModel]="contato()"
             (ngModelChange)="contato.set($event)" />
         </div>
-        @if (acao() === 'transferir') {
         <p class="bp-ajuda">O código atual será substituído e deixará de valer na portaria.</p>
+        } @else {
+        <p class="bp-ajuda">
+          Use para corrigir um erro de digitação. O e-mail e o código continuam os mesmos. Para passar o ingresso a
+          outra pessoa, use "Transferir ingresso".
+        </p>
         }
         <div class="bp-acoes">
-          <button class="bp-btn bp-btn-primario" type="button" [disabled]="!nome() || !contato()"
+          <button class="bp-btn bp-btn-primario" type="button" [disabled]="!nome() || (acao() === 'transferir' && !contato())"
             (click)="acao() === 'corrigir' ? confirmarCorrecao() : confirmarTransferencia()">Confirmar</button>
           <button class="bp-link" type="button" (click)="escolher(null)">Voltar</button>
         </div>

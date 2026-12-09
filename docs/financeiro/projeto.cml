@@ -54,12 +54,12 @@ BoundedContext financeiro implements financeiro {
 			Service IEventoFinanceiroConsulta {
 				boolean integraEquipe(String usuario, String evento);
 				boolean integraAlgumaEquipe(String usuario);
-				-Dinheiro arrecadacao(String evento);
+				@Dinheiro arrecadacao(String evento);
 			}
 
 			// Sistema financeiro externo, simulado no projeto.
 			Service IGatewayRepasse {
-				String transferir(String chavePix, -Dinheiro valor);
+				String transferir(String chavePix, @Dinheiro valor);
 			}
 		}
 	}

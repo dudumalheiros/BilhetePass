@@ -42,6 +42,9 @@ completas. A dificuldade é uma estimativa a confirmar com o professor.
 | 8 | Comunicação | comunicacao (F001) | A definir | Implementada, aguardando validação |
 | 9 | Repasse financeiro | financeiro (F001) | A definir | Implementada, aguardando validação |
 | 10 | Locação de espaços | espacos (F001) | A definir | Implementada, aguardando validação |
+| 11 | Gestão da programação do evento | eventos (F003) | A definir | Implementada, aguardando validação |
+| 12 | Modelos de resposta (baixa) | atendimento (F003) | Eduardo Malheiros | Concluída |
+| 13 | Patrocinadores (baixa) | eventos (F004) | Eduardo Malheiros | Concluída |
 
 O escopo de cada funcionalidade e as pendências estão em [`docs/funcionalidades.md`](docs/funcionalidades.md).
 
@@ -57,7 +60,7 @@ Os exemplos das operações estão em [Oferta, categoria especial e comunidade](
 
 | Integrante | E-mail | Funcionalidades |
 |---|---|---|
-| Eduardo Malheiros | emlj@cesar.school | 1 e 2 (eventos e atendimento) |
+| Eduardo Malheiros | emlj@cesar.school | 1 e 2 (eventos e atendimento); 12 e 13 de baixa, complementares |
 | Caio Fonseca | cmaf@cesar.school | 3 e 4 (vendas) |
 | Lucas Souto | *(falta)* | *a definir (5 a 8)* |
 | George Filho | gdpf@cesar.school | *a definir (5 a 8)* |

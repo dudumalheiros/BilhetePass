@@ -30,7 +30,7 @@ Funcionalidade: Gerenciar o ingresso emitido
   # RN002 - Ingresso válido enquanto emitido e não utilizado
   Cenário: Um ingresso cancelado não pode mais ser alterado
     Dado que o ingresso 1 foi cancelado
-    Quando eu tento corrigir o titular do ingresso 1 para "Lucas Souza" com o e-mail "lucas@exemplo.com"
+    Quando eu tento corrigir o nome do titular do ingresso 1 para "Lucas Souza"
     Então a operação é rejeitada informando que o ingresso 1 não está válido
 
   Cenário: Um ingresso utilizado não pode ser cancelado
@@ -48,20 +48,20 @@ Funcionalidade: Gerenciar o ingresso emitido
     Quando eu tento cancelar o ingresso 1
     Então a operação é rejeitada informando que o pedido não está aprovado
 
-  # RN003 - Correção do titular preserva o código de validação
-  Cenário: Corrigir o titular mantém o código de validação
-    Quando eu corrijo o titular do ingresso 1 para "Lucas Souza" com o e-mail "lucas.souza@exemplo.com"
-    Então o titular do ingresso 1 é "Lucas Souza" com o e-mail "lucas.souza@exemplo.com"
+  # RN003 - Correção do nome do titular preserva o e-mail e o código de validação
+  Cenário: Corrigir o nome do titular mantém o e-mail e o código de validação
+    Quando eu corrijo o nome do titular do ingresso 1 para "Lucas Souza"
+    Então o titular do ingresso 1 é "Lucas Souza" com o e-mail "lucas@exemplo.com"
     E o código de validação do ingresso 1 não mudou
 
-  Cenário: A correção do titular é recusada depois do início do evento
+  Cenário: A correção do nome é recusada depois do início do evento
     Dado que são 20:30
-    Quando eu tento corrigir o titular do ingresso 1 para "Lucas Souza" com o e-mail "lucas.souza@exemplo.com"
+    Quando eu tento corrigir o nome do titular do ingresso 1 para "Lucas Souza"
     Então a operação é rejeitada informando que o evento já começou
 
-  Cenário: Só o comprador corrige o titular
+  Cenário: Só o comprador corrige o nome do titular
     Dado que sou o usuário "ana" com o e-mail "ana@exemplo.com"
-    Quando eu tento corrigir o titular do ingresso 2 para "Ana Lima" com o e-mail "ana@exemplo.com"
+    Quando eu tento corrigir o nome do titular do ingresso 2 para "Ana Lima"
     Então a ação é rejeitada por falta de autorização
 
   # RN004 - Transferência troca o titular e substitui o código

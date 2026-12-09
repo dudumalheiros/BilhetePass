@@ -112,3 +112,13 @@ Table ATR_APRESENTACAO {
 Ref: GRA_GRADE.EVE_ID > EVE_EVENTO.EVE_ID
 Ref: PAL_PALCO.(EVE_ID, GRA_TIPO) > GRA_GRADE.(EVE_ID, GRA_TIPO)
 Ref: ATR_APRESENTACAO.(EVE_ID, GRA_TIPO, PAL_NOME) > PAL_PALCO.(EVE_ID, GRA_TIPO, PAL_NOME)
+
+Table PAT_PATROCINADOR {
+  PAT_ID bigint [pk, increment]
+  PAT_RAZAO_SOCIAL varchar(150) [not null]
+  PAT_NOME_FANTASIA varchar(100) [not null]
+  PAT_CNPJ char(14) [not null, unique]
+  PAT_COTA varchar(10) [not null, note: 'OURO, PRATA ou BRONZE']
+  PAT_SITE varchar(200) [null]
+  PAT_ATIVO boolean [not null]
+}

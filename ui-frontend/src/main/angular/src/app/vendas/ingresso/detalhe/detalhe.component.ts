@@ -56,8 +56,8 @@ export class DetalheComponent {
 
   protected confirmarCorrecao() {
     this.executar(
-      this.servico.corrigirTitular(this.pedido, this.numero, this.nome(), this.contato()),
-      'Titular corrigido. O código de validação foi mantido.',
+      this.servico.corrigirNomeDoTitular(this.pedido, this.numero, this.nome()),
+      'Nome do titular corrigido. O e-mail e o código de validação foram mantidos.',
     );
   }
 

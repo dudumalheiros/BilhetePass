@@ -32,8 +32,13 @@ public class ComunicadoStepDefinitions {
 	private Comunicado enviado;
 	private ComunicadoIdentificador alvo;
 	private Throwable falha;
+	private boolean configurado;
 
 	private void configurar() {
+		if (configurado) {
+			return;
+		}
+		configurado = true;
 		when(seguranca.getUsuario()).thenAnswer(i -> usuario);
 		when(equipe.integraEquipe(anyString(), anyString())).thenAnswer(i -> i.getArgument(0).equals("Lia"));
 		when(equipe.integraAlgumaEquipe(anyString())).thenAnswer(i -> i.getArgument(0).equals("Lia"));

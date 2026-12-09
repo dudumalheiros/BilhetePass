@@ -6,6 +6,8 @@ import school.cesar.bilhetepass.dominio.comunidade.denuncia.DenunciaServico;
 import school.cesar.bilhetepass.dominio.comunicacao.comunicado.ComunicadoServico;
 import school.cesar.bilhetepass.dominio.espacos.locacao.LocacaoServico;
 import school.cesar.bilhetepass.dominio.financeiro.repasse.RepasseServico;
+import school.cesar.bilhetepass.dominio.atendimento.modeloderesposta.ModeloDeRespostaServico;
+import school.cesar.bilhetepass.dominio.eventos.patrocinador.PatrocinadorServico;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -30,6 +32,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final ComunicadoServico comunicado;
 	private final RepasseServico repasse;
 	private final LocacaoServico locacao;
+	private final ModeloDeRespostaServico modeloDeResposta;
+	private final PatrocinadorServico patrocinador;
 	private final EventoServico eventoServico;
 	private final ChamadoServico chamadoServico;
 	private final PedidoServico pedidoServico;
@@ -42,7 +46,9 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			DenunciaServico denuncia,
 			ComunicadoServico comunicado,
 			RepasseServico repasse,
-			LocacaoServico locacao) {
+			LocacaoServico locacao,
+			ModeloDeRespostaServico modeloDeResposta,
+			PatrocinadorServico patrocinador) {
 		super(segurancaServico);
 
 		this.autorizacaoDeCategoriaEspecial = Objects.requireNonNull(autorizacaoDeCategoriaEspecial);
@@ -51,6 +57,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.comunicado = Objects.requireNonNull(comunicado);
 		this.repasse = Objects.requireNonNull(repasse);
 		this.locacao = Objects.requireNonNull(locacao);
+		this.modeloDeResposta = Objects.requireNonNull(modeloDeResposta);
+		this.patrocinador = Objects.requireNonNull(patrocinador);
 		this.eventoServico = Objects.requireNonNull(eventoServico);
 		this.chamadoServico = Objects.requireNonNull(chamadoServico);
 		this.pedidoServico = Objects.requireNonNull(pedidoServico);
@@ -71,6 +79,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 				denuncia.criarAutorizacoes(Optional.empty()),
 				comunicado.criarAutorizacoes(Optional.empty()),
 				repasse.criarAutorizacoes(Optional.empty()),
-				locacao.criarAutorizacoes(Optional.empty()));
+				locacao.criarAutorizacoes(Optional.empty()),
+				modeloDeResposta.criarAutorizacoes(Optional.empty()),
+				patrocinador.criarAutorizacoes(Optional.empty()));
 	}
 }

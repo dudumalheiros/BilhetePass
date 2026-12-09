@@ -159,14 +159,14 @@ public class IngressoStepDefinitions {
 
 	// ---- Correção, transferência e cancelamento
 
-	@Quando("eu corrijo o titular do ingresso {int} para {string} com o e-mail {string}")
-	public void corrijo(int numero, String nome, String email) {
-		mundo().pedidoServico.corrigirTitular(pedidoId(), numero, new Titular(nome, new Email(email)));
+	@Quando("eu corrijo o nome do titular do ingresso {int} para {string}")
+	public void corrijo(int numero, String nome) {
+		mundo().pedidoServico.corrigirNomeDoTitular(pedidoId(), numero, nome);
 	}
 
-	@Quando("eu tento corrigir o titular do ingresso {int} para {string} com o e-mail {string}")
-	public void tentoCorrigir(int numero, String nome, String email) {
-		mundo().tentar(() -> corrijo(numero, nome, email));
+	@Quando("eu tento corrigir o nome do titular do ingresso {int} para {string}")
+	public void tentoCorrigir(int numero, String nome) {
+		mundo().tentar(() -> corrijo(numero, nome));
 	}
 
 	@Quando("eu transfiro o ingresso {int} para {string} com o e-mail {string}")

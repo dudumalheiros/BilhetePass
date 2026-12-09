@@ -13,7 +13,7 @@
   @if (servicoAutenticacao.autenticado()) {
   <div class="d-flex align-items-center gap-4">
     <nav class="d-flex gap-4">
-      @if (servicoAutenticacao.autorizacoesDe('evento')?.buscar) {
+      @if (podeGerenciarEventos()) {
       <a class="bp-link" routerLink="/eventos/evento/pesquisa" routerLinkActive="text-decoration-underline">Eventos</a>
       }
       @if (servicoAutenticacao.autorizacoesDe('pedido')?.buscar) {
@@ -38,7 +38,7 @@
       @if (servicoAutenticacao.autorizacoesDe('publicacao')?.buscar) {
       <a class="bp-link" routerLink="/comunidade/publicacao/pesquisa">Comunidade</a>
       }
-      @if (servicoAutenticacao.autorizacoesDe('denuncia')?.buscar) {
+      @if (servicoAutenticacao.autorizacoesDe('denuncia')?.buscar && podeGerenciarEventos()) {
       <a class="bp-link" routerLink="/comunidade/denuncia/pesquisa">Moderação</a>
       }
     </nav>

@@ -22,8 +22,8 @@ export class ServicoIngresso {
     return this.http.get<IngressoRecurso>(`${CAMINHO}/${pedido}/ingressos/${ingresso}`);
   }
 
-  corrigirTitular(pedido: string, ingresso: number, nome: string, contato: string): Observable<void> {
-    return this.http.post<void>(`${CAMINHO}/${pedido}/ingressos/${ingresso}/corrigir-titular`, { nome, contato });
+  corrigirNomeDoTitular(pedido: string, ingresso: number, nome: string): Observable<void> {
+    return this.http.post<void>(`${CAMINHO}/${pedido}/ingressos/${ingresso}/corrigir-titular`, { nome });
   }
 
   transferir(pedido: string, ingresso: number, nome: string, contato: string): Observable<void> {

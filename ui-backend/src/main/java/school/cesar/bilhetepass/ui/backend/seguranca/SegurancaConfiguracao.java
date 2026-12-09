@@ -32,7 +32,10 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 		var usuario = User.withUsername("u").password(codificadorSenha.encode("u"))
 				.authorities(Autorizacao.USUARIO.name()).build();
 
-		return java.util.List.of(administrador, usuario);
+		var outroUsuario = User.withUsername("m").password(codificadorSenha.encode("m"))
+				.authorities(Autorizacao.USUARIO.name()).build();
+
+		return java.util.List.of(administrador, usuario, outroUsuario);
 	}
 
 	@Bean

@@ -24,7 +24,7 @@ BoundedContext espacos implements espacos {
 				String protocolo nullable
 				-Dinheiro reembolso
 
-				def void pagar(-FormaPagamento forma, String protocolo);
+				def void pagar(@FormaPagamento forma, String protocolo);
 				def void cancelar();
 
 				Repository LocacaoRepository {
@@ -49,7 +49,7 @@ BoundedContext espacos implements espacos {
 
 			Service LocacaoServico {
 				@Locacao solicitar(String espaco, String finalidade, int publico, DateTime inicio, DateTime fim);
-				void pagar(@LocacaoIdentificador identificador, -FormaPagamento forma);
+				void pagar(@LocacaoIdentificador identificador, @FormaPagamento forma);
 				void cancelar(@LocacaoIdentificador identificador);
 			}
 
@@ -60,7 +60,7 @@ BoundedContext espacos implements espacos {
 
 			// Meio de pagamento externo, simulado no projeto.
 			Service IGatewayPagamento {
-				String cobrar(-FormaPagamento forma, -Dinheiro valor);
+				String cobrar(@FormaPagamento forma, @Dinheiro valor);
 			}
 		}
 	}

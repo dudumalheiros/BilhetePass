@@ -153,11 +153,11 @@ public class PedidoControlador extends
 
 	@PostMapping("{identificador}/ingressos/{ingresso}/corrigir-titular")
 	public void corrigirTitular(@PathVariable PedidoIdentificador identificador, @PathVariable int ingresso,
-			@RequestBody NovoTitularRecurso recurso) {
+			@RequestBody NomeTitularRecurso recurso) {
 		Objects.requireNonNull(identificador);
 		Objects.requireNonNull(recurso);
 
-		servico.corrigirTitular(identificador, ingresso, new Titular(recurso.nome(), new Email(recurso.contato())));
+		servico.corrigirNomeDoTitular(identificador, ingresso, recurso.nome());
 	}
 
 	@PostMapping("{identificador}/ingressos/{ingresso}/transferir")

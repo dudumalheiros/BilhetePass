@@ -147,3 +147,12 @@ Corpo:
 ```
 
 Responde 200 sem conteúdo. Recusa com 409 quando o chamado já foi decidido.
+
+## F003 - Modelos de resposta
+
+A funcionalidade usa apenas as operações padrão que o framework D5 fornece para todo agregado,
+sob o caminho `/backend/atendimento/modelo-de-resposta`: `pesquisa`, `{identificador}/alteracao`, `incluir`,
+`{identificador}/alterar` e `{identificador}/excluir`. A desativação e a reativação são
+alterações do indicador `ativo`. As regras de negócio recusam a operação com a mensagem
+correspondente: 422 para dados inválidos e 409 para conflitos, como duplicidade ou alteração de
+um registro inativo.

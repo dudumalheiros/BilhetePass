@@ -1,0 +1,80 @@
+<div class="bp-pagina">
+  <h1 class="bp-titulo">Patrocinadores</h1>
+  <p class="bp-subtitulo">Empresas que apoiam a plataforma &bull; cotas ouro, prata e bronze.</p>
+
+  <div class="bp-card" style="margin-top: 2.5rem">
+    <form class="bp-filtros" (ngSubmit)="pesquisar()">
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-nome">Nome</label>
+        <input id="filtro-nome" class="bp-entrada" name="nome" placeholder="Nome fantasia ou razão social"
+          [ngModel]="nome()" (ngModelChange)="nome.set($event)" />
+      </div>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-cota">Cota</label>
+        <select id="filtro-cota" class="bp-entrada" name="cota" [ngModel]="cota()" (ngModelChange)="cota.set($event)">
+          <option value="">Todas</option>
+          @for (c of cotas; track c) {
+          <option [value]="c">{{ rotulosCota[c] }}</option>
+          }
+        </select>
+      </div>
+      <div class="bp-campo">
+        <label class="bp-campo-rotulo" for="filtro-ativo">Situação</label>
+        <select id="filtro-ativo" class="bp-entrada" name="ativo" [ngModel]="ativo()" (ngModelChange)="ativo.set($event)">
+          <option value="">Todas</option>
+          <option value="true">Ativo</option>
+          <option value="false">Inativo</option>
+        </select>
+      </div>
+      <button class="bp-btn bp-btn-linha" type="submit">Pesquisar</button>
+      <a class="bp-btn bp-btn-primario bp-btn-linha" routerLink="/eventos/patrocinador/inclusao">Novo patrocinador</a>
+    </form>
+
+    <p class="bp-contagem">{{ total() }} patrocinador(es)</p>
+
+    <table class="bp-tabela">
+      <thead>
+        <tr>
+          <th>Patrocinador</th>
+          <th>CNPJ</th>
+          <th>Cota</th>
+          <th>Situação</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (projecao of projecoes(); track projecao.identificador) {
+        <tr>
+          <td>
+            <div class="bp-tabela-nome">{{ projecao.nomeFantasia }}</div>
+            <div class="bp-ajuda">{{ projecao.razaoSocial }}</div>
+            @if (projecao.site) {
+            <a class="bp-link" [href]="projecao.site" target="_blank" rel="noopener">{{ projecao.site }}</a>
+            }
+          </td>
+          <td>{{ formatarCnpj(projecao.cnpj) }}</td>
+          <td><span [class]="'bp-selo ' + classeCota(projecao.cota)">{{ rotulosCota[projecao.cota] }}</span></td>
+          <td>
+            <span [class]="'bp-selo ' + (projecao.ativo ? 'bp-selo-verde' : 'bp-selo-neutro')">
+              {{ projecao.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
+          <td>
+            <div class="bp-acoes-linha">
+              <a class="bp-link" [routerLink]="['/eventos/patrocinador', projecao.identificador, 'alteracao']">Editar</a>
+              <button class="bp-link" type="button" (click)="alternarSituacao(projecao)">
+                {{ projecao.ativo ? 'Desativar' : 'Reativar' }}
+              </button>
+              <button class="bp-link" type="button" (click)="excluir(projecao)">Excluir</button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td class="bp-vazio" colspan="5">Nenhum patrocinador.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

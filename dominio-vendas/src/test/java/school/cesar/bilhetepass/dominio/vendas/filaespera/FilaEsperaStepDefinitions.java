@@ -230,4 +230,36 @@ public final class FilaEsperaStepDefinitions {
 		assertFalse(minhaEntrada().isAtiva());
 		assertFalse(mundo().papeis.contains(Autorizacao.ADMINISTRADOR.name()));
 	}
+
+	@Quando("eu saio da fila de espera")
+	public void euSaioDaFila() {
+		mundo().tentar(this::sair);
+		assertNull(mundo().excecao, () -> String.valueOf(mundo().excecao));
+	}
+
+	@Dado("que saí da fila de espera")
+	public void saiDaFila() {
+		sair();
+	}
+
+	@Quando("eu tento sair da fila de espera")
+	public void euTentoSairDaFila() {
+		mundo().tentar(this::sair);
+	}
+
+	@Entao("o comprador {string} passa a ocupar a posição {int} da fila")
+	public void compradorOcupaPosicao(String comprador, int posicao) {
+		var identificador = entrada(comprador).getIdentificador().orElseThrow();
+		var atual = mundo().como(comprador, () -> mundo().filaServico.posicao(identificador));
+		assertEquals(posicao, atual);
+	}
+
+	@Entao("a saída é rejeitada porque a entrada não está ativa")
+	public void saidaRejeitada() {
+		rejeitada(IllegalStateException.class, FilaEspera.NAO_ATIVA);
+	}
+
+	private void sair() {
+		mundo().filaServico.sairDaFila(minhaEntrada().getIdentificador().orElseThrow());
+	}
 }

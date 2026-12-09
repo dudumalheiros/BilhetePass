@@ -252,12 +252,12 @@ public final class PedidoServico extends AgregadoServicoAbstrato<PedidoIdentific
 		return encontrado;
 	}
 
-	public Pedido corrigirTitular(PedidoIdentificador identificador, int ingresso, Titular titular) {
+	public Pedido corrigirNomeDoTitular(PedidoIdentificador identificador, int ingresso, String nome) {
 		Objects.requireNonNull(identificador);
-		Objects.requireNonNull(titular);
+		Objects.requireNonNull(nome);
 
 		return executar(identificador, PedidoAutorizacoes::getCorrigirTitular,
-				pedido -> pedido.corrigirTitular(ingresso, titular, periodoDe(pedido), relogio.instant()));
+				pedido -> pedido.corrigirNomeDoTitular(ingresso, nome, periodoDe(pedido), relogio.instant()));
 	}
 
 	public Pedido transferirIngresso(PedidoIdentificador identificador, int ingresso, Titular novoTitular) {

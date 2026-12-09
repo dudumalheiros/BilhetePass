@@ -36,6 +36,11 @@
             <div class="bp-acoes-linha">
               <button class="bp-link" type="button" (click)="aceitar(entrada)">Aceitar oferta</button>
               <button class="bp-link" type="button" (click)="recusar(entrada)">Recusar</button>
+              <button class="bp-link" type="button" (click)="sair(entrada)">Sair da fila</button>
+            </div>
+            } @else if (entrada.situacao === 'AGUARDANDO') {
+            <div class="bp-acoes-linha">
+              <button class="bp-link" type="button" (click)="sair(entrada)">Sair da fila</button>
             </div>
             }
           </td>

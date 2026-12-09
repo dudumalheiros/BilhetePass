@@ -77,10 +77,16 @@ public class EventoControlador extends
 		org.apache.commons.lang3.Validate.isTrue(recebido.getIdentificador().orElseThrow().equals(identificador),
 				"O identificador do caminho difere do identificador do evento");
 		var atual = servico.buscar(identificador);
+		var rascunho = atual.getSituacao() == SituacaoEvento.RASCUNHO;
+		var lotes = rascunho ? recebido.getLotes() : atual.getLotes();
+		var tipos = new java.util.ArrayList<>(atual.getTipos());
+		lotes.stream().map(Lote::getCodigoTipo).distinct()
+				.filter(codigo -> tipos.stream().noneMatch(tipo -> tipo.codigo().equals(codigo)))
+				.forEach(codigo -> tipos.add(new TipoIngresso(codigo, codigo)));
 		var metadados = Evento.reconstituir(identificador, recebido.getNome(), recebido.getDescricao(),
 				recebido.getCategoria(), recebido.getClassificacaoEtaria(), recebido.getLocal(),
 				recebido.getInicio(), recebido.getTermino(), java.util.Optional.of(recebido.getSituacao()),
-				java.util.Optional.of(atual.getLotes()), java.util.Optional.of(atual.getCupons()), atual.getTipos(),
+				java.util.Optional.of(lotes), java.util.Optional.of(atual.getCupons()), tipos,
 				atual.getCotaCortesias(), atual.getCortesiasEmitidas());
 		super.alterar(identificador, metadados);
 	}

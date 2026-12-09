@@ -8,8 +8,8 @@ insert into EVE_EVENTO (EVE_ID, EVE_NM, EVE_DESCRICAO, EVE_CATEGORIA, EVE_CLASSI
   ('E2', 'Samba na Praia', 'Roda de samba ao ar livre', 'SHOW', 'LIVRE', 'L2', '2027-04-20T18:00:00', '2027-04-20T23:00:00', 'RASCUNHO');
 
 insert into LOT_LOTE (LOT_ID, LOT_NM, LOT_QT, LOT_PRECO, LOT_VIGENCIA_INICIO, LOT_VIGENCIA_FIM, EVE_ID, LOT_IX) values
-  ('L1A', 'Pista', 300, 80.00, '2026-01-01T00:00:00', '2027-03-14T23:59:00', 'E1', 0),
-  ('L1B', 'Cadeira', 200, 120.00, '2026-01-01T00:00:00', '2027-03-14T23:59:00', 'E1', 1),
+  ('L1A', '1º lote - Pista', 300, 80.00, '2026-01-01T00:00:00', '2027-03-14T23:59:00', 'E1', 0),
+  ('L1B', '1º lote - Cadeira', 200, 120.00, '2026-01-01T00:00:00', '2027-03-14T23:59:00', 'E1', 1),
   ('L2A', 'Único', 300, 50.00, '2027-02-01T00:00:00', '2027-04-19T23:59:00', 'E2', 0);
 
 insert into PED_PEDIDO (PED_ID, PED_COMPRADOR, EVE_ID, CUP_CD, PED_DESCONTO, PED_CRIADO_EM, PED_SITUACAO, PED_FORMA_PAGAMENTO, PED_COBRANCA_PIX_GERADA) values
@@ -50,8 +50,19 @@ insert into ING_INGRESSO (ING_ID, LOT_ID, ING_CATEGORIA, ING_PRECO, ING_TITULAR_
 insert into EQU_EQUIPE (EQU_USUARIO, EVE_ID) values
   ('a', 'E3');
 
-alter table PED_PEDIDO alter column PED_ID restart with 4;
-alter table ING_INGRESSO alter column ING_ID restart with 6;
+-- Lote esgotado para demonstrar a fila de espera: as duas unidades já foram vendidas ao comprador "m".
+insert into LOT_LOTE (LOT_ID, LOT_NM, LOT_QT, LOT_PRECO, LOT_VIGENCIA_INICIO, LOT_VIGENCIA_FIM, EVE_ID, LOT_IX) values
+  ('L1C', '1º lote - Camarote', 2, 300.00, '2026-01-01T00:00:00', '2027-03-14T23:59:00', 'E1', 2);
+
+insert into PED_PEDIDO (PED_ID, PED_COMPRADOR, EVE_ID, CUP_CD, PED_DESCONTO, PED_CRIADO_EM, PED_SITUACAO, PED_FORMA_PAGAMENTO, PED_COBRANCA_PIX_GERADA) values
+  (4, 'm', 'E1', null, 0.00, '2026-12-01T10:00:00Z', 'APROVADO', 'PIX', true);
+
+insert into ING_INGRESSO (ING_ID, LOT_ID, ING_CATEGORIA, ING_PRECO, ING_TITULAR_NM, ING_TITULAR_EMAIL, ING_CODIGO_VALIDACAO, ING_INVALIDO, PED_ID, ING_IX) values
+  (6, 'L1C', null, 300.00, 'Maria', 'm@exemplo.com', 'VAL-0006', false, 4, 0),
+  (7, 'L1C', null, 300.00, 'Bruno', 'bruno@exemplo.com', 'VAL-0007', false, 4, 1);
+
+alter table PED_PEDIDO alter column PED_ID restart with 5;
+alter table ING_INGRESSO alter column ING_ID restart with 8;
 
 -- Locação de espaços: catálogo de espaços disponíveis.
 insert into ESP_ESPACO (ESP_ID, ESP_NM, ESP_CIDADE, ESP_CAPACIDADE, ESP_VALOR_HORA) values
@@ -75,3 +86,12 @@ insert into ENQ_OPCAO (CMN_ID, ENQ_IX, ENQ_TEXTO) values
 
 alter table SGM_SEGUIMENTO alter column SGM_ID restart with 2;
 alter table CMN_COMUNICADO alter column CMN_ID restart with 2;
+
+insert into MDR_MODELO_RESPOSTA (MDR_TITULO, MDR_TIPO, MDR_TEXTO, MDR_ATIVO) values
+  ('Horário de abertura dos portões', 'DUVIDA', 'Os portões abrem duas horas antes do início do evento. Recomendamos chegar com antecedência e levar um documento com foto.', true),
+  ('Prazo do estorno', 'REEMBOLSO', 'O reembolso aprovado é estornado na mesma forma de pagamento usada na compra em até 7 dias úteis.', true),
+  ('Reembolso fora do prazo', 'REEMBOLSO', 'Pela política da plataforma, solicitações feitas a menos de dois dias do evento não geram reembolso.', false);
+
+insert into PAT_PATROCINADOR (PAT_RAZAO_SOCIAL, PAT_NOME_FANTASIA, PAT_CNPJ, PAT_COTA, PAT_SITE, PAT_ATIVO) values
+  ('Cervejaria Recife Indústria e Comércio Ltda', 'Cervejaria Recife', '11222333000181', 'OURO', 'https://cervejariarecife.com.br', true),
+  ('Banco do Mangue S.A.', 'Banco do Mangue', '45678912000155', 'PRATA', null, true);

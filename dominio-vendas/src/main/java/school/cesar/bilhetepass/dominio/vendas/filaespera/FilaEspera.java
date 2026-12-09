@@ -20,6 +20,7 @@ public final class FilaEspera implements IAgregado<FilaEsperaIdentificador> {
 	public static final String SEM_OFERTA = "A entrada na fila não possui oferta";
 	public static final String NAO_AGUARDA = "A entrada na fila não está aguardando uma oferta";
 	public static final String OFERTA_VENCIDA = "A oferta está vencida";
+	public static final String NAO_ATIVA = "A entrada na fila não está ativa";
 	public static final String OFERTA_VIGENTE = "A oferta ainda está vigente";
 
 	private final Optional<FilaEsperaIdentificador> identificador;
@@ -70,6 +71,16 @@ public final class FilaEspera implements IAgregado<FilaEsperaIdentificador> {
 
 	public FilaEspera recusar() {
 		Validate.validState(situacao == SituacaoFilaEspera.OFERTADA, SEM_OFERTA);
+
+		return encerrar();
+	}
+
+	/**
+	 * Desistência do comprador. Vale tanto para quem aguarda quanto para quem já
+	 * recebeu uma oferta ainda não aceita.
+	 */
+	public FilaEspera sair() {
+		Validate.validState(isAtiva(), NAO_ATIVA);
 
 		return encerrar();
 	}

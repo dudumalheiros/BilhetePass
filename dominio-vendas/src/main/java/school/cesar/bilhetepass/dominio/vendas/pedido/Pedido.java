@@ -210,14 +210,19 @@ public final class Pedido implements IAgregado<PedidoIdentificador> {
 	}
 
 	/**
-	 * Corrige o nome e o e-mail do titular de um ingresso válido. O código de
-	 * validação é preservado.
+	 * Corrige o nome do titular de um ingresso válido, por exemplo, um erro de
+	 * digitação. O e-mail e o código de validação são preservados; para trocar a
+	 * pessoa é preciso transferir o ingresso.
 	 */
-	public Pedido corrigirTitular(int numeroIngresso, Titular novoTitular, PeriodoEvento periodo, Instant agora) {
-		Objects.requireNonNull(novoTitular);
+	public Pedido corrigirNomeDoTitular(int numeroIngresso, String novoNome, PeriodoEvento periodo, Instant agora) {
+		Validate.notBlank(novoNome, "Nome do titular em branco");
 		validarGerenciavel(numeroIngresso, periodo, agora);
 
-		return alterarIngresso(numeroIngresso, ingresso -> ingresso.comTitular(novoTitular));
+		return alterarIngresso(numeroIngresso, ingresso -> {
+			var contato = ingresso.getTitular().orElseThrow(() -> new IllegalStateException("O ingresso não possui titular"))
+					.getContato();
+			return ingresso.comTitular(new Titular(novoNome, contato));
+		});
 	}
 
 	/**

@@ -66,4 +66,11 @@ public class FilaEsperaControlador extends
 
 		servico.recusarOferta(identificador);
 	}
+
+	@PostMapping("{identificador}/sair")
+	public void sairDaFila(@PathVariable FilaEsperaIdentificador identificador) {
+		Objects.requireNonNull(identificador);
+
+		servico.sairDaFila(identificador);
+	}
 }

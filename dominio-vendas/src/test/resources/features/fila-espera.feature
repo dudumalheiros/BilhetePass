@@ -115,3 +115,35 @@ Funcionalidade: Aguardar vaga na fila de espera
     E que recebi uma oferta de 1 unidade do lote "Pista"
     Quando tento expirar a oferta às 14:10
     Então a expiração é rejeitada porque a oferta ainda está vigente
+
+  # RN017 - O comprador pode sair da fila
+  Cenário: Sair da fila de espera
+    Dado que estou na fila de espera do lote "Pista"
+    Quando eu saio da fila de espera
+    Então eu deixo a fila de espera
+
+  Cenário: Sair da fila adianta a posição de quem veio depois
+    Dado que estou na fila de espera do lote "Pista"
+    E que o comprador "Marina" está na fila de espera do lote "Pista" depois de mim
+    Quando eu saio da fila de espera
+    Então o comprador "Marina" passa a ocupar a posição 1 da fila
+
+  Cenário: Quem saiu da fila pode entrar novamente
+    Dado que estou na fila de espera do lote "Pista"
+    E que saí da fila de espera
+    Quando eu entro na fila de espera do lote "Pista"
+    Então eu passo a ocupar a posição 1 da fila
+
+  Cenário: Sair da fila com uma oferta passa a vaga ao próximo da fila
+    Dado que estou na fila de espera do lote "Pista"
+    E que o comprador "Marina" está na fila de espera do lote "Pista" depois de mim
+    E que recebi uma oferta de 1 unidade do lote "Pista"
+    Quando eu saio da fila de espera
+    Então o comprador "Marina" recebe uma oferta de 1 unidade do lote "Pista"
+    E eu deixo a fila de espera
+
+  Cenário: Não é possível sair de uma entrada já encerrada
+    Dado que estou na fila de espera do lote "Pista"
+    E que saí da fila de espera
+    Quando eu tento sair da fila de espera
+    Então a saída é rejeitada porque a entrada não está ativa

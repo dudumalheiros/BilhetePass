@@ -55,7 +55,7 @@ public final class FilaEsperaServico
 		var usuario = getSegurancaServico().possuiAutorizacao(Autorizacao.USUARIO.name());
 		var comprador = usuario && identificador.map(this::compradorDaEntrada).orElse(true);
 		return new FilaEsperaAutorizacoes(false, comprador || administrador, false, false, usuario, comprador,
-				comprador, administrador, administrador);
+				comprador, comprador, administrador, administrador);
 	}
 
 	private boolean compradorDaEntrada(FilaEsperaIdentificador identificador) {
@@ -114,6 +114,12 @@ public final class FilaEsperaServico
 		Objects.requireNonNull(identificador);
 
 		return encerrar(identificador, FilaEsperaAutorizacoes::getRecusarOferta, entrada -> entrada.recusar());
+	}
+
+	public FilaEspera sairDaFila(FilaEsperaIdentificador identificador) {
+		Objects.requireNonNull(identificador);
+
+		return encerrar(identificador, FilaEsperaAutorizacoes::getSairDaFila, entrada -> entrada.sair());
 	}
 
 	public FilaEspera expirarOferta(FilaEsperaIdentificador identificador) {

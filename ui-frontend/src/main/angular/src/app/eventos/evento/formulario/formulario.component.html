@@ -70,7 +70,7 @@
       </div>
     </div>
 
-    @if (identificadorEditavel()) {
+    @if (identificadorEditavel() || evento().situacao === 'RASCUNHO') {
     <div class="bp-card" style="margin-top: 1.75rem">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="bp-card-titulo mb-0 pb-0 border-0">Lotes</h2>
