@@ -2,3 +2,95 @@
 .programacao-evento {
   margin-bottom: 2rem;
 }
+
+.bp-busca {
+  margin-top: 2rem;
+  max-width: 28rem;
+}
+
+.bp-catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.bp-evento-cartao {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(65, 68, 172, 0.15);
+  }
+}
+
+.bp-evento-capa {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 9rem;
+  padding: 1rem 1.25rem;
+  color: #fff;
+  background: linear-gradient(135deg, #4144ac, #6266f0);
+
+  &[data-categoria='SHOW'] {
+    background: linear-gradient(135deg, #b4237a, #f0629b);
+  }
+
+  &[data-categoria='TEATRO'] {
+    background: linear-gradient(135deg, #8a3b12, #e8903a);
+  }
+
+  &[data-categoria='ESPORTE'] {
+    background: linear-gradient(135deg, #0d6b4f, #3cc08f);
+  }
+
+  &[data-categoria='CONGRESSO'] {
+    background: linear-gradient(135deg, #1f4f7a, #4fa3d9);
+  }
+}
+
+.bp-evento-categoria {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.bp-evento-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  line-height: 1.1;
+
+  strong {
+    font-size: 1.75rem;
+  }
+}
+
+.bp-evento-corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.25rem;
+}
+
+.bp-evento-nome {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.bp-evento-corpo .bp-btn {
+  margin-top: 0.75rem;
+}

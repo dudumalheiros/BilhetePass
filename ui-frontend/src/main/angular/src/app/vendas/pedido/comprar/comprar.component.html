@@ -1,19 +1,42 @@
 <div class="bp-pagina">
   <h1 class="bp-titulo">Reservar ingressos</h1>
-  <p class="bp-subtitulo">Escolha o evento e as quantidades. A reserva vale por 15 minutos.</p>
+  <p class="bp-subtitulo">Escolha um evento e as quantidades. A reserva vale por 15 minutos.</p>
 
-  <div class="bp-card" style="margin-top: 2.5rem">
-    <div class="bp-campo">
-      <label class="bp-campo-rotulo" for="evento">Evento</label>
-      <select id="evento" class="bp-entrada" name="evento" [ngModel]="evento()"
-        (ngModelChange)="selecionarEvento($event)">
-        <option value="">Selecione um evento</option>
-        @for (e of eventos(); track e.identificador) {
-        <option [value]="e.identificador">{{ e.nome }} &bull; {{ e.inicio | date: 'dd/MM/yyyy HH:mm' }}</option>
-        }
-      </select>
-    </div>
+  @if (!evento()) {
+  <div class="bp-busca">
+    <input class="bp-entrada" type="search" name="busca" placeholder="Buscar evento pelo nome"
+      aria-label="Buscar evento pelo nome" [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
   </div>
+
+  <div class="bp-catalogo">
+    @for (e of eventosFiltrados(); track e.identificador) {
+    <article class="bp-evento-cartao">
+      <div class="bp-evento-capa" [attr.data-categoria]="e.categoria">
+        <span class="bp-evento-categoria">{{ rotulosCategoria[e.categoria] }}</span>
+        <span class="bp-evento-data">
+          <strong>{{ e.inicio | date: 'dd' }}</strong>
+          {{ e.inicio | date: 'MMM' }} {{ e.inicio | date: 'yyyy' }}
+        </span>
+      </div>
+      <div class="bp-evento-corpo">
+        <h2 class="bp-evento-nome">{{ e.nome }}</h2>
+        <p class="bp-ajuda">{{ e.inicio | date: "EEEE, dd/MM 'às' HH:mm" }}</p>
+        <button class="bp-btn bp-btn-primario bp-btn-linha" type="button" (click)="selecionarEvento(e.identificador)">
+          Ver ingressos
+        </button>
+      </div>
+    </article>
+    } @empty {
+    <div class="bp-card">
+      <p class="bp-vazio">Nenhum evento disponível para compra.</p>
+    </div>
+    }
+  </div>
+  } @else {
+  <button class="bp-link" type="button" style="margin-top: 1.5rem" (click)="selecionarEvento('')">
+    &larr; Voltar aos eventos
+  </button>
+  }
 
   @if (evento()) {
   <div class="bp-card" style="margin-top: 1.5rem">

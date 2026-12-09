@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ServicoNotificacao } from '../../../../d5';
-import { EventoPesquisaRecurso, EventoProjecao } from '../../../eventos/evento/evento';
+import { EventoPesquisaRecurso, EventoProjecao, ROTULOS_CATEGORIA } from '../../../eventos/evento/evento';
 import { ServicoFilaEspera } from '../../fila-espera/servico-fila-espera';
 import { LoteDisponivel, Selecao } from '../pedido';
 import { ServicoPedido } from '../servico-pedido';
@@ -30,6 +30,8 @@ export class ComprarComponent {
   protected readonly eventos = signal<EventoProjecao[]>(
     (this.rota.snapshot.data['eventos'] as EventoPesquisaRecurso).resultado.projecoes,
   );
+  protected readonly rotulosCategoria = ROTULOS_CATEGORIA;
+  protected readonly busca = signal('');
   protected readonly evento = signal('');
   protected readonly lotes = signal<LoteDisponivel[]>([]);
   protected readonly programacao = signal<Apresentacao[]>([]);
@@ -48,6 +50,11 @@ export class ComprarComponent {
   protected readonly totalValor = computed(() => {
     const quantidades = this.quantidades();
     return this.lotes().reduce((soma, lote) => soma + lote.preco * (quantidades[lote.identificador] ?? 0), 0);
+  });
+  protected readonly eventosFiltrados = computed(() => {
+    const termo = this.busca().trim().toLowerCase();
+    const agora = Date.now();
+    return this.eventos().filter(e => new Date(e.termino).getTime() > agora && e.nome.toLowerCase().includes(termo));
   });
   protected readonly eventoSelecionado = computed(() => this.eventos().find(e => e.identificador === this.evento()));
 
