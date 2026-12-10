@@ -36,25 +36,18 @@ completas. A dificuldade é uma estimativa a confirmar com o professor.
 | 2 | Central de atendimento | atendimento (F001) | Eduardo Malheiros | Concluída |
 | 3 | Compra de ingressos | vendas (F001) | Caio Fonseca | Concluída |
 | 4 | Gestão do ingresso emitido | vendas (F002) | Caio Fonseca | Concluída |
-| 5 | Oferta de ingressos | eventos (F002) | A definir | Concluída |
-| 6 | Categoria especial | atendimento (F002) | A definir | Concluída |
-| 7 | Comunidade e moderação | comunidade (F001) | A definir | Concluída |
+| 5 | Oferta de ingressos | eventos (F002) | George Filho | Concluída |
+| 6 | Categoria especial | atendimento (F002) | George Filho | Concluída |
+| 7 | Comunidade e moderação | comunidade (F001) | George Filho | Concluída |
 | 8 | Comunicação | comunicacao (F001) | A definir | Implementada, aguardando validação |
 | 9 | Repasse financeiro | financeiro (F001) | A definir | Implementada, aguardando validação |
 | 10 | Locação de espaços | espacos (F001) | A definir | Implementada, aguardando validação |
-| 11 | Gestão da programação do evento | eventos (F003) | A definir | Implementada, aguardando validação |
+| 11 | Gestão da programação do evento | eventos (F003) | George Filho | Concluída |
 | 12 | Modelos de resposta (complementar, sem vídeo) | atendimento (F003) | Eduardo Malheiros | Concluída |
 | 13 | Patrocinadores (complementar, sem vídeo) | eventos (F004) | Eduardo Malheiros | Concluída |
 
 O escopo de cada funcionalidade e as pendências estão em [`docs/funcionalidades.md`](docs/funcionalidades.md).
 
-### Acesso pelo painel inicial
-
-- **Organizador** — abra **Gerenciar eventos e oferta de ingressos**, escolha o evento e clique em **Gerenciar oferta**.
-- **Comprador** — use **Solicitar categoria especial** para enviar o comprovante e acompanhar a decisão. Em **Comunidade e avaliações**, escolha o evento para participar. A avaliação exige check-in do titular.
-- **Equipe autorizada** — abra **Analisar categoria especial** ou **Moderar publicações** para consultar as solicitações ou denúncias dos seus eventos.
-
-Os exemplos das operações estão em [Oferta, categoria especial e comunidade](docs/operacoes-funcionalidades-5-6-7.md).
 
 ## Equipe
 
@@ -63,7 +56,7 @@ Os exemplos das operações estão em [Oferta, categoria especial e comunidade](
 | Eduardo Malheiros | emlj@cesar.school | 1 e 2 (eventos e atendimento); 12 e 13 complementares, fora da avaliação |
 | Caio Fonseca | cmaf@cesar.school | 3 e 4 (vendas) |
 | Lucas Souto | *(falta)* | *a definir (5 a 8)* |
-| George Filho | gdpf@cesar.school | *a definir (5 a 8)* |
+| George Filho | gdpf@cesar.school | 5, 6, 7 e 11 (oferta de ingressos, categoria especial, comunidade e programação do evento) |
 
 ## Como trabalhamos
 
