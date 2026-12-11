@@ -40,12 +40,37 @@ foram minhas. O histórico está nos commits de `caiopaguebembrasil`.
 
 ## Eduardo Malheiros
 
-**Ferramenta:** *(preencher)*
+**Ferramenta:** Claude Code (sessões no terminal).
 
-**Funcionalidades:** 1 (Gestão de eventos), 2 (Central de atendimento), 12 (Modelos de resposta)
-e 13 (Patrocinadores).
+**Funcionalidades:** 1 (Gestão de eventos) e 2 (Central de atendimento), nos subdomínios `eventos`
+e `atendimento`; 12 (Modelos de resposta) e 13 (Patrocinadores) como complementares, fora da
+avaliação.
 
-**O que foi feito com o apoio da IA:** *(preencher)*
+**O que foi feito com o apoio do Claude:**
+
+- **Concepção do projeto:** apoio na organização da documentação inicial, do backlog do organizador,
+  do mapa da história do usuário, do deck da apresentação, do site e dos protótipos HTML navegáveis
+  a partir das telas do Figma, e no redesenho do domínio (locação de espaços, avaliações e repasse).
+- **Especificação e modelagem:** adoção do método D5, documentos das funcionalidades
+  (`docs/eventos/funcionalidades/F001.md`, `docs/atendimento/funcionalidades/F001.md`), operações,
+  modelos CML e DBML dos subdomínios `eventos` e `atendimento`.
+- **Domínio e testes (BDD):** agregados de evento (lotes, publicação, reagendamento, cancelamento
+  com estorno) e de chamado (dúvidas, reembolso proporcional à antecedência, decisão da equipe),
+  features Cucumber e step definitions com Mockito.
+- **Camadas de aplicação, infraestrutura e backend:** serviços, repositórios JPA, testes de
+  repositório e controladores REST, incluindo as autorizações por papel.
+- **Frontend Angular:** telas de pesquisa, edição, publicação, reagendamento e cancelamento de
+  eventos; abertura, conversa, encerramento e decisão de reembolso nos chamados; alinhamento ao
+  design system dos protótipos e painéis separados por papel.
+- **Funcionalidades complementares:** modelos de resposta da equipe de atendimento e cadastro de
+  patrocinadores com validação de CNPJ, nas mesmas camadas.
+- **Integração e correções:** revisão dos commits do grupo, correção do build da comunicação e da
+  sintaxe dos modelos CML, correção do erro 500 ao salvar eventos e da edição de lotes em rascunho.
+
+**Como usei:** descrevi cada funcionalidade e suas regras, o Claude propôs a especificação e o código
+seguindo as skills do projeto, e eu revisei, executei os testes, conferi as telas no navegador e
+pedi ajustes. As decisões de regra de negócio foram minhas. O histórico está nos commits de
+`dudumalheiros`.
 
 ---
 
