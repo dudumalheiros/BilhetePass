@@ -76,11 +76,14 @@ pedi ajustes. As decisões de regra de negócio foram minhas. O histórico está
 
 ## George Filho
 
-**Ferramenta:** *(preencher)*
+**Ferramenta:** Claude (Anthropic).
 
-**Funcionalidades:** *(preencher)*
+**Funcionalidades:** 5 (Oferta de ingressos), 6 (Categoria especial), 7 (Comunidade e moderação) e
+11 (Gestão da programação do evento).
 
-**O que foi feito com o apoio da IA:** *(preencher)*
+**Como usei:** como assistente de programação. A partir das regras que defini, o Claude propôs
+código, testes e documentação; eu revisei, executei os testes, conferi as telas e decidi as regras
+de negócio.
 
 ---
 
