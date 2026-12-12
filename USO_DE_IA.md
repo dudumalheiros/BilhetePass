@@ -89,9 +89,29 @@ de negócio.
 
 ## Lucas Souto
 
-**Ferramenta:** *(preencher)*
+**Ferramenta:** Claude (Anthropic), em conversa no Claude.ai, com geração e edição de arquivos do projeto.
 
-**Funcionalidades:** *(preencher)*
+**Funcionalidades:** 8 (Comunicação), no subdomínio `comunicacao`; 9 (Repasse financeiro) e 10 (Locação de espaços), nos subdomínios `financeiro` e `espacos`.
 
-**O que foi feito com o apoio da IA:** *(preencher)*
+**O que foi feito com o apoio da IA:**
 
+- **Especificação e modelagem:** documentos das funcionalidades (`docs/comunicacao/funcionalidades/F001.md`,
+  `docs/financeiro/funcionalidades/F001.md` e `docs/espacos/funcionalidades/F001.md`), operações, modelos CML e
+  DBML de cada subdomínio e atualização do mapa de telas e da lista de funcionalidades.
+- **Domínio e testes (BDD):** comunicados por lote e aos seguidores, com enquete e votação única por pessoa;
+  repasse financeiro com carência de 3 dias, taxa de serviço de 10%, um repasse ativo por evento e análise
+  (pagar ou recusar) por administrador; locação de espaços com antecedência mínima, duração, capacidade,
+  conflito de horário, prazo de pagamento e reembolso proporcional ao cancelamento. Features Cucumber e step
+  definitions com Mockito para os três subdomínios.
+- **Camadas de aplicação, infraestrutura e backend:** projeções e consultas, repositórios JPA, consultas somente
+  leitura entre subdomínios, gateways simulados de repasse e de pagamento, controladores REST e as autorizações
+  por papel exibidas no frontend.
+- **Frontend Angular:** telas de comunicados e enquetes, repasse financeiro (solicitação pelo organizador e análise
+  pelo financeiro) e locação de espaços, com as rotas e os botões na tela inicial.
+- **Dados de demonstração e correções:** evento encerrado e espaços de exemplo, conta de usuário do financeiro e
+  a regra de separação de funções do repasse (quem integra a equipe do evento não analisa repasses), além de
+  correções de compilação e de carregamento das listas da enquete encontradas ao executar o sistema.
+
+**Como usei:** descrevi as funcionalidades, o Claude propôs a especificação e o código seguindo as skills e o
+`AGENTS.md` do projeto, e eu revisei, executei o build, rodei os testes do repasse e conferi as telas no navegador,
+apontando problemas e pedindo ajustes. A decisão de impedir que o organizador analise o próprio repasse foi minha.
